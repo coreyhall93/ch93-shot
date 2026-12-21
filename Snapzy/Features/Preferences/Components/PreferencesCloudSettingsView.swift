@@ -37,10 +37,13 @@ private struct ImportArchiveSelection: Identifiable {
 struct CloudSettingsView: View {
   @ObservedObject private var cloudManager = CloudManager.shared
   @ObservedObject private var usageService = CloudUsageService.shared
+  @ObservedObject private var automationStore = AutomationStore.shared
   @AppStorage(PreferencesKeys.cloudUploadsFloatingPosition)
   private var uploadsWindowPosition: CloudUploadFloatingPosition = .defaultPosition
   @AppStorage(PreferencesKeys.cloudShareLinkStyle)
   private var shareLinkStyle: CloudShareLinkStyle = .defaultStyle
+  @AppStorage(PreferencesKeys.cloudCloudupLinkStyle)
+  private var cloudupLinkStyle: CloudupLinkStyle = .defaultStyle
 
   @State private var isEditing = false
   @State private var showResetConfirmation = false
@@ -205,6 +208,17 @@ struct CloudSettingsView: View {
               Text(config.expireTime.displayName)
             }
             ImgbbPublicLinkNotice()
+          } else if config.providerType == .cloudup {
+            if let account = cloudManager.loadCloudupAccount() {
+              LabeledContent(L10n.CloudSettings.cloudupAccountSection) {
+                Text(verbatim: account)
+              }
+            }
+            LabeledContent(L10n.CloudSettings.credentialsSection) {
+              Text(verbatim: cloudManager.cachedMaskedAccessKey)
+                .font(.system(.body, design: .monospaced))
+            }
+            CloudupInfoNotice()
           } else {
             LabeledContent(L10n.CloudSettings.accessKey) {
               Text(verbatim: cloudManager.cachedMaskedAccessKey)
@@ -243,10 +257,16 @@ struct CloudSettingsView: View {
           CustomUploaderSettingsSection(selectedID: activeCustomUploaderBinding)
         }
 
+        if config.providerType == .cloudup {
+          cloudupLinkStyleSection
+        }
+
         if config.providerType.usesObjectStorage {
           cloudStatsSection
           shareLinksSection
         }
+
+        autoUploadSection
       }
     }
   }
@@ -315,6 +335,56 @@ struct CloudSettingsView: View {
         .pickerStyle(.menu)
         .fixedSize()
         .frame(width: 140, alignment: .trailing)
+      }
+    }
+  }
+
+  private var cloudupLinkStyleSection: some View {
+    Section(L10n.CloudSettings.cloudupLinkStyleSection) {
+      SettingRow(
+        title: L10n.CloudSettings.cloudupLinkStyleTitle,
+        description: L10n.CloudSettings.cloudupLinkStyleDescription
+      ) {
+        Picker("", selection: $cloudupLinkStyle) {
+          ForEach(CloudupLinkStyle.allCases) { style in
+            Text(style.displayName).tag(style)
+          }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+        .fixedSize()
+      }
+    }
+  }
+
+  private var autoUploadSection: some View {
+    Section(L10n.CloudSettings.autoUploadSection) {
+      SettingRow(
+        title: L10n.CloudSettings.autoUploadScreenshotsTitle,
+        description: L10n.CloudSettings.autoUploadScreenshotsDescription
+      ) {
+        Toggle(
+          "",
+          isOn: Binding(
+            get: { automationStore.isAutoUploadEnabled(for: .screenshot) },
+            set: { automationStore.setAutoUpload($0, for: .screenshot) }
+          )
+        )
+        .labelsHidden()
+      }
+
+      SettingRow(
+        title: L10n.CloudSettings.autoUploadRecordingsTitle,
+        description: L10n.CloudSettings.autoUploadRecordingsDescription
+      ) {
+        Toggle(
+          "",
+          isOn: Binding(
+            get: { automationStore.isAutoUploadEnabled(for: .recording) },
+            set: { automationStore.setAutoUpload($0, for: .recording) }
+          )
+        )
+        .labelsHidden()
       }
     }
   }
@@ -625,6 +695,7 @@ private struct CloudProviderSummaryRow: View {
     case .cloudflareR2: return "cloud.fill"
     case .googleDrive: return "folder.fill"
     case .imgbb: return "photo.on.rectangle.angled"
+    case .cloudup: return "arrow.up.to.line.circle.fill"
     case .customHTTP: return "server.rack"
     }
   }
@@ -635,6 +706,8 @@ private struct CloudProviderSummaryRow: View {
       return config.bucket.isEmpty ? "Snapzy" : config.bucket
     case .imgbb:
       return "imgbb.com"
+    case .cloudup:
+      return CloudManager.shared.loadCloudupAccount() ?? "cloudup.com"
     case .customHTTP:
       return CustomHTTPCloudProvider.storedUploaderID()
         .flatMap(customUploaderStore.uploader(id:))?.name
@@ -671,6 +744,25 @@ private struct ImgbbPublicLinkNotice: View {
           .foregroundColor(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+// MARK: - Cloudup Notice
+
+private struct CloudupInfoNotice: View {
+  var body: some View {
+    HStack(alignment: .top, spacing: 6) {
+      Image(systemName: "info.circle")
+        .foregroundColor(.secondary)
+        .font(.system(size: 12))
+        .padding(.top, 1)
+      Text(L10n.CloudSettings.cloudupDeleteInfo)
+        .font(.system(size: 11))
+        .foregroundColor(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
     .padding(.vertical, 4)
     .accessibilityElement(children: .combine)
@@ -936,6 +1028,24 @@ private struct CloudCredentialFormView: View {
   // imgbb
   @State private var imgbbAPIKey = ""
 
+  // Cloudup
+  private enum CloudupAuthInputMode: String, CaseIterable, Identifiable {
+    case account
+    case oauthToken
+
+    var id: String { rawValue }
+  }
+
+  @State private var cloudupAuthMode: CloudupAuthInputMode = .account
+  @State private var cloudupLogin = ""
+  @State private var cloudupPassword = ""
+  @State private var cloudupToken = ""
+  @State private var cloudupFingerprint = ""
+  @State private var cloudupAccountDisplay = ""
+  @State private var cloudupLinkStyle: CloudupLinkStyle = CloudupLinkStyle.stored()
+  @State private var isSigningInCloudup = false
+  @State private var cloudupSignInSuccess = false
+
   // Custom uploader
   @State private var customUploaderID: UUID?
   @ObservedObject private var customUploaderStore = CustomUploaderStore.shared
@@ -1131,6 +1241,137 @@ private struct CloudCredentialFormView: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           .padding(.vertical, 4)
+        }
+      } else if providerType == .cloudup {
+        Section(L10n.CloudSettings.cloudupAccountSection) {
+          SettingRow(
+            title: L10n.CloudSettings.cloudupAuthMode,
+            description: nil,
+            tooltip: nil
+          ) {
+            Picker("", selection: $cloudupAuthMode) {
+              Text(L10n.CloudSettings.cloudupAuthModeAccount).tag(CloudupAuthInputMode.account)
+              Text(L10n.CloudSettings.cloudupAuthModeToken).tag(CloudupAuthInputMode.oauthToken)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(width: 260)
+          }
+
+          if cloudupAuthMode == .account {
+            SettingRow(
+              title: L10n.CloudSettings.cloudupUsernameOrEmail,
+              description: nil,
+              tooltip: nil
+            ) {
+              TextField("you@example.com", text: $cloudupLogin)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 240)
+            }
+
+            SettingRow(
+              title: L10n.CloudSettings.cloudupPassword,
+              description: nil,
+              tooltip: nil
+            ) {
+              HStack(spacing: 6) {
+                if showSecretKey {
+                  TextField("", text: $cloudupPassword)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 210)
+                } else {
+                  SecureField("", text: $cloudupPassword)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 210)
+                }
+                Button(action: { showSecretKey.toggle() }) {
+                  Image(systemName: showSecretKey ? "eye.slash" : "eye")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+              }
+            }
+
+            HStack(spacing: 12) {
+              Button(action: startCloudupSignIn) {
+                HStack(spacing: 6) {
+                  if isSigningInCloudup {
+                    ProgressView().controlSize(.small)
+                  } else if cloudupSignInSuccess {
+                    Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+                  }
+                  Text(
+                    isSigningInCloudup
+                      ? L10n.CloudSettings.cloudupSigningIn
+                      : (cloudupSignInSuccess
+                        ? L10n.CloudSettings.cloudupSignedIn
+                        : L10n.CloudSettings.cloudupSignIn)
+                  )
+                }
+              }
+              .controlSize(.regular)
+              .disabled(
+                cloudupLogin.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                  || cloudupPassword.isEmpty
+                  || isSigningInCloudup
+              )
+
+              if !cloudupAccountDisplay.isEmpty {
+                Text(L10n.CloudSettings.googleConnectedAs(cloudupAccountDisplay))
+                  .font(.system(size: 11))
+                  .foregroundColor(.secondary)
+              }
+            }
+
+            Text(L10n.CloudSettings.cloudupPasswordNeverStored)
+              .font(.system(size: 11))
+              .foregroundColor(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(.vertical, 2)
+          } else {
+            SettingRow(
+              title: L10n.CloudSettings.cloudupBearerToken,
+              description: nil,
+              tooltip: nil
+            ) {
+              HStack(spacing: 6) {
+                if showSecretKey {
+                  TextField("", text: $cloudupToken)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 210)
+                } else {
+                  SecureField("", text: $cloudupToken)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 210)
+                }
+                Button(action: { showSecretKey.toggle() }) {
+                  Image(systemName: showSecretKey ? "eye.slash" : "eye")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+              }
+            }
+          }
+
+          CloudupInfoNotice()
+        }
+
+        Section(L10n.CloudSettings.cloudupLinkStyleSection) {
+          SettingRow(
+            title: L10n.CloudSettings.cloudupLinkStyleTitle,
+            description: L10n.CloudSettings.cloudupLinkStyleDescription
+          ) {
+            Picker("", selection: $cloudupLinkStyle) {
+              ForEach(CloudupLinkStyle.allCases) { style in
+                Text(style.displayName).tag(style)
+              }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+          }
         }
       } else {
         Section(L10n.CloudSettings.credentialsSection) {
@@ -1396,6 +1637,9 @@ private struct CloudCredentialFormView: View {
     if providerType == .imgbb {
       return !imgbbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
+    if providerType == .cloudup {
+      return !cloudupToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     if providerType == .customHTTP {
       return customUploaderID.flatMap(customUploaderStore.uploader(id:)) != nil
     }
@@ -1432,6 +1676,35 @@ private struct CloudCredentialFormView: View {
         validationError = error.localizedDescription
       }
       isAuthorizing = false
+    }
+  }
+
+  private func startCloudupSignIn() {
+    validationError = nil
+    isSigningInCloudup = true
+    cloudupSignInSuccess = false
+
+    let login = cloudupLogin.trimmingCharacters(in: .whitespacesAndNewlines)
+    let password = cloudupPassword
+    let existingFingerprint = cloudupFingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
+    let fingerprint = existingFingerprint.isEmpty ? UUID().uuidString.lowercased() : existingFingerprint
+
+    Task {
+      do {
+        let result = try await CloudupCloudProvider.login(
+          login: login,
+          password: password,
+          fingerprint: fingerprint
+        )
+        cloudupToken = result.appToken
+        cloudupFingerprint = result.fingerprint
+        cloudupAccountDisplay = result.accountDisplay
+        cloudupPassword = ""
+        cloudupSignInSuccess = true
+      } catch {
+        validationError = error.localizedDescription
+      }
+      isSigningInCloudup = false
     }
   }
 
@@ -1490,6 +1763,7 @@ private struct CloudCredentialFormView: View {
 
     let isGoogle = providerType == .googleDrive
     let isImgbb = providerType == .imgbb
+    let isCloudup = providerType == .cloudup
     let usesObjectStorage = providerType.usesObjectStorage
     let trimmedEndpoint = endpoint.trimmingCharacters(in: .whitespaces)
     let trimmedCustomDomain = customDomain.trimmingCharacters(in: .whitespaces)
@@ -1498,11 +1772,11 @@ private struct CloudCredentialFormView: View {
       providerType: providerType,
       bucket: isGoogle
         ? googleFolderName.trimmingCharacters(in: .whitespaces)
-        : (isImgbb ? "" : bucket.trimmingCharacters(in: .whitespaces)),
+        : (isImgbb || isCloudup ? "" : bucket.trimmingCharacters(in: .whitespaces)),
       region: usesObjectStorage ? region.trimmingCharacters(in: .whitespaces) : "",
       endpoint: usesObjectStorage && !trimmedEndpoint.isEmpty ? trimmedEndpoint : nil,
       customDomain: usesObjectStorage && !trimmedCustomDomain.isEmpty ? trimmedCustomDomain : nil,
-      expireTime: isGoogle ? .permanent : expireTime
+      expireTime: isGoogle || isCloudup ? .permanent : expireTime
     )
 
     Task {
@@ -1515,6 +1789,11 @@ private struct CloudCredentialFormView: View {
       case .imgbb:
         trimmedAccessKey = imgbbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
         trimmedSecretKey = ""
+      case .cloudup:
+        trimmedAccessKey = cloudupToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        trimmedSecretKey = cloudupAuthMode == .account
+          ? cloudupFingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
+          : ""
       case .awsS3, .cloudflareR2:
         trimmedAccessKey = accessKey.trimmingCharacters(in: .whitespacesAndNewlines)
         trimmedSecretKey = secretKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1527,14 +1806,17 @@ private struct CloudCredentialFormView: View {
       let initialGoogleEmail = isGoogle && !googleUserEmail.isEmpty ? googleUserEmail : nil
 
       do {
-        let validatedGoogleEmail = try await cloudManager.validateCredentials(
+        let validatedAccount = try await cloudManager.validateCredentials(
           config: config,
           accessKey: trimmedAccessKey,
           secretKey: trimmedSecretKey,
           googleRefreshToken: refreshToken,
           googleAccountEmail: initialGoogleEmail
         )
-        let resolvedGoogleEmail = isGoogle ? (validatedGoogleEmail ?? initialGoogleEmail) : nil
+        let resolvedGoogleEmail = isGoogle ? (validatedAccount ?? initialGoogleEmail) : nil
+        let resolvedCloudupAccount = isCloudup
+          ? (validatedAccount ?? (cloudupAccountDisplay.isEmpty ? nil : cloudupAccountDisplay))
+          : nil
 
         if usesObjectStorage {
           do {
@@ -1559,8 +1841,13 @@ private struct CloudCredentialFormView: View {
           accessKey: trimmedAccessKey,
           secretKey: trimmedSecretKey,
           googleRefreshToken: refreshToken,
-          googleAccountEmail: resolvedGoogleEmail
+          googleAccountEmail: resolvedGoogleEmail,
+          cloudupAccount: resolvedCloudupAccount
         )
+
+        if isCloudup {
+          UserDefaults.standard.set(cloudupLinkStyle.rawValue, forKey: PreferencesKeys.cloudCloudupLinkStyle)
+        }
 
         // An imported archive carries its share link style; apply it only once the config is saved.
         if usesObjectStorage, let style = importedPayload?.resolvedShareLinkStyle {
@@ -1609,6 +1896,17 @@ private struct CloudCredentialFormView: View {
       return
     }
 
+    if config.providerType == .cloudup {
+      cloudupToken = cloudManager.loadCloudupToken()
+      cloudupFingerprint = cloudManager.loadCloudupFingerprint()
+      cloudupAccountDisplay = cloudManager.loadCloudupAccount() ?? ""
+      cloudupLogin = cloudupAccountDisplay
+      cloudupLinkStyle = CloudupLinkStyle.stored()
+      cloudupAuthMode = cloudupFingerprint.isEmpty ? .oauthToken : .account
+      cloudupSignInSuccess = !cloudupToken.isEmpty && !cloudupFingerprint.isEmpty
+      return
+    }
+
     if config.providerType == .customHTTP {
       customUploaderID = CustomHTTPCloudProvider.storedUploaderID()
       return
@@ -1653,6 +1951,15 @@ private struct CloudCredentialFormView: View {
 
     if payload.configuration.providerType == .imgbb {
       imgbbAPIKey = payload.accessKey
+      accessKey = ""
+      secretKey = ""
+    }
+
+    if payload.configuration.providerType == .cloudup {
+      cloudupToken = payload.accessKey
+      cloudupFingerprint = payload.secretKey
+      cloudupAuthMode = payload.secretKey.isEmpty ? .oauthToken : .account
+      cloudupSignInSuccess = !payload.accessKey.isEmpty && !payload.secretKey.isEmpty
       accessKey = ""
       secretKey = ""
     }

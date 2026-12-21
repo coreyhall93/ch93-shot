@@ -256,6 +256,9 @@ enum SnapzyConfigurationExporter {
     } else if providerRaw == CloudProviderType.imgbb.rawValue {
       // The imgbb API key stays in the Keychain; only the expiration is portable.
       writer.value("expire_time", defaults.string(forKey: PreferencesKeys.cloudExpireTime) ?? CloudExpireTime.day7.rawValue)
+    } else if providerRaw == CloudProviderType.cloudup.rawValue {
+      // Cloudup tokens stay in the Keychain; only the share link style is portable.
+      writer.value("cloudup_link_style", CloudupLinkStyle.stored(userDefaults: defaults).rawValue)
     } else {
       writer.value("bucket", defaults.string(forKey: PreferencesKeys.cloudBucket) ?? "")
       writer.value("region", defaults.string(forKey: PreferencesKeys.cloudRegion) ?? "us-east-1")

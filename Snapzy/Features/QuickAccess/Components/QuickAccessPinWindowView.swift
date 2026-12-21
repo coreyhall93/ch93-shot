@@ -48,9 +48,10 @@ struct QuickAccessPinWindowView: View {
     QuickAccessPinImageViewport(state: state)
       .frame(width: state.displaySize.width, height: state.displaySize.height)
       .clipped()
-      .opacity(state.isLocked && state.isMouseInside ? 0.18 : 1)
+      .opacity(state.isLocked && state.isMouseInside ? min(state.opacity, 0.18) : state.opacity)
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.14), value: state.isMouseInside)
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.14), value: state.isLocked)
+      .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: state.opacity)
   }
 
   private var chromeLayer: some View {
@@ -145,7 +146,11 @@ struct QuickAccessPinWindowView: View {
     Button {
       isZoomPickerPresented.toggle()
     } label: {
-      Text("\(state.zoomPercent)%")
+      Text(
+        state.opacityPercent < 100
+          ? "\(state.zoomPercent)% · \(state.opacityPercent)%"
+          : "\(state.zoomPercent)%"
+      )
         .font(.system(size: 12, weight: .semibold))
         .monospacedDigit()
         .foregroundStyle(LiquidGlassTokens.inkOverlay.opacity(isRevealed ? 1 : 0))
@@ -201,6 +206,55 @@ struct QuickAccessPinWindowView: View {
         state.resetZoom()
         isZoomPickerPresented = false
       }
+
+      Rectangle()
+        .fill(Color.primary.opacity(0.08))
+        .frame(height: 1)
+        .padding(.vertical, 3)
+
+      VStack(alignment: .leading, spacing: 6) {
+        HStack {
+          Text(L10n.QuickAccess.pinOpacityTitle)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(Color.secondary)
+          Spacer()
+          Text("\(state.opacityPercent)%")
+            .font(.system(size: 10, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(Color.secondary)
+        }
+        .padding(.horizontal, 4)
+
+        Slider(
+          value: Binding(
+            get: { state.opacity },
+            set: { state.updateOpacity($0) }
+          ),
+          in: QuickAccessPinWindowState.minimumOpacity...QuickAccessPinWindowState.maximumOpacity
+        )
+        .controlSize(.small)
+
+        HStack(spacing: 4) {
+          ForEach(QuickAccessPinWindowState.opacityPresetPercents, id: \.self) { percent in
+            let isSelected = abs(state.opacityPercent - percent) <= 1
+            Button("\(percent)%") {
+              state.setOpacityPercent(percent)
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 10, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(isSelected ? LiquidGlassTokens.inkOnAccent : LiquidGlassTokens.inkBody)
+            .frame(maxWidth: .infinity)
+            .frame(height: 21)
+            .liquidGlassControl(
+              isActive: isSelected,
+              in: Capsule(style: .continuous)
+            )
+          }
+        }
+      }
+      .padding(.horizontal, 2)
+      .padding(.bottom, 2)
     }
     .padding(PinWindowZoomPickerMetrics.contentInset)
     .frame(width: PinWindowZoomPickerMetrics.width)
@@ -307,7 +361,7 @@ struct QuickAccessPinWindowView: View {
 }
 
 private enum PinWindowZoomPickerMetrics {
-  static let width: CGFloat = 122
+  static let width: CGFloat = 168
   static let contentInset: CGFloat = 6
   static let containerCornerRadius = Radius.panel
 }

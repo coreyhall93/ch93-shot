@@ -740,6 +740,9 @@ enum SnapzyConfigurationImporter {
     collectEnumString(&reader, "cloud", "share_link_style", allowed: CloudShareLinkStyle.allCases.map(\.rawValue), mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.cloudShareLinkStyle)
     }
+    collectEnumString(&reader, "cloud", "cloudup_link_style", allowed: CloudupLinkStyle.allCases.map(\.rawValue), mutations: &mutations) {
+      defaults.set($0, forKey: PreferencesKeys.cloudCloudupLinkStyle)
+    }
     collectEnumString(&reader, "cloud", "uploads_window_position", allowed: CloudUploadFloatingPosition.allCases.map(\.rawValue), mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.cloudUploadsFloatingPosition)
     }

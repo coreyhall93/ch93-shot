@@ -1,6 +1,6 @@
 # Cloud Uploads
 
-Bring-your-own-storage cloud uploads for captures: AWS S3, Cloudflare R2, Google Drive, the imgbb image host, and user-defined HTTP uploaders (ShareX `.sxcu` compatible). No Snapzy servers, no telemetry — files go straight from the Mac to the user's bucket, drive, imgbb account, or server.
+Bring-your-own-storage cloud uploads for captures: AWS S3, Cloudflare R2, Google Drive, Cloudup, the imgbb image host, and user-defined HTTP uploaders (ShareX `.sxcu` compatible). No Snapzy servers, no telemetry — files go straight from the Mac to the user's bucket, drive, Cloudup account, imgbb account, or server.
 
 Verified against `Snapzy/Services/Cloud/`, `Snapzy/Features/Preferences/Components/PreferencesCloud*.swift`, and upload call sites at HEAD (`v2.3.2`).
 
@@ -26,6 +26,7 @@ flowchart LR
     P --> S3["S3CloudProvider"]
     P --> R2["R2CloudProvider"]
     P --> GD["GoogleDriveCloudProvider"]
+    P --> CD["CloudupCloudProvider"]
     P --> IB["ImgbbCloudProvider"]
     P --> CU["CustomHTTPCloudProvider<br/>(CustomUploaderEngine)"]
     S3 --> SIG["AWSV4Signer (SigV4)"]
@@ -40,6 +41,7 @@ flowchart LR
 - `S3CloudProvider`: pure-Foundation SigV4 signing (`AWSV4Signer`), path-style URLs, multipart above 50 MB (`S3MultipartUploader.multipartThreshold`, 10 MB parts), optional custom domain for public URLs. Objects live under the `snapzy/` prefix, named by the share link style (`CloudShareLinkStyle`): `snapzy/<timestamp>-<8 hex>-<name>.<ext>` for `descriptive` (default), `snapzy/<12 random base62 characters>.<ext>` for `short`. Names and extensions are reduced to URL-safe ASCII, and a long name is cut so the key stays within the 1,024 bytes S3 and R2 accept. Lifecycle rule ID `snapzy-auto-expire`.
 - `R2CloudProvider`: thin wrapper over S3 with `region = "auto"` and the account endpoint.
 - `GoogleDriveCloudProvider`: OAuth desktop flow via `GoogleDriveOAuthService` (NWListener loopback on `127.0.0.1`), uploads into a named folder (default `Snapzy`, cached folder ID), multipart for ≤5 MB else resumable, sets anyone-with-link reader permission. Lifecycle/expiration **unsupported** (`setExpiration`/`removeExpiration` are no-ops) → expire time forced to permanent for this provider.
+- `CloudupCloudProvider`: uploads screenshots, GIFs, and screen recordings (up to 200 MB) to `cloudup.com` via `https://api.cloudup.com`. Supports Cloudup account sign-in (exchanging email/username + password once at `POST /app/login` for a 100-character app token + device fingerprint stored in Keychain; the password is never saved) as well as OAuth 2.0 Bearer tokens (`POST /items` -> presigned S3 `PUT` -> `PATCH /items/{id}`). Copies the user's preferred link style (`share_page` `cloudup.com/{uid}`, `direct_link` `cldup.com/{remote}`, or `stream_page` `cloudup.com/{streamUID}`).
 - `ImgbbCloudProvider`: one multipart `POST https://api.imgbb.com/1/upload` per image. The API key and optional `expiration` (seconds, from `CloudExpireTime`; omitted for permanent) go in the form body, never the URL. Images only (`image/*`) and at most 32 MB (`ImgbbCloudProvider.maxFileSize`); videos and larger files are rejected before any request with `CloudError.unsupportedFileType` / `.fileTooLarge`. The public URL is imgbb's direct link (`data.url`), the history key is `data.id`, and `data.delete_url` is stored as the record's `deleteURL`. imgbb can't overwrite, so `existingKey` is ignored and every re-upload is a new link. There is no delete API: `delete(key:)`, `setExpiration` and `removeExpiration` are no-ops. Save & Test posts the key with no image: error code 100 means a bad key, and the "empty upload source" error (code 130) means imgbb accepted the key, so validation never creates an image. Any other answer (rate limit, outage) fails the test. Cancelling the upload task cancels the request. Re-uploads from Annotate, Quick Access and Video Editor keep the old imgbb history row (`deleteByKey` skips imgbb), because it holds the only link to that image's delete page. `CloudProviderType.usesObjectStorage` is false for imgbb and Google Drive, which hides usage stats and share link style and skips lifecycle rules.
 - `CloudManager` (`CloudManager.swift`): facade — non-secret config in UserDefaults (`cloud.*` keys), secrets in Keychain, upload orchestration with `isUploading`/`uploadProgress`, history record insert, thumbnail generation (200 px max-dimension JPEG in `Application Support/Snapzy/thumbnails/<recordUUID>.jpg`; video uploads get frame thumbnails).
 
@@ -53,7 +55,8 @@ flowchart LR
 
 `PreferencesCloudSettingsView.swift` (+ import/export sheets):
 
-- Provider picker (AWS S3 / Cloudflare R2 / Google Drive / imgbb / Custom Uploader).
+- Provider picker (AWS S3 / Cloudflare R2 / Google Drive / Cloudup / imgbb / Custom Uploader).
+- Auto-upload after capture toggles (Settings → Cloud): opt-in switches for screenshots and recordings that add/remove Upload + Copy Link steps on the default after-capture automations.
 - S3/R2: access key + secret key, bucket, region (S3) or endpoint (R2), optional custom domain.
 - Google Drive: client ID + secret + OAuth authorize, folder name.
 - imgbb: API key (secure field, "Get an API key" link to `api.imgbb.com`) and expiration. The form and the configured summary both show a warning that imgbb links are public, plus a note that deleting opens imgbb's delete page and that imgbb takes images up to 32 MB, not videos.

@@ -112,7 +112,7 @@ extension CloudConfiguration {
         return nil
       }
       fields = [providerType.rawValue, normalizedEmail]
-    case .imgbb, .customHTTP:
+    case .imgbb, .cloudup, .customHTTP:
       return nil
     }
 

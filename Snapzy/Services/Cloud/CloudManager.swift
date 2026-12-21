@@ -77,7 +77,8 @@ final class CloudManager: ObservableObject {
     accessKey: String,
     secretKey: String,
     googleRefreshToken: String? = nil,
-    googleAccountEmail: String? = nil
+    googleAccountEmail: String? = nil,
+    cloudupAccount: String? = nil
   ) throws {
     DiagnosticLogger.shared.log(
       .info,
@@ -96,12 +97,13 @@ final class CloudManager: ObservableObject {
     }
 
     let isGoogle = config.providerType == .googleDrive
+    let isCloudup = config.providerType == .cloudup
     let usesObjectStorage = config.providerType.usesObjectStorage
-    let hasNoBucket = config.providerType == .imgbb || config.providerType == .customHTTP
+    let hasNoBucket = config.providerType == .imgbb || config.providerType == .cloudup || config.providerType == .customHTTP
     let defaults = UserDefaults.standard
     defaults.set(config.providerType.rawValue, forKey: PreferencesKeys.cloudProviderType)
-    // Google Drive and custom uploaders have no expiration.
-    let finalExpireTime = isGoogle || config.providerType == .customHTTP ? CloudExpireTime.permanent : config.expireTime
+    // Google Drive, Cloudup, and custom uploaders have no expiration.
+    let finalExpireTime = isGoogle || isCloudup || config.providerType == .customHTTP ? CloudExpireTime.permanent : config.expireTime
     let finalBucket = hasNoBucket ? "" : config.bucket
 
     defaults.set(finalBucket, forKey: PreferencesKeys.cloudBucket)
@@ -118,6 +120,14 @@ final class CloudManager: ObservableObject {
       defaults.set(normalizedEmail, forKey: PreferencesKeys.cloudGoogleAccountEmail)
     } else {
       defaults.removeObject(forKey: PreferencesKeys.cloudGoogleAccountEmail)
+    }
+    if isCloudup,
+      let normalizedAccount = cloudupAccount?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !normalizedAccount.isEmpty
+    {
+      defaults.set(normalizedAccount, forKey: PreferencesKeys.cloudCloudupAccount)
+    } else {
+      defaults.removeObject(forKey: PreferencesKeys.cloudCloudupAccount)
     }
     defaults.set(true, forKey: PreferencesKeys.cloudConfigured)
 
@@ -369,6 +379,27 @@ final class CloudManager: ObservableObject {
     loadFromKeychain(item: .imgbbAPIKey, context: "loadImgbbAPIKey") ?? ""
   }
 
+  /// Load the Cloudup app token or OAuth Bearer token (for edit mode)
+  func loadCloudupToken() -> String {
+    loadFromKeychain(item: .cloudupToken, context: "loadCloudupToken") ?? ""
+  }
+
+  /// Load the Cloudup device fingerprint (empty when using OAuth Bearer token auth)
+  func loadCloudupFingerprint() -> String {
+    loadFromKeychain(item: .cloudupFingerprint, context: "loadCloudupFingerprint") ?? ""
+  }
+
+  /// Load the cached Cloudup account label (email or username) for display.
+  func loadCloudupAccount() -> String? {
+    guard let account = UserDefaults.standard.string(forKey: PreferencesKeys.cloudCloudupAccount)?
+      .trimmingCharacters(in: .whitespacesAndNewlines),
+      !account.isEmpty
+    else {
+      return nil
+    }
+    return account
+  }
+
   /// Load the Google Drive refresh token
   func loadGoogleRefreshToken() -> String? {
     loadFromKeychain(item: .googleRefreshToken, context: "loadGoogleRefreshToken")
@@ -446,6 +477,8 @@ final class CloudManager: ObservableObject {
     deleteFromKeychain(item: .googleClientSecret)
     deleteFromKeychain(item: .googleRefreshToken)
     deleteFromKeychain(item: .imgbbAPIKey)
+    deleteFromKeychain(item: .cloudupToken)
+    deleteFromKeychain(item: .cloudupFingerprint)
 
     CloudPasswordService.shared.removePassword()
 
@@ -473,6 +506,8 @@ final class CloudManager: ObservableObject {
     defaults.removeObject(forKey: PreferencesKeys.cloudShareLinkStyle)
     defaults.removeObject(forKey: PreferencesKeys.cloudCustomUploaderID)
     defaults.removeObject(forKey: PreferencesKeys.cloudGoogleAccountEmail)
+    defaults.removeObject(forKey: PreferencesKeys.cloudCloudupAccount)
+    defaults.removeObject(forKey: PreferencesKeys.cloudCloudupLinkStyle)
     defaults.set(false, forKey: PreferencesKeys.cloudConfigured)
     defaults.removeObject(forKey: PreferencesKeys.cloudPasswordSkipped)
   }
@@ -531,6 +566,12 @@ final class CloudManager: ObservableObject {
       )
     case .imgbb:
       return ImgbbCloudProvider(apiKey: accessKey)
+    case .cloudup:
+      return CloudupCloudProvider(
+        token: accessKey,
+        fingerprint: secretKey,
+        linkStyle: CloudupLinkStyle.stored()
+      )
     case .customHTTP:
       return CustomHTTPCloudProvider(uploaderID: CustomHTTPCloudProvider.storedUploaderID())
     }
@@ -549,6 +590,8 @@ final class CloudManager: ObservableObject {
       return (.googleClientId, .googleClientSecret)
     case .imgbb:
       return (.imgbbAPIKey, nil)
+    case .cloudup:
+      return (.cloudupToken, .cloudupFingerprint)
     case .customHTTP:
       return (.accessKey, nil)
     }
@@ -718,6 +761,7 @@ final class CloudManager: ObservableObject {
         context: cloudContext(for: config)
       )
       return (provider as? GoogleDriveCloudProvider)?.resolvedAccountEmail
+        ?? (provider as? CloudupCloudProvider)?.resolvedAccountDisplay
     } catch {
       DiagnosticLogger.shared.logError(
         .cloud,
@@ -1430,6 +1474,10 @@ final class CloudManager: ObservableObject {
       return "googleClientSecret"
     case .imgbbAPIKey:
       return "imgbbAPIKey"
+    case .cloudupToken:
+      return "cloudupToken"
+    case .cloudupFingerprint:
+      return "cloudupFingerprint"
     }
   }
 }

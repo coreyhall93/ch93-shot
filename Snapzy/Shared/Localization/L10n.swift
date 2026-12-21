@@ -5445,6 +5445,11 @@ nonisolated enum L10n {
       defaultValue: "imgbb",
       comment: "Cloud provider display name for the imgbb image host"
     )
+    static let cloudup = string(
+      "cloud-provider.cloudup",
+      defaultValue: "Cloudup",
+      comment: "Cloud provider display name for Cloudup.com"
+    )
     static let customHTTP = string(
       "cloud-provider.custom-http",
       defaultValue: "Custom Uploader",
@@ -5914,6 +5919,121 @@ nonisolated enum L10n {
       "cloud-settings.imgbb-delete-info",
       defaultValue: "imgbb has no delete API. Deleting an upload in Snapzy opens its imgbb delete page in your browser. imgbb accepts images up to 32 MB, not videos.",
       comment: "Note about deleting imgbb uploads and imgbb limits"
+    )
+    static let cloudupAccountSection = string(
+      "cloud-settings.cloudup-account-section",
+      defaultValue: "Cloudup Account",
+      comment: "Section title for Cloudup sign-in settings"
+    )
+    static let cloudupAuthMode = string(
+      "cloud-settings.cloudup-auth-mode",
+      defaultValue: "Sign-in Method",
+      comment: "Picker label for Cloudup authentication mode"
+    )
+    static let cloudupAuthModeAccount = string(
+      "cloud-settings.cloudup-auth-mode-account",
+      defaultValue: "Cloudup Account",
+      comment: "Auth mode option for Cloudup email/username + password sign-in"
+    )
+    static let cloudupAuthModeToken = string(
+      "cloud-settings.cloudup-auth-mode-token",
+      defaultValue: "OAuth Bearer Token",
+      comment: "Auth mode option for Cloudup OAuth access token"
+    )
+    static let cloudupUsernameOrEmail = string(
+      "cloud-settings.cloudup-username-or-email",
+      defaultValue: "Email or Username",
+      comment: "Field label for Cloudup email or username"
+    )
+    static let cloudupPassword = string(
+      "cloud-settings.cloudup-password",
+      defaultValue: "Password",
+      comment: "Field label for Cloudup account password"
+    )
+    static let cloudupSignIn = string(
+      "cloud-settings.cloudup-sign-in",
+      defaultValue: "Sign In to Cloudup",
+      comment: "Button text to exchange Cloudup credentials for a device app token"
+    )
+    static let cloudupSigningIn = string(
+      "cloud-settings.cloudup-signing-in",
+      defaultValue: "Signing In…",
+      comment: "Button text while signing in to Cloudup"
+    )
+    static let cloudupSignedIn = string(
+      "cloud-settings.cloudup-signed-in",
+      defaultValue: "Signed In",
+      comment: "Button text after signing in to Cloudup"
+    )
+    static let cloudupBearerToken = string(
+      "cloud-settings.cloudup-bearer-token",
+      defaultValue: "Access Token",
+      comment: "Field label for Cloudup OAuth Bearer token"
+    )
+    static let cloudupPasswordNeverStored = string(
+      "cloud-settings.cloudup-password-never-stored",
+      defaultValue: "Your password is used once to request a Cloudup device token and is never saved. Only the token is stored in the macOS Keychain.",
+      comment: "Security explanation for Cloudup account sign-in"
+    )
+    static let cloudupLinkStyleSection = string(
+      "cloud-settings.cloudup-link-style-section",
+      defaultValue: "Cloudup Links",
+      comment: "Section title for Cloudup share link format"
+    )
+    static let cloudupLinkStyleTitle = string(
+      "cloud-settings.cloudup-link-style-title",
+      defaultValue: "Copied Link Format",
+      comment: "Setting title for Cloudup copied URL format"
+    )
+    static let cloudupLinkStyleDescription = string(
+      "cloud-settings.cloudup-link-style-description",
+      defaultValue: "Choose whether uploads copy the Cloudup share page, direct media file link, or stream page.",
+      comment: "Setting description for Cloudup copied URL format"
+    )
+    static let cloudupLinkStyleSharePage = string(
+      "cloud-settings.cloudup-link-style-share-page",
+      defaultValue: "Share Page (cloudup.com)",
+      comment: "Cloudup link style option for item share page"
+    )
+    static let cloudupLinkStyleDirectLink = string(
+      "cloud-settings.cloudup-link-style-direct-link",
+      defaultValue: "Direct File (cldup.com)",
+      comment: "Cloudup link style option for direct media file link"
+    )
+    static let cloudupLinkStyleStreamPage = string(
+      "cloud-settings.cloudup-link-style-stream-page",
+      defaultValue: "Stream Page (cloudup.com)",
+      comment: "Cloudup link style option for stream page"
+    )
+    static let cloudupDeleteInfo = string(
+      "cloud-settings.cloudup-delete-info",
+      defaultValue: "Cloudup accepts screenshots, GIFs, and screen recordings up to 200 MB. Deleting a history row opens the item in Cloudup so you can remove it there.",
+      comment: "Note about Cloudup file support and deleting items"
+    )
+    static let autoUploadSection = string(
+      "cloud-settings.auto-upload-section",
+      defaultValue: "Auto-Upload After Capture",
+      comment: "Section title for automatic cloud upload toggles"
+    )
+    static let autoUploadScreenshotsTitle = string(
+      "cloud-settings.auto-upload-screenshots-title",
+      defaultValue: "Upload screenshots automatically",
+      comment: "Toggle title to auto-upload screenshots and copy the share link"
+    )
+    static let autoUploadScreenshotsDescription = string(
+      "cloud-settings.auto-upload-screenshots-description",
+      defaultValue: "Upload every screenshot to your cloud provider and copy the share link to your clipboard.",
+      comment: "Toggle description for auto-uploading screenshots"
+    )
+    static let autoUploadRecordingsTitle = string(
+      "cloud-settings.auto-upload-recordings-title",
+      defaultValue: "Upload recordings automatically",
+      comment: "Toggle title to auto-upload screen recordings and GIFs and copy the share link"
+    )
+    static let autoUploadRecordingsDescription = string(
+      "cloud-settings.auto-upload-recordings-description",
+      defaultValue: "Upload every screen recording and GIF to your cloud provider and copy the share link to your clipboard.",
+      comment: "Toggle description for auto-uploading recordings"
     )
     static let googleAuthSection = string(
       "cloud-settings.google-auth-section",
@@ -9737,6 +9857,11 @@ nonisolated enum L10n {
       "quick-access.pin-window.fit",
       defaultValue: "Fit",
       comment: "Pinned screenshot window zoom menu item that returns to fitted size"
+    )
+    static let pinOpacityTitle = string(
+      "quick-access.pin-window.opacity",
+      defaultValue: "Opacity",
+      comment: "Pinned screenshot window popover section title for transparency control"
     )
   }
 

@@ -15,6 +15,7 @@ nonisolated enum CloudProviderType: String, Codable, CaseIterable {
   case cloudflareR2 = "cloudflare_r2"
   case googleDrive = "google_drive"
   case imgbb = "imgbb"
+  case cloudup = "cloudup"
   case customHTTP = "custom_http"
 
   var displayName: String {
@@ -23,16 +24,17 @@ nonisolated enum CloudProviderType: String, Codable, CaseIterable {
     case .cloudflareR2: return L10n.CloudProvider.cloudflareR2
     case .googleDrive: return L10n.CloudProvider.googleDrive
     case .imgbb: return L10n.CloudProvider.imgbb
+    case .cloudup: return L10n.CloudProvider.cloudup
     case .customHTTP: return L10n.CloudProvider.customHTTP
     }
   }
 
   /// Providers that can't write bucket lifecycle rules, list usage, or name objects.
-  /// imgbb sets expiration per upload instead; Google Drive and custom uploaders have none at all.
+  /// imgbb sets expiration per upload instead; Google Drive, Cloudup, and custom uploaders have none at all.
   var usesObjectStorage: Bool {
     switch self {
     case .awsS3, .cloudflareR2: return true
-    case .googleDrive, .imgbb, .customHTTP: return false
+    case .googleDrive, .imgbb, .cloudup, .customHTTP: return false
     }
   }
 
@@ -47,7 +49,7 @@ nonisolated enum CloudProviderType: String, Codable, CaseIterable {
   var supportsRemoteDelete: Bool {
     switch self {
     case .awsS3, .cloudflareR2, .googleDrive: return true
-    case .imgbb, .customHTTP: return false
+    case .imgbb, .cloudup, .customHTTP: return false
     }
   }
 }

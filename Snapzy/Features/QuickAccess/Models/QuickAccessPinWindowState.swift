@@ -21,12 +21,16 @@ final class QuickAccessPinWindowState: ObservableObject {
   @Published private(set) var zoomFactor: CGFloat = 1
   @Published private(set) var panOffset: CGPoint = .zero
   @Published private(set) var zoomMode: QuickAccessPinZoomMode
+  @Published private(set) var opacity: Double = 1.0
 
   private(set) var baseSize: CGSize
   var onWindowResize: ((CGSize, CGPoint) -> Void)?
 
   static let minimumZoomFactor: CGFloat = 0.4
   static let maximumZoomFactor: CGFloat = 8
+  static let minimumOpacity: Double = 0.2
+  static let maximumOpacity: Double = 1.0
+  static let opacityPresetPercents: [Int] = [25, 50, 75, 100]
 
   static func windowFollowsImageDisplaySize(baseSize: CGSize, zoomFactor: CGFloat) -> CGSize {
     let factor = min(max(zoomFactor, minimumZoomFactor), maximumZoomFactor)
@@ -150,5 +154,22 @@ final class QuickAccessPinWindowState: ObservableObject {
 
   func clampedZoomFactor(_ factor: CGFloat) -> CGFloat {
     min(max(factor, Self.minimumZoomFactor), Self.maximumZoomFactor)
+  }
+
+  var opacityPercent: Int {
+    Int((opacity * 100).rounded())
+  }
+
+  func updateOpacity(_ value: Double) {
+    guard value.isFinite else { return }
+    opacity = min(max(value, Self.minimumOpacity), Self.maximumOpacity)
+  }
+
+  func setOpacityPercent(_ percent: Int) {
+    updateOpacity(Double(percent) / 100.0)
+  }
+
+  func resetOpacity() {
+    opacity = Self.maximumOpacity
   }
 }

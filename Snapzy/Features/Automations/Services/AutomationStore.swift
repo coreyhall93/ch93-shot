@@ -111,6 +111,41 @@ final class AutomationStore: ObservableObject {
     updateSystemDefault(AutomationSystemDefault.settingAskSaveLocation(enabled, in: current))
   }
 
+  /// Whether the default after-capture automation for `type` uploads to Cloud automatically.
+  func isAutoUploadEnabled(for type: CaptureType) -> Bool {
+    defaultAutomation(for: type).activeActions.contains { action in
+      action.kind == .upload || action.kind == .uploadAndCopyLink
+    }
+  }
+
+  /// Adds or removes an Upload + Copy Link pair on the default after-capture automation for `type`.
+  func setAutoUpload(_ enabled: Bool, for type: CaptureType) {
+    guard isAutoUploadEnabled(for: type) != enabled else { return }
+    var copy = defaultAutomation(for: type)
+    if enabled {
+      let hasUpload = copy.steps.contains { $0.isEnabled && ($0.action?.kind == .upload || $0.action?.kind == .uploadAndCopyLink) }
+      if !hasUpload {
+        copy.steps.append(AutomationStep(.upload(AutomationUploadConfig())))
+      }
+      let hasCopyLink = copy.steps.contains { $0.isEnabled && ($0.action?.kind == .copyLink || $0.action?.kind == .uploadAndCopyLink) }
+      if !hasCopyLink {
+        copy.steps.append(AutomationStep(.copyLink(AutomationLinkTemplate(style: .url))))
+      }
+    } else {
+      copy.steps.removeAll { step in
+        guard let kind = step.action?.kind else { return false }
+        return kind == .upload || kind == .copyLink || kind == .uploadAndCopyLink
+      }
+    }
+    DiagnosticLogger.shared.log(
+      .info,
+      .preferences,
+      "After-capture auto-upload changed",
+      context: ["captureType": type.rawValue, "enabled": enabled ? "true" : "false"]
+    )
+    updateSystemDefault(copy)
+  }
+
   /// Rebuilds a custom default pipeline as the simple form its steps come closest to.
   func resetDefaultAutomation(for type: CaptureType) {
     let current = defaultAutomation(for: type)
