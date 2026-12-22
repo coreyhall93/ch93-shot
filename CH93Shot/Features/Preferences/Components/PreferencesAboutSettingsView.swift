@@ -124,8 +124,8 @@ struct AboutSettingsView: View {
 
         Spacer()
 
-        Link(destination: URL(string: "https://github.com/duongductrong")!) {
-          Text("Trong Duong")
+        Link(destination: URL(string: "https://github.com/coreyhall93")!) {
+          Text("Corey Hall")
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(Color.primary)
         }
@@ -136,25 +136,20 @@ struct AboutSettingsView: View {
 
       divider
 
-      // Special thanks
-      HStack(alignment: .top) {
-        HStack(spacing: 4) {
-          Text(L10n.PreferencesAbout.specialThanks)
-            .font(.system(size: 13, weight: .regular))
+      // Upstream attribution
+      HStack(alignment: .center) {
+        Text("Forked from")
+          .font(.system(size: 13, weight: .regular))
+          .foregroundStyle(Color.primary)
+
+        Spacer()
+
+        Link(destination: URL(string: "https://github.com/duongductrong/Snapzy")!) {
+          Text("Snapzy (Trong Duong & contributors)")
+            .font(.system(size: 13, weight: .medium))
             .foregroundStyle(Color.primary)
-
-          Link(destination: URL(string: "https://github.com/coreyhall93/ch93-shot/graphs/contributors")!) {
-            Image(systemName: "arrow.up.right")
-              .font(.system(size: 10, weight: .semibold))
-              .foregroundStyle(Color.secondary)
-          }
-          .buttonStyle(.plain)
-          .help(L10n.PreferencesAbout.viewAllContributors)
         }
-
-        Spacer(minLength: 20)
-
-        specialThanksContent
+        .buttonStyle(.plain)
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
@@ -211,15 +206,8 @@ struct AboutSettingsView: View {
         Spacer(minLength: 20)
 
         VStack(alignment: .trailing, spacing: 8) {
-          supportLink(title: L10n.PreferencesAbout.website, url: "https://ch93shot.app")
           supportLink(title: L10n.PreferencesAbout.github, url: "https://github.com/coreyhall93/ch93-shot")
           supportLink(title: L10n.PreferencesAbout.reportBug, url: "https://github.com/coreyhall93/ch93-shot/issues")
-          supportLink(title: L10n.PreferencesAbout.discordCommunity, url: "https://discord.gg/xkWDAuJkZu")
-          supportLink(
-            title: "\(L10n.PreferencesAbout.supportTitle) ❤️",
-            url: "https://github.com/sponsors/duongductrong",
-            isHighlighted: true
-          )
         }
       }
       .padding(.horizontal, 16)
