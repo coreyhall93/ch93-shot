@@ -15,8 +15,8 @@ RETRY_DELAY_SECONDS="${RETRY_DELAY_SECONDS:-15}"
 for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   if xcodebuild \
     -resolvePackageDependencies \
-    -project Snapzy.xcodeproj \
-    -scheme Snapzy \
+    -project CH93Shot.xcodeproj \
+    -scheme CH93Shot \
     -derivedDataPath "$DERIVED_DATA_PATH"; then
     exit 0
   fi

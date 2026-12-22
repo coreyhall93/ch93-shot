@@ -9,8 +9,8 @@
 #      in descending SemVer order (below any active higher beta sections, above
 #      older stable entries) if not already present.
 #   3. ONLY when X.Y.Z is the highest published stable SemVer in appcast.xml:
-#      - Updates version/sha256 (and missing CLI binary stanza) in master's Casks/snapzy.rb.
-#      - Updates ONLY the /Snapzy/v.../install.sh URL in master's README.md.
+#      - Updates version/sha256 (and missing CLI binary stanza) in master's Casks/ch93shot.rb.
+#      - Updates ONLY the /CH93Shot/v.../install.sh URL in master's README.md.
 #      (Protects master from downgrading cask/README if an EOL patch ships after a newer minor.)
 
 set -euo pipefail
@@ -77,7 +77,7 @@ if [ -n "$SOURCE_CHANGELOG" ] && [ -f "$SOURCE_CHANGELOG" ]; then
 fi
 
 WORKTREE_ROOT="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-METADATA_WORKTREE="$(mktemp -d "${WORKTREE_ROOT%/}/snapzy-master-metadata.XXXXXX")"
+METADATA_WORKTREE="$(mktemp -d "${WORKTREE_ROOT%/}/ch93shot-master-metadata.XXXXXX")"
 # Remove the empty temp dir so `git worktree add` can create it cleanly
 rmdir "$METADATA_WORKTREE"
 
@@ -153,9 +153,9 @@ print(
     f"(highest in appcast={highest_stable[:3] if highest_stable else None})"
 )
 
-# 2. Update Casks/snapzy.rb and README.md install URL ONLY if highest stable
+# 2. Update Casks/ch93shot.rb and README.md install URL ONLY if highest stable
 if is_highest_stable:
-    cask_path = os.path.join(wt, "Casks", "snapzy.rb")
+    cask_path = os.path.join(wt, "Casks", "ch93shot.rb")
     if os.path.isfile(cask_path):
         with open(cask_path, "r", encoding="utf-8") as f:
             cask = f.read()
@@ -163,23 +163,23 @@ if is_highest_stable:
         cask_new = re.sub(r'sha256 "[^"]*"', f'sha256 "{sha256}"', cask_new, count=1)
         if has_cli and not re.search(r"^  binary ", cask_new, flags=re.MULTILINE):
             cask_new = re.sub(
-                r'(  app "Snapzy\.app"\n)',
-                r'\1  binary "#{appdir}/Snapzy.app/Contents/Helpers/snapzy"\n',
+                r'(  app "CH93Shot\.app"\n)',
+                r'\1  binary "#{appdir}/CH93Shot.app/Contents/Helpers/ch93shot"\n',
                 cask_new,
                 count=1,
             )
         if cask_new != cask:
             with open(cask_path, "w", encoding="utf-8") as f:
                 f.write(cask_new)
-            print(f"Updated Casks/snapzy.rb to v{version}")
+            print(f"Updated Casks/ch93shot.rb to v{version}")
 
     readme_path = os.path.join(wt, "README.md")
     if os.path.isfile(readme_path):
         with open(readme_path, "r", encoding="utf-8") as f:
             readme = f.read()
         readme_new = re.sub(
-            r"/Snapzy/v[0-9][0-9.]*/install\.sh",
-            f"/Snapzy/v{version}/install.sh",
+            r"/CH93Shot/v[0-9][0-9.]*/install\.sh",
+            f"/CH93Shot/v{version}/install.sh",
             readme,
         )
         if readme_new != readme:
@@ -188,7 +188,7 @@ if is_highest_stable:
             print(f"Updated README.md install.sh URL to v{version}")
 else:
     print(
-        f"Skipping Casks/snapzy.rb and README.md update: v{version} is older than latest stable "
+        f"Skipping Casks/ch93shot.rb and README.md update: v{version} is older than latest stable "
         f"v{highest_stable[0]}.{highest_stable[1]}.{highest_stable[2]}"
     )
 
@@ -268,7 +268,7 @@ for attempt in 1 2 3; do
 
   git -C "$METADATA_WORKTREE" config user.name "github-actions[bot]"
   git -C "$METADATA_WORKTREE" config user.email "github-actions[bot]@users.noreply.github.com"
-  git -C "$METADATA_WORKTREE" add appcast.xml Casks/snapzy.rb README.md CHANGELOG.md
+  git -C "$METADATA_WORKTREE" add appcast.xml Casks/ch93shot.rb README.md CHANGELOG.md
 
   if git -C "$METADATA_WORKTREE" diff --cached --quiet; then
     echo "Canonical ${MASTER_BRANCH} release metadata is already current"

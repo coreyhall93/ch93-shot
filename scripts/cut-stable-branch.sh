@@ -78,8 +78,8 @@ PY
 fi
 
 TARGET_SHA=$(git rev-parse --verify "${FROM_REF}^{commit}")
-TAG_VER=$(git show "${TARGET_SHA}:Snapzy.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
-TAG_BLD=$(git show "${TARGET_SHA}:Snapzy.xcodeproj/project.pbxproj" | grep -m1 'CURRENT_PROJECT_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+TAG_VER=$(git show "${TARGET_SHA}:CH93Shot.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+TAG_BLD=$(git show "${TARGET_SHA}:CH93Shot.xcodeproj/project.pbxproj" | grep -m1 'CURRENT_PROJECT_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
 
 if [[ "$TAG_VER" != "${LINE}."* ]] || [[ "$TAG_VER" == *-beta* ]]; then
   echo "::error::Ref '${FROM_REF}' (${TARGET_SHA:0:9}) has MARKETING_VERSION='${TAG_VER}', expected stable ${LINE}.*" >&2

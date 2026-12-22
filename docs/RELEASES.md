@@ -1,4 +1,4 @@
-# Snapzy Release Workflow
+# CH93Shot Release Workflow
 
 Maintainers can jump to the [release branches and workflows](#branch-model). Contributors can use the [PR branch guide](../CONTRIBUTING.md#choose-a-branch).
 
@@ -25,9 +25,9 @@ resolve (ubuntu-latest)
 
 1. **`resolve`**: validates the merged `release/v*` PR, channel/branch pairing, and build number against `origin/master:appcast.xml` via [`validate-build-number.sh`](../scripts/validate-build-number.sh) before allocating macOS runners.
 2. **`build` (`arm64` ∥ `x86_64`)**: archives each architecture in parallel (`ARCHS=<arch> ONLY_ACTIVE_ARCH=NO`), checks architecture and [`check-runtime-weak-imports.sh`](../scripts/check-runtime-weak-imports.sh) (`#725`), logs Xcode timing and swap telemetry via [`summarize-xcode-build-timing.sh`](../scripts/summarize-xcode-build-timing.sh), and uploads a SHA-256 verified slice tarball (retained for 1 day for fast `Re-run failed jobs` recovery). The `arm64` slice also bundles the resolved Sparkle `sign_update` tool.
-3. **`package-and-publish`**: verifies slice manifests and SHA-256 digests, merges both slices into a Universal `Snapzy.app` and Universal `dSYMs` via [`merge-universal-archive.sh`](../scripts/merge-universal-archive.sh) (enforcing directory/symlink/resource parity, `lipo -create` on all single-arch Mach-O binaries, and per-architecture `dwarfdump --uuid` parity against dSYMs), runs `#725` + native CLI smoke checks, signs, creates and notarizes the DMG, verifies the final mounted DMG, signs the DMG with Sparkle EdDSA **before** creating the GitHub Release, updates `appcast.xml` idempotently via [`update-appcast.sh`](../scripts/update-appcast.sh), commits release metadata, and uploads a `release-receipt` artifact.
+3. **`package-and-publish`**: verifies slice manifests and SHA-256 digests, merges both slices into a Universal `CH93Shot.app` and Universal `dSYMs` via [`merge-universal-archive.sh`](../scripts/merge-universal-archive.sh) (enforcing directory/symlink/resource parity, `lipo -create` on all single-arch Mach-O binaries, and per-architecture `dwarfdump --uuid` parity against dSYMs), runs `#725` + native CLI smoke checks, signs, creates and notarizes the DMG, verifies the final mounted DMG, signs the DMG with Sparkle EdDSA **before** creating the GitHub Release, updates `appcast.xml` idempotently via [`update-appcast.sh`](../scripts/update-appcast.sh), commits release metadata, and uploads a `release-receipt` artifact.
 
-The release workflow uses manual `codesign` for all signing strategies. The merged Universal bundle is signed component-by-component (inside-out for Sparkle framework, then `Contents/Helpers/snapzy`, then `Snapzy.app`).
+The release workflow uses manual `codesign` for all signing strategies. The merged Universal bundle is signed component-by-component (inside-out for Sparkle framework, then `Contents/Helpers/ch93shot`, then `CH93Shot.app`).
 
 - **Developer ID builds** use `--timestamp` (secure timestamp from Apple) and hardened runtime (`-o runtime`) — both required for notarization.
 - **Self-signed and ad-hoc builds** use `--timestamp=none` (no Apple server access needed) but still enable hardened runtime.
@@ -51,10 +51,10 @@ This section covers manual packaging and upload. For automated releases, follow 
 cd /path/to/exported
 
 # Create ZIP archive (preserves code signature)
-zip -r ~/Snapzy-Updates/Snapzy-X.Y.Z.zip Snapzy.app
+zip -r ~/CH93Shot-Updates/CH93Shot-X.Y.Z.zip CH93Shot.app
 
 # Optional: Create release notes HTML
-cat > ~/Snapzy-Updates/Snapzy-X.Y.Z.html << 'EOF'
+cat > ~/CH93Shot-Updates/CH93Shot-X.Y.Z.html << 'EOF'
 <html>
 <body>
 <h2>What's New in X.Y.Z</h2>
@@ -73,10 +73,10 @@ Preserve the existing stable and beta entries when updating the shared feed. Ver
 
 ```bash
 # Locate Sparkle tools
-SPARKLE_BIN=~/Library/Developer/Xcode/DerivedData/Snapzy-*/SourcePackages/artifacts/sparkle/Sparkle/bin
+SPARKLE_BIN=~/Library/Developer/Xcode/DerivedData/CH93Shot-*/SourcePackages/artifacts/sparkle/Sparkle/bin
 
 # Generate appcast (auto-signs and creates deltas)
-$SPARKLE_BIN/generate_appcast ~/Snapzy-Updates
+$SPARKLE_BIN/generate_appcast ~/CH93Shot-Updates
 
 # Output:
 # - appcast.xml (updated)
@@ -92,13 +92,13 @@ git push origin vX.Y.Z
 
 # Create release with assets
 gh release create vX.Y.Z \
-  ~/Snapzy-Updates/Snapzy-X.Y.Z.zip \
-  ~/Snapzy-Updates/Snapzy-X.Y.Z.html \
-  --title "Snapzy X.Y.Z" \
+  ~/CH93Shot-Updates/CH93Shot-X.Y.Z.zip \
+  ~/CH93Shot-Updates/CH93Shot-X.Y.Z.html \
+  --title "CH93Shot X.Y.Z" \
   --notes "See release notes for details"
 
 # Upload appcast.xml to repo root or GitHub Pages
-cp ~/Snapzy-Updates/appcast.xml ./appcast.xml
+cp ~/CH93Shot-Updates/appcast.xml ./appcast.xml
 git add appcast.xml
 git commit -m "chore: update appcast for vX.Y.Z"
 git push
@@ -106,7 +106,7 @@ git push
 
 ## Beta Channel
 
-Snapzy ships two Sparkle update channels from a single `appcast.xml`:
+CH93Shot ships two Sparkle update channels from a single `appcast.xml`:
 
 - **Stable** (default): items with no channel tag. All users receive these.
 - **Beta**: items tagged `<sparkle:channel>beta</sparkle:channel>`. Only users who opt in via **Settings → About → Update Channel → Beta** receive them (beta users also receive stable items).
@@ -115,7 +115,7 @@ The channel preference is stored in `updates.channel` (UserDefaults) and exporte
 
 ### Branch Model
 
-Snapzy uses a **trunk-based model with short-lived stable maintenance branches** (no long-lived `beta` branch):
+CH93Shot uses a **trunk-based model with short-lived stable maintenance branches** (no long-lived `beta` branch):
 
 | Branch | Lifecycle | What lands here | Allowed Release Prepare channel | Allowed bump types |
 | --- | --- | --- | --- | --- |
@@ -123,8 +123,8 @@ Snapzy uses a **trunk-based model with short-lived stable maintenance branches**
 | `stable/X.Y` | Short-lived (lazy-created per minor line, retired after next minor ships) | P0/P1 fixes backported from `master` (or stable-only hotfixes) | `stable` only | `patch` only (enforced to match `X.Y.*`) |
 
 - Release Prepare creates a temporary `release/vX.Y.Z` or `release/vX.Y.Z-beta.N` branch. Merging its PR triggers Release Publish. Merging a feature, fix, or backport PR alone does not publish a release.
-- Both channels read [`master/appcast.xml`](https://raw.githubusercontent.com/duongductrong/Snapzy/master/appcast.xml).
-- When `stable/X.Y` publishes a patch release, [`scripts/sync-stable-metadata-to-master.sh`](../scripts/sync-stable-metadata-to-master.sh) mirrors `appcast.xml` and the SemVer-ordered `CHANGELOG.md` entry onto `master`, and updates `Casks/snapzy.rb` + the `install.sh` URL in `README.md` only when that patch is the highest published stable version (never overwriting `master`'s feature documentation or downgrading a newer stable line).
+- Both channels read [`master/appcast.xml`](https://raw.githubusercontent.com/coreyhall93/ch93-shot/master/appcast.xml).
+- When `stable/X.Y` publishes a patch release, [`scripts/sync-stable-metadata-to-master.sh`](../scripts/sync-stable-metadata-to-master.sh) mirrors `appcast.xml` and the SemVer-ordered `CHANGELOG.md` entry onto `master`, and updates `Casks/ch93shot.rb` + the `install.sh` URL in `README.md` only when that patch is the highest published stable version (never overwriting `master`'s feature documentation or downgrading a newer stable line).
 
 ### Versioning Scheme
 
@@ -153,7 +153,7 @@ Snapzy uses a **trunk-based model with short-lived stable maintenance branches**
    - Add label `release:stable` on urgent hotfix PRs if merging the backport PR into `stable/X.Y` should automatically dispatch **Release Prepare (`patch`, `stable`)**.
    - **Escape hatch (stable-only fix):** if the affected subsystem was rewritten on `master` so cherry-picking is impractical and `master` no longer has the bug, open a focused fix PR targeting `stable/X.Y` directly (include `Backported-from: <master_sha>` in the PR body if it mirrors a `master` fix). Because `stable/X.Y` is never merged back into `master`, this stays isolated and conflict-free.
 4. Run **Actions → Release Prepare** on `stable/X.Y` with `stable` and `patch` (or push `release(patch): ...`). `Release Prepare` enforces `channel=stable`, `version_type=patch`, and `X.Y.*` line parity.
-5. Merge the generated `release/vX.Y.Z` PR into `stable/X.Y`. `Release Publish` seeds `appcast.xml` from `origin/master`, publishes the signed/notarized DMG, commits metadata to `stable/X.Y`, and runs `sync-stable-metadata-to-master.sh` to mirror `appcast.xml`, `CHANGELOG.md`, and (when highest stable) `Casks/snapzy.rb` + `README.md` install URL onto `master`.
+5. Merge the generated `release/vX.Y.Z` PR into `stable/X.Y`. `Release Publish` seeds `appcast.xml` from `origin/master`, publishes the signed/notarized DMG, commits metadata to `stable/X.Y`, and runs `sync-stable-metadata-to-master.sh` to mirror `appcast.xml`, `CHANGELOG.md`, and (when highest stable) `Casks/ch93shot.rb` + `README.md` install URL onto `master`.
 
 ### Releasing a Beta (on `master`)
 
@@ -183,7 +183,7 @@ Promotion happens directly on `master` with **zero branch merges and zero metada
 2. Run **Actions → Release Prepare** on `master` with `stable` and `patch`. For a beta version, this strips the `-beta.N` suffix and keeps the tested base version (e.g. `2.4.0-beta.2` becomes `2.4.0`).
    - *(Optional edge case: if `master` already contains post-`2.4.0` features you want to hold for `2.5.0`, cut `stable/2.4` from the RC commit first and release `2.4.0` from there.)*
 3. Review the `release/vX.Y.Z` PR into `master` — `Release Prepare` picks the highest stable tag `< X.Y.Z` across all branches (including patches shipped on `stable/2.3`), and `generate-changelog.sh` automatically deduplicates fixes already shipped on `stable/X.Y` via patch-ID, reverse `Backported-from:` trailers, and normalized subjects. Merge.
-4. The publish pipeline runs the full stable path: `prerelease = false`, untagged appcast item, Homebrew cask + README install URL + docs version stamps updated, Discord notify without `[Beta]`. When the app contains `Contents/Helpers/snapzy` and the cask has no `binary` stanza yet, the cask step adds `binary "#{appdir}/Snapzy.app/Contents/Helpers/snapzy"` so Homebrew links the [`snapzy` command](CLI.md).
+4. The publish pipeline runs the full stable path: `prerelease = false`, untagged appcast item, Homebrew cask + README install URL + docs version stamps updated, Discord notify without `[Beta]`. When the app contains `Contents/Helpers/ch93shot` and the cask has no `binary` stanza yet, the cask step adds `binary "#{appdir}/CH93Shot.app/Contents/Helpers/ch93shot"` so Homebrew links the [`ch93shot` command](CLI.md).
 5. Verify a beta-channel install is offered `X.Y.Z` (its build number is higher than every beta).
 6. Once the new stable line is healthy, retire (delete) the previous `stable/<prev>` maintenance branch — it never needs to be merged back into `master`.
 
@@ -198,7 +198,7 @@ Promotion happens directly on `master` with **zero branch merges and zero metada
 Sparkle never offers a lower build than the one installed, so switching the channel back to Stable does **not** downgrade:
 
 - **Supported path (default):** the beta build stays installed until the next stable release ships with a higher build number — the promotion flow guarantees this. The About-tab warning communicates it.
-- **Manual immediate downgrade:** quit Snapzy, download the latest stable DMG from [GitHub Releases](https://github.com/duongductrong/Snapzy/releases), and replace the app in `/Applications`. Caveat: beta builds may have migrated preferences/data formats; going backwards is unsupported. Recommend exporting the TOML config before joining the beta.
+- **Manual immediate downgrade:** quit CH93Shot, download the latest stable DMG from [GitHub Releases](https://github.com/coreyhall93/ch93-shot/releases), and replace the app in `/Applications`. Caveat: beta builds may have migrated preferences/data formats; going backwards is unsupported. Recommend exporting the TOML config before joining the beta.
 - Avoid inflating the build number of an older stable release. Sparkle could offer it to users already running a beta of the next version.
 
 ### Prerequisites & Process Notes
@@ -230,16 +230,16 @@ $SPARKLE_BIN/generate_keys -p
 
 Current URL in Info.plist:
 ```
-https://raw.githubusercontent.com/duongductrong/Snapzy/master/appcast.xml
+https://raw.githubusercontent.com/coreyhall93/ch93-shot/master/appcast.xml
 ```
 
-Update this value in `Snapzy/Resources/Info.plist` if your release repository changes.
+Update this value in `CH93Shot/Resources/Info.plist` if your release repository changes.
 
 ## Testing Updates
 
 ```bash
 # Clear last check time to force update check
-defaults delete com.trongduong.snapzy SULastCheckTime
+defaults delete com.coreyhall.ch93shot SULastCheckTime
 
 # Run app and click "Check for Updates..."
 ```
@@ -286,7 +286,7 @@ release-notify.yml
 2. Go to **Server Settings → Integrations → Webhooks**
 3. Click **New Webhook**
 4. Choose the target channel for release announcements
-5. (Optional) Set the webhook name (e.g., "Snapzy Releases") and avatar
+5. (Optional) Set the webhook name (e.g., "CH93Shot Releases") and avatar
 6. Click **Copy Webhook URL** — it looks like:
    ```
    https://discord.com/api/webhooks/123456789012345678/abcdefg...

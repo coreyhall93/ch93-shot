@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="./banner.png" width="200" height="200" alt="Banner Snapzy" />
+  <img src="./banner.png" width="200" height="200" alt="Banner CH93Shot" />
 
-  <h1>Snapzy</h1>
+  <h1>CH93Shot</h1>
   <p><strong>Chụp màn hình, quay màn hình, chú thích và chỉnh sửa native trên macOS, ngay từ thanh menu.</strong></p>
 
   <p>
-    <a href="https://trendshift.io/repositories/24550" target="_blank"><img src="https://trendshift.io/api/badge/repositories/24550" alt="duongductrong%2FSnapzy | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+    <a href="https://trendshift.io/repositories/24550" target="_blank"><img src="https://trendshift.io/api/badge/repositories/24550" alt="duongductrong%2FCH93Shot | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
   </p>
 
   <p>
@@ -27,7 +27,7 @@
     <a href="#install">Cài đặt</a> •
     <a href="#uninstall">Gỡ cài đặt</a> •
     <a href="#quick-start">Bắt đầu nhanh</a> •
-    <a href="#what-snapzy-can-do">Snapzy làm được gì</a> •
+    <a href="#what-ch93shot-can-do">CH93Shot làm được gì</a> •
     <a href="#shortcuts">Phím tắt</a> •
     <a href="#quick-access-card-actions">Thao tác trên thẻ Truy cập nhanh</a> •
     <a href="#command-line-tools">Công cụ dòng lệnh</a> •
@@ -43,14 +43,14 @@
   </p>
 
   <p>
-    <a href="https://github.com/duongductrong/Snapzy/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/duongductrong/Snapzy?style=flat&amp;logo=github" /></a>
-    <a href="https://github.com/duongductrong/Snapzy/network/members"><img alt="GitHub Forks" src="https://img.shields.io/github/forks/duongductrong/Snapzy?style=flat&amp;logo=github" /></a>
-    <a href="https://github.com/duongductrong/Snapzy/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/duongductrong/Snapzy/total?style=flat&amp;logo=github" /></a>
+    <a href="https://github.com/coreyhall93/ch93-shot/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/coreyhall93/ch93-shot?style=flat&amp;logo=github" /></a>
+    <a href="https://github.com/coreyhall93/ch93-shot/network/members"><img alt="GitHub Forks" src="https://img.shields.io/github/forks/coreyhall93/ch93-shot?style=flat&amp;logo=github" /></a>
+    <a href="https://github.com/coreyhall93/ch93-shot/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/coreyhall93/ch93-shot/total?style=flat&amp;logo=github" /></a>
   </p>
   <p>
-    <a href="https://deepwiki.com/duongductrong/Snapzy"><img alt="Hỏi DeepWiki" src="https://deepwiki.com/badge.svg" /></a>
+    <a href="https://deepwiki.com/coreyhall93/ch93-shot"><img alt="Hỏi DeepWiki" src="https://deepwiki.com/badge.svg" /></a>
     <a href="https://discord.gg/xkWDAuJkZu"><img alt="Tham gia cộng đồng Discord" src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" /></a>
-    <a href="https://www.raycast.com/chkzz/snapzy"><img alt="Extension Raycast" src="https://img.shields.io/badge/Raycast-Extension-FF6363?style=flat&amp;logo=raycast&amp;logoColor=white" /></a>
+    <a href="https://www.raycast.com/chkzz/ch93shot"><img alt="Extension Raycast" src="https://img.shields.io/badge/Raycast-Extension-FF6363?style=flat&amp;logo=raycast&amp;logoColor=white" /></a>
     <a href="#featured-on"><img alt="Được giới thiệu trên" src="https://img.shields.io/badge/Featured%20On-Product%20Hunt%20%2B%20Unikorn-111827?style=flat&amp;logo=producthunt&amp;logoColor=white" /></a>
   </p>
   <p>
@@ -59,36 +59,36 @@
   </p>
 </div>
 
-Snapzy là ứng dụng thanh menu native trên macOS để chụp màn hình, quay màn hình, chú thích và chỉnh sửa. Yêu cầu macOS 13.0 trở lên.
+CH93Shot là ứng dụng thanh menu native trên macOS để chụp màn hình, quay màn hình, chú thích và chỉnh sửa. Yêu cầu macOS 13.0 trở lên.
 
 <a id="install"></a>
 
 ## Cài đặt
 
 ~~~bash
-brew install --cask snapzy
+brew install --cask ch93shot
 ~~~
 
 Hoặc cài một phiên bản cụ thể:
 
 ~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/v2.1.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/coreyhall93/ch93-shot/v2.1.0/install.sh | bash
 ~~~
 
-Bạn cũng có thể [tải bản phát hành](https://github.com/duongductrong/Snapzy/releases). Chuyển Snapzy.app vào thư mục /Applications, mở ứng dụng và cấp quyền Ghi màn hình (Screen Recording) khi được hỏi. Mở lại ứng dụng nếu macOS yêu cầu. Quyền Micro và Camera chỉ cần khi bạn ghi kèm các nguồn đó. Snapzy đã được ký số và notarize bởi Apple.
+Bạn cũng có thể [tải bản phát hành](https://github.com/coreyhall93/ch93-shot/releases). Chuyển CH93Shot.app vào thư mục /Applications, mở ứng dụng và cấp quyền Ghi màn hình (Screen Recording) khi được hỏi. Mở lại ứng dụng nếu macOS yêu cầu. Quyền Micro và Camera chỉ cần khi bạn ghi kèm các nguồn đó. CH93Shot đã được ký số và notarize bởi Apple.
 
 <a id="uninstall"></a>
 
 ## Gỡ cài đặt
 
 ~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/coreyhall93/ch93-shot/master/uninstall.sh | bash
 ~~~
 
 Trong lúc gỡ cài đặt, script sẽ hỏi có xóa thư mục Application Support hay không. Thư mục này có thể chứa ảnh chụp và bản ghi tạm. Trả lời n để giữ lại thư mục đó. Để đặt lại quyền mà không cần gỡ cài đặt, chạy:
 
 ~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-permissions.sh | bash
+curl -fsSL https://raw.githubusercontent.com/coreyhall93/ch93-shot/master/reset-permissions.sh | bash
 ~~~
 
 <a id="quick-start"></a>
@@ -99,9 +99,9 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
 2. Dùng thẻ Truy cập nhanh (Quick Access) để sao chép, chú thích, chỉnh sửa, kéo thả hoặc tải lên ảnh vừa chụp.
 3. Mở Lịch sử (History) để tìm và dùng lại ảnh chụp màn hình, video và GIF gần đây.
 
-<a id="what-snapzy-can-do"></a>
+<a id="what-ch93shot-can-do"></a>
 
-## Snapzy làm được gì
+## CH93Shot làm được gì
 
 - **Chụp màn hình**
   - Chụp toàn màn hình, một vùng chọn, cửa sổ ứng dụng hoặc một thành phần giao diện (Smart Element). Chụp được cả popover trên thanh menu của ứng dụng bên thứ ba đang mở; ghép nội dung cuộn thành một ảnh duy nhất với bản xem trước trực tiếp.
@@ -121,7 +121,7 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
   - Tìm ảnh chụp màn hình, video và GIF theo tên file, loại hoặc thời gian, rồi mở lại trong trình chỉnh sửa.
 - **Tải lên cloud**
   - Tải lên thủ công từ Truy cập nhanh, Chú thích (Annotate), Trình sửa video (Video Editor) hoặc Lịch sử tới AWS S3, Cloudflare R2, Google Drive hoặc imgbb. Liên kết imgbb là công khai, ai có liên kết cũng xem được (chỉ ảnh, tối đa 32 MB).
-  - File được tải thẳng lên nhà cung cấp bạn chọn. Snapzy không tự động tải lên sau khi chụp và không chuyển file qua máy chủ của Snapzy.
+  - File được tải thẳng lên nhà cung cấp bạn chọn. CH93Shot không tự động tải lên sau khi chụp và không chuyển file qua máy chủ của CH93Shot.
 - **Ngôn ngữ ứng dụng**: hỗ trợ chọn ngôn ngữ riêng cho từng ứng dụng theo cơ chế native của macOS, với 10 ngôn ngữ: tiếng Anh, tiếng Việt, tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Tây Ban Nha, tiếng Nhật, tiếng Hàn, tiếng Nga, tiếng Pháp và tiếng Đức.
 
 <a id="shortcuts"></a>
@@ -153,7 +153,7 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
 
 Chạy cả một luồng chụp chỉ bằng một phím tắt trong **Cài đặt → Automation**. Có sẵn: **Chụp nhanh để copy** (chọn vùng, ảnh vào clipboard, không hiện Quick Access) và **Chia sẻ qua Cloud** (chọn vùng, upload, link công khai vào clipboard). Bạn có thể tự tạo từ chế độ chụp và các bước: copy ảnh, upload và copy link (URL hoặc Markdown), hiện Quick Access, mở trong Annotate, thông báo. Nếu upload lỗi, ảnh vẫn được copy và card Quick Access vẫn còn để thử lại.
 
-Automation còn chạy được từ thanh menu, thẻ Quick Access hoặc mục Lịch sử, `snapzy://automation/run`, dòng lệnh và Apple Shortcuts, và có thể chạy trên một tệp có sẵn. Hãy bật **Cho phép URL scheme, dòng lệnh và Phím tắt** cho automation trước, ví dụ `snapzy automation run "Cloud Share"`.
+Automation còn chạy được từ thanh menu, thẻ Quick Access hoặc mục Lịch sử, `ch93shot://automation/run`, dòng lệnh và Apple Shortcuts, và có thể chạy trên một tệp có sẵn. Hãy bật **Cho phép URL scheme, dòng lệnh và Phím tắt** cho automation trước, ví dụ `ch93shot automation run "Cloud Share"`.
 
 <a id="quick-access-card-actions"></a>
 
@@ -176,16 +176,16 @@ Rê chuột lên một thẻ Truy cập nhanh rồi nhấn phím. Các phím nà
 
 ## Công cụ dòng lệnh
 
-Công cụ `snapzy` nằm tại `/Applications/Snapzy.app/Contents/Helpers/snapzy`. Để thêm vào `PATH`, mở **Cài đặt → Dòng lệnh** rồi bấm **Cài đặt**.
+Công cụ `ch93shot` nằm tại `/Applications/CH93Shot.app/Contents/Helpers/ch93shot`. Để thêm vào `PATH`, mở **Cài đặt → Dòng lệnh** rồi bấm **Cài đặt**.
 
-Quyền truy cập được cấp riêng cho từng ứng dụng gọi lệnh. Mọi lệnh, trừ `snapzy status`, đều yêu cầu ứng dụng gọi lệnh đã được chấp thuận; sau khi chấp thuận, ứng dụng đó có thể chạy các lệnh tiếp theo mà không bị hỏi lại.
+Quyền truy cập được cấp riêng cho từng ứng dụng gọi lệnh. Mọi lệnh, trừ `ch93shot status`, đều yêu cầu ứng dụng gọi lệnh đã được chấp thuận; sau khi chấp thuận, ứng dụng đó có thể chạy các lệnh tiếp theo mà không bị hỏi lại.
 
 ~~~bash
-snapzy list windows --app Safari
-snapzy capture window --app Safari --max-dimension 1568 -o shot.png
-snapzy capture area --rect 0,0,800,600 -o area.png
-snapzy record screen --duration 10 -o demo.mov
-snapzy measure window --app Safari --at 24,180 --box 0,0,800,60
+ch93shot list windows --app Safari
+ch93shot capture window --app Safari --max-dimension 1568 -o shot.png
+ch93shot capture area --rect 0,0,800,600 -o area.png
+ch93shot record screen --duration 10 -o demo.mov
+ch93shot measure window --app Safari --at 24,180 --box 0,0,800,60
 ~~~
 
 Xem [tài liệu CLI](docs/CLI.md).
@@ -194,38 +194,38 @@ Xem [tài liệu CLI](docs/CLI.md).
 
 ## Tự động hóa
 
-Snapzy đăng ký URL scheme `snapzy://` để launcher và công cụ tự động hóa (như [Raycast Extension](https://www.raycast.com/chkzz/snapzy), Alfred hoặc script tự viết) có thể kích hoạt các thao tác chụp. Bạn có thể bật hoặc tắt tích hợp này tại **Cài đặt → Nâng cao → Tích hợp URL Scheme**.
+CH93Shot đăng ký URL scheme `ch93shot://` để launcher và công cụ tự động hóa (như [Raycast Extension](https://www.raycast.com/chkzz/ch93shot), Alfred hoặc script tự viết) có thể kích hoạt các thao tác chụp. Bạn có thể bật hoặc tắt tích hợp này tại **Cài đặt → Nâng cao → Tích hợp URL Scheme**.
 
 | Thao tác                    | URL                                |
 | --------------------------- | ---------------------------------- |
-| Chụp toàn màn hình          | `snapzy://capture/fullscreen`      |
-| Chụp vùng chọn              | `snapzy://capture/area`            |
-| Chụp lại vùng đã chọn       | `snapzy://capture/repeat-area`     |
-| Chụp vùng hẹn giờ           | `snapzy://capture/delayed`         |
-| Chụp cửa sổ ứng dụng        | `snapzy://capture/application`     |
-| Chụp cửa sổ đang hoạt động  | `snapzy://capture/active-window`   |
-| Chụp vùng và chú thích      | `snapzy://capture/area-annotate`   |
-| Chụp cuộn                   | `snapzy://capture/scrolling`       |
-| Chụp văn bản (OCR)          | `snapzy://capture/ocr`             |
-| Chụp thành phần thông minh  | `snapzy://capture/smart-element`   |
-| Tách chủ thể                | `snapzy://capture/object-cutout`   |
-| Quay màn hình               | `snapzy://record/screen`           |
-| Quay ứng dụng               | `snapzy://record/application`      |
-| Mở Chú thích                | `snapzy://open/annotate`           |
-| Ghép ảnh                    | `snapzy://open/combine`            |
-| Mở trình sửa video          | `snapzy://open/video-editor`       |
-| Mở cửa sổ Tải lên cloud     | `snapzy://open/cloud-uploads`      |
-| Mở Lịch sử chụp             | `snapzy://open/history`            |
-| Chọn màu                    | `snapzy://tools/pick-color`        |
-| Đo màn hình                 | `snapzy://tools/measure`           |
-| Hiện danh sách phím tắt     | `snapzy://show/shortcuts`          |
-| Mở Cài đặt                  | `snapzy://settings`                |
-| Mở một tab trong Cài đặt    | `snapzy://settings?tab=annotate`   |
+| Chụp toàn màn hình          | `ch93shot://capture/fullscreen`      |
+| Chụp vùng chọn              | `ch93shot://capture/area`            |
+| Chụp lại vùng đã chọn       | `ch93shot://capture/repeat-area`     |
+| Chụp vùng hẹn giờ           | `ch93shot://capture/delayed`         |
+| Chụp cửa sổ ứng dụng        | `ch93shot://capture/application`     |
+| Chụp cửa sổ đang hoạt động  | `ch93shot://capture/active-window`   |
+| Chụp vùng và chú thích      | `ch93shot://capture/area-annotate`   |
+| Chụp cuộn                   | `ch93shot://capture/scrolling`       |
+| Chụp văn bản (OCR)          | `ch93shot://capture/ocr`             |
+| Chụp thành phần thông minh  | `ch93shot://capture/smart-element`   |
+| Tách chủ thể                | `ch93shot://capture/object-cutout`   |
+| Quay màn hình               | `ch93shot://record/screen`           |
+| Quay ứng dụng               | `ch93shot://record/application`      |
+| Mở Chú thích                | `ch93shot://open/annotate`           |
+| Ghép ảnh                    | `ch93shot://open/combine`            |
+| Mở trình sửa video          | `ch93shot://open/video-editor`       |
+| Mở cửa sổ Tải lên cloud     | `ch93shot://open/cloud-uploads`      |
+| Mở Lịch sử chụp             | `ch93shot://open/history`            |
+| Chọn màu                    | `ch93shot://tools/pick-color`        |
+| Đo màn hình                 | `ch93shot://tools/measure`           |
+| Hiện danh sách phím tắt     | `ch93shot://show/shortcuts`          |
+| Mở Cài đặt                  | `ch93shot://settings`                |
+| Mở một tab trong Cài đặt    | `ch93shot://settings?tab=annotate`   |
 
-`snapzy://open/combine` mở trình chọn ảnh. Công cụ tự động hóa có thể bỏ qua bước chọn bằng cách truyền từ hai đường dẫn file cục bộ trở lên (đã URL-encode) qua tham số `file` lặp lại:
+`ch93shot://open/combine` mở trình chọn ảnh. Công cụ tự động hóa có thể bỏ qua bước chọn bằng cách truyền từ hai đường dẫn file cục bộ trở lên (đã URL-encode) qua tham số `file` lặp lại:
 
 ~~~bash
-open 'snapzy://open/combine?file=/tmp/first.png&file=/tmp/second.png'
+open 'ch93shot://open/combine?file=/tmp/first.png&file=/tmp/second.png'
 ~~~
 
 Xem [Phím tắt và URL scheme](docs/SHORTCUTS.md) để biết thêm chi tiết.
@@ -234,11 +234,11 @@ Xem [Phím tắt và URL scheme](docs/SHORTCUTS.md) để biết thêm chi tiế
 
 ## Bảo mật và quyền riêng tư
 
-Snapzy không chạy trong sandbox và chạy với quyền của tài khoản người dùng đã mở nó. Ứng dụng bật Hardened Runtime của macOS, được ký bằng Developer ID và notarize bởi Apple; library validation vẫn được bật, nên chỉ code do Snapzy hoặc Apple ký mới được nạp. Ảnh chụp và bản ghi được lưu cục bộ, và chỉ được tải lên AWS S3, Cloudflare R2 hoặc Google Drive của chính bạn khi bạn chủ động thực hiện. OCR tích hợp dùng Apple Vision ngay trên máy; nếu bạn cấu hình một endpoint OCR tùy chỉnh tương thích OpenAI, yêu cầu OCR sẽ kèm ảnh chụp và được gửi tới endpoint đó. Snapzy không thu thập dữ liệu telemetry.
+CH93Shot không chạy trong sandbox và chạy với quyền của tài khoản người dùng đã mở nó. Ứng dụng bật Hardened Runtime của macOS, được ký bằng Developer ID và notarize bởi Apple; library validation vẫn được bật, nên chỉ code do CH93Shot hoặc Apple ký mới được nạp. Ảnh chụp và bản ghi được lưu cục bộ, và chỉ được tải lên AWS S3, Cloudflare R2 hoặc Google Drive của chính bạn khi bạn chủ động thực hiện. OCR tích hợp dùng Apple Vision ngay trên máy; nếu bạn cấu hình một endpoint OCR tùy chỉnh tương thích OpenAI, yêu cầu OCR sẽ kèm ảnh chụp và được gửi tới endpoint đó. CH93Shot không thu thập dữ liệu telemetry.
 
 Thông tin đăng nhập cloud, OAuth token và API key của OCR tùy chỉnh chỉ được lưu trong Chuỗi khóa (Keychain) của macOS. Mật khẩu bảo vệ thông tin đăng nhập cloud (tùy chọn) được băm SHA-256 và không bao giờ được lưu dưới dạng văn bản thô. Thông tin đăng nhập cloud chỉ có thể chuyển sang máy khác qua thao tác export/import thủ công được mã hóa bằng passphrase, còn API key của OCR tùy chỉnh không có trong file export cấu hình lẫn file export thông tin đăng nhập. File cấu hình TOML di động chỉ chứa các tùy chọn; không gồm secret, lịch sử chụp và tải lên, cache, danh sách ứng dụng đã được chấp thuận dùng CLI, và security-scoped bookmark. Xem [SECURITY.md](SECURITY.md) để biết chi tiết các yêu cầu mạng và toàn bộ chính sách bảo mật, và [hướng dẫn cấu hình](docs/CONFIGURATION.md) cho phần thiết lập di động.
 
-Để báo cáo lỗ hổng, hãy dùng [GitHub Security Advisory](https://github.com/duongductrong/Snapzy/security/advisories/new) hoặc liên hệ riêng với maintainer. Xem [SECURITY.md](SECURITY.md) để biết cách báo cáo.
+Để báo cáo lỗ hổng, hãy dùng [GitHub Security Advisory](https://github.com/coreyhall93/ch93-shot/security/advisories/new) hoặc liên hệ riêng với maintainer. Xem [SECURITY.md](SECURITY.md) để biết cách báo cáo.
 
 <a id="more-details"></a>
 
@@ -263,10 +263,10 @@ Mọi đóng góp đều được hoan nghênh. Hãy đọc [CONTRIBUTING.md](CO
 
 ## Người đóng góp
 
-Cảm ơn tất cả những người đã đóng góp cho Snapzy!
+Cảm ơn tất cả những người đã đóng góp cho CH93Shot!
 
-<a href="https://github.com/duongductrong/Snapzy/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=duongductrong/Snapzy" />
+<a href="https://github.com/coreyhall93/ch93-shot/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=coreyhall93/ch93-shot" />
 </a>
 
 <a id="featured-on"></a>
@@ -274,19 +274,19 @@ Cảm ơn tất cả những người đã đóng góp cho Snapzy!
 ## Được giới thiệu trên
 
 <p>
-  <a href="https://www.producthunt.com/products/snapzy?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-snapzy" target="_blank" rel="noopener noreferrer"><img alt="Snapzy - Think CleanShot X, but open-source and developer-friendly | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1097629&amp;theme=light&amp;t=1773585048784"></a>
-  <a href="https://unikorn.vn/p/snapzy?ref=embed-snapzy" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/snapzy?theme=light" alt="Snapzy trên Unikorn.vn" style="width: 250px; height: 54px;" width="250" height="54" /></a>
+  <a href="https://www.producthunt.com/products/ch93shot?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-ch93shot" target="_blank" rel="noopener noreferrer"><img alt="CH93Shot - Think CleanShot X, but open-source and developer-friendly | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1097629&amp;theme=light&amp;t=1773585048784"></a>
+  <a href="https://unikorn.vn/p/ch93shot?ref=embed-ch93shot" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/ch93shot?theme=light" alt="CH93Shot trên Unikorn.vn" style="width: 250px; height: 54px;" width="250" height="54" /></a>
 </p>
 
 <a id="star-history"></a>
 
 ## Lịch sử Star
 
-<a href="https://www.star-history.com/?repos=duongductrong%2FSnapzy&type=date&logscale=&legend=top-left">
+<a href="https://www.star-history.com/?repos=duongductrong%2FCH93Shot&type=date&logscale=&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&theme=dark&logscale&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&logscale&legend=top-left" />
-   <img alt="Biểu đồ lịch sử Star" src="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&logscale&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&theme=dark&logscale&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&logscale&legend=top-left" />
+   <img alt="Biểu đồ lịch sử Star" src="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&logscale&legend=top-left" />
  </picture>
 </a>
 
@@ -294,7 +294,7 @@ Cảm ơn tất cả những người đã đóng góp cho Snapzy!
 
 ## Lời cảm ơn
 
-Snapzy lấy cảm hứng từ [CleanShot X](https://cleanshot.com/), một ứng dụng chụp và quay màn hình nâng cao dành cho macOS.
+CH93Shot lấy cảm hứng từ [CleanShot X](https://cleanshot.com/), một ứng dụng chụp và quay màn hình nâng cao dành cho macOS.
 
 <a id="license"></a>
 

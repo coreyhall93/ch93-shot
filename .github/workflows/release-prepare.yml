@@ -236,7 +236,7 @@ jobs:
 
           # Create release branch and commit changes
           git checkout -B "$BRANCH"
-          git add Snapzy.xcodeproj/project.pbxproj CHANGELOG.md
+          git add CH93Shot.xcodeproj/project.pbxproj CHANGELOG.md
           git commit -m "chore: bump version to ${VERSION}"
           git push --force origin "$BRANCH"
 

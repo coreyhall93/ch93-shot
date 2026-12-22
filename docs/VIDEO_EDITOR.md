@@ -1,6 +1,6 @@
 # Video Editor
 
-This doc covers the video editor in `Snapzy/Features/VideoEditor/`: windowing, the clip sequence (split / delete / reorder / trim / insert), zoom segments, Follow Mouse (Smart Camera), speed (timelapse) segments, background/padding, audio mixing, export, GIF resizing, and undo/redo. How recordings and their mouse/audio metadata are produced lives in [`RECORDING.md`](RECORDING.md).
+This doc covers the video editor in `CH93Shot/Features/VideoEditor/`: windowing, the clip sequence (split / delete / reorder / trim / insert), zoom segments, Follow Mouse (Smart Camera), speed (timelapse) segments, background/padding, audio mixing, export, GIF resizing, and undo/redo. How recordings and their mouse/audio metadata are produced lives in [`RECORDING.md`](RECORDING.md).
 
 ## Timeline Coordinate System
 
@@ -66,11 +66,11 @@ flowchart TD
 
 - `VideoEditorState` (`VideoEditorState.swift`) is the central model: asset, trim range, zoom/speed segments, background, export settings, undo stacks. `VideoEditorPlaybackState` holds playhead/playing/scrubbing.
 - Playback position comes from an `AVPlayer` time observer, limited to roughly 30 UI updates per wall second even during fast playback (the wall-clock gate is `0.8/30` s, below the period, so jittery callbacks are not dropped at 1×). Scrubbing uses a chase seek: the playhead follows every event, at most one frame-exact player seek is in flight, the latest target is issued when it lands, and `endScrubbing` flushes it. An item-end observer handles the source asset's end. Space is routed by `VideoEditorWindow` through the same Play/Pause action as the transport button, while text fields retain normal Space input.
-- When a Snapzy recording has an editor audio source sidecar, the state's asset URL is swapped to the multitrack sidecar (`editorAssetURL(for:metadata:)`) while save/replace keeps targeting the user-facing compatible file.
+- When a CH93Shot recording has an editor audio source sidecar, the state's asset URL is swapped to the multitrack sidecar (`editorAssetURL(for:metadata:)`) while save/replace keeps targeting the user-facing compatible file.
 
 ## Reopen and Continue Editing
 
-- Every successful in-place Video Editor Save persists a versioned edit recipe in `Application Support/Snapzy/VideoEditorSessions/`. The recipe includes the ordered cut/trim timeline, zoom blocks, speed blocks, background, audio/export settings, recording metadata, and (when present) Studio cursor/camera settings and captions. Those last three are optional fields (`decodeIfPresent`), so manifests from before them still open and the schema version stays 1.
+- Every successful in-place Video Editor Save persists a versioned edit recipe in `Application Support/CH93Shot/VideoEditorSessions/`. The recipe includes the ordered cut/trim timeline, zoom blocks, speed blocks, background, audio/export settings, recording metadata, and (when present) Studio cursor/camera settings and captions. Those last three are optional fields (`decodeIfPresent`), so manifests from before them still open and the schema version stays 1.
 - The first commit also preserves a private source snapshot captured before rendering. When the file is reopened from Quick Access, History, or a direct URL, `VideoEditorState` loads that snapshot as its editing asset while keeping the current rendered file as the replacement target. A later Save therefore applies the recipe to the original source again instead of applying edits to an already-rendered export.
 - The sidecar is keyed by the current media path and validated against its size, modification time, and extension. A missing, invalid, or incompatible sidecar falls back to opening the flattened media as a legacy session.
 - Temporary capture (`after capture → save = false`) commits the rendered file at its temp URL and keeps the recipe with the Quick Access card. Quick Access Save later promotes both the media and its editor session package to the export destination. Saved capture (`save = true`) keeps the package keyed at the existing destination.
@@ -244,8 +244,8 @@ playhead's claimed position before starting, so replay cannot loop end → rewin
 Captions and Text Studio overlays share one font field, `VideoEditorFontPickerField` (button, library popover, missing-font notice, local import, license sheet, download confirmation). Both store a font id in `VideoEditorCaptionSettings.customFontId`; preview and export resolve it through `VideoEditorFontResolver`.
 
 - **Sources, in library order:** the macOS system font (`system`, default), installed macOS families (`installed:<Family>`), the opt-in OFL catalog (`montserrat`, `inter`, …), and user-imported `.ttf` / `.otf` / `.ttc` files (`custom-<slug>`).
-- **Snapzy bundles no font files.** The catalog (`VideoEditorOFLFontCatalog.swift`) lists 8 SIL Open Font License 1.1 families with a SHA-256 for every file and its `OFL.txt`, all from one pinned `google/fonts` commit. `VideoEditorFontSecurityTests.testAppBundleShipsNoFontFilesAndNoAppFontsPath` fails if a font file or `ATSApplicationFontsPath` ends up in the app.
-- **Download only after the user confirms.** `Download (OFL)` (library row, missing-font notice, or integrity warning) opens a confirmation naming the license, the source and commit, and that the font is stored only on this Mac and not redistributed by Snapzy. Opening the editor, loading a project, or running an AI prompt makes no network request; agent tools resolve fonts locally only (`VideoEditorAgentStudioTools.resolveFontId`) and never download.
+- **CH93Shot bundles no font files.** The catalog (`VideoEditorOFLFontCatalog.swift`) lists 8 SIL Open Font License 1.1 families with a SHA-256 for every file and its `OFL.txt`, all from one pinned `google/fonts` commit. `VideoEditorFontSecurityTests.testAppBundleShipsNoFontFilesAndNoAppFontsPath` fails if a font file or `ATSApplicationFontsPath` ends up in the app.
+- **Download only after the user confirms.** `Download (OFL)` (library row, missing-font notice, or integrity warning) opens a confirmation naming the license, the source and commit, and that the font is stored only on this Mac and not redistributed by CH93Shot. Opening the editor, loading a project, or running an AI prompt makes no network request; agent tools resolve fonts locally only (`VideoEditorAgentStudioTools.resolveFontId`) and never download.
 - **Download pipeline** (`VideoEditorOFLFontInstaller`, off the main actor):
   1. Refuse anything outside HTTPS on `raw.githubusercontent.com` (default port) under the pinned `google/fonts` commit prefix, and refuse all HTTP redirects (`VideoEditorBoundedFontDataDelegate`). Ephemeral session: no cookies, cache, or credential storage.
   2. Cap each file at 5 MB, on `Content-Length` and mid-stream.
@@ -253,14 +253,14 @@ Captions and Text Studio overlays share one font field, `VideoEditorFontPickerFi
   4. Check the bytes with `VideoEditorFontFileValidator`: TrueType / OpenType / collection magic, extension consistent with it, CoreText dry-run parse with 1–64 faces. `OFL.txt` must be the SIL OFL 1.1.
   5. Stage, swap into `VideoEditorFonts/<family-id>/` with backup and rollback, then register with CoreText. After a successful download the font is applied only if the caption or overlay still uses the font it had when the user confirmed.
 - **Local import** reads each file once (32 MB cap), runs the same font validation in memory, and writes those exact bytes, so nothing unparsable reaches the storage folder.
-- **Launch:** only fonts Snapzy installed are loaded. `ensureBootstrapped` registers manifest-listed imports (`imported_fonts.json`, restricted to valid `custom-<slug>` ids whose stored files pass font validation) and catalog families whose stored files still match their pinned SHA-256 (`registerVerifiedCatalogFonts`). A family that fails is unregistered, not loaded, and its folder is removed, like a package manager discarding a corrupt cache entry; the font library shows "failed an integrity check and was removed" with **Download Again** (through the confirmation) and Dismiss. Any other folder in the storage root is ignored.
+- **Launch:** only fonts CH93Shot installed are loaded. `ensureBootstrapped` registers manifest-listed imports (`imported_fonts.json`, restricted to valid `custom-<slug>` ids whose stored files pass font validation) and catalog families whose stored files still match their pinned SHA-256 (`registerVerifiedCatalogFonts`). A family that fails is unregistered, not loaded, and its folder is removed, like a package manager discarding a corrupt cache entry; the font library shows "failed an integrity check and was removed" with **Download Again** (through the confirmation) and Dismiss. Any other folder in the storage root is ignored.
 - **Missing font** (a project or session names a font this Mac does not have): the field shows a notice with **Use System Font** and, for catalog fonts, **Download (OFL)**. Projects store only the font id, never font files.
 - **Checking the catalog:** `scripts/verify-ofl-font-catalog.sh` verifies that the pinned commit is on `google/fonts:main`, then fetches every catalog file into a temp directory and checks its SHA-256, the 5 MB cap, `METADATA.pb` `license: "OFL"`, and the `OFL.txt` text. Run it after changing the commit or adding a family.
 - **Style sync:** change weight, bold, and italic through `setFontWeight` / `setBold` / `setItalic` (or `setWeightTier` / `toggleBold` / `toggleItalic`). They keep the legacy `fontFamily` enum in step, so turning italic off also clears an intrinsically italic preset family; `resolvedItalic` reads both.
 
 ## Background and Padding
 
-- `BackgroundStyle` (shared `Snapzy/Features/Annotate/Models/AnnotateBackgroundStyle.swift`): `none`, `gradient`, `wallpaper(URL)`, `blurred(URL)`, `solidColor`. Combined with padding, shadow, corner radius, alignment, and aspect controls in the left sidebar's Background panel (`VideoEditorVideoBackgroundSidebarView`); background changes are undoable.
+- `BackgroundStyle` (shared `CH93Shot/Features/Annotate/Models/AnnotateBackgroundStyle.swift`): `none`, `gradient`, `wallpaper(URL)`, `blurred(URL)`, `solidColor`. Combined with padding, shadow, corner radius, alignment, and aspect controls in the left sidebar's Background panel (`VideoEditorVideoBackgroundSidebarView`); background changes are undoable.
 
 ## Audio in the Editor
 
@@ -359,42 +359,42 @@ Two layouts, picked in Settings → AI → Video Editor: **Sidebar** (default), 
 
 | File | Responsibility |
 | --- | --- |
-| `Snapzy/Features/VideoEditor/VideoEditorManager.swift` | Window lifecycle, activation policy, Quick Access countdown pause |
-| `Snapzy/Features/VideoEditor/Managers/VideoEditorWindowController.swift` | Save/replace/copy/GIF flows, unsaved-changes alert, post-export upload offer |
-| `Snapzy/Features/VideoEditor/VideoEditorState.swift` | Central editor model, playback, trim/cut/zoom/speed/clip mutations, undo/redo |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorSessionData.swift` | Versioned edit recipe and recording metadata bridge for reopenable sessions |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorTimelineClip.swift` | `TimelineClip` model + `TimelineSequence` layout/projection math |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorTimelineTimeMap.swift` | `TimelineSequenceMap` — sequence ↔ output (speed) mapping |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorZoomSegment.swift` | Zoom segment model and clamps |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorTimelineViewport.swift` | Timeline zoom/scroll window state and mapping math |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorSpeedSegment.swift` | Speed segment model and rate presets |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorAutoFocusSettings.swift` | Follow Mouse tunables (followSpeed, focusMargin) |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorExportSettings.swift` | Dimension presets, audio roles/mix factory, quality presets |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorAutoFocusEngine.swift` | Smart Camera path reconstruction from `RecordingMetadata` |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorZoomCalculator.swift` | Per-frame zoom progress/crop math, easing, transition clamps |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorExporter.swift` | Export routing, composition build, replace/copy, audio normalization |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorSessionStore.swift` | Private source snapshots, sidecar validation, package moves, and cleanup |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorZoomCompositor.swift` | Custom `AVVideoCompositing` per-frame zoom/background renderer; Studio hooks `compositeSourceSpaceLayers` (before zoom) / `compositeCanvasSpaceLayers` (after background); explicit screen track + auxiliary (camera) track IDs |
-| `Snapzy/Features/VideoEditor/Models/VideoEditorStudioRecipe.swift` | Sendable Studio layer recipe (cursor/camera/captions) carried by the compositor instruction; empty ⇒ no behaviour change |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorStudioOverlayHost.swift` | Preview hosts: `.source` inside the zoom transform, `.canvas` over the padded composite |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorCursorResolver.swift`, `VideoEditorCursorLayer.swift` | Studio cursor: pure resolver and Core Image export layer (+ output → source time mapping) |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorCursorOverlayView.swift`, `VideoEditorCursorSettingsPanel.swift` | Cursor preview overlay and left-sidebar panel |
-| `Snapzy/Features/VideoEditor/Services/GIFResizer.swift` | ImageIO GIF resize preserving loop/delays |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorClipStripView.swift` | The clip sequence strip: select, reorder, trim, split, delete |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorLeftRail.swift` | Collapsed left rail: Background and Zoom configuration entries |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorLeftSidebar.swift` | Left sidebar panels (background canvas settings, zoom item configuration) |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorClipThumbnailCache.swift` | Frame strips for inserted clips, cached per URL |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorBottomBar.swift` | Cancel / cloud-upload / Convert-Save bar |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorFontManager.swift` | `VideoEditorFontResolver` (CoreText registry, launch registration, face resolution) and `VideoEditorFontManager` (installed / downloaded / imported fonts, download and import entry points, integrity warnings) |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorOFLFontCatalog.swift` | Pinned `google/fonts` commit, host, 5 MB cap, curated OFL families with SHA-256 per file |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorOFLFontInstaller.swift`, `VideoEditorBoundedFontDataDelegate.swift` | Catalog download, verification, staging, launch re-verification; bounded fetch with redirect refusal |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorFontFileValidator.swift` | Font magic / extension / CoreText parse checks and SIL OFL 1.1 license check |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorFontPickerField.swift`, `VideoEditorFontLibraryPopover.swift`, `VideoEditorFontLibraryRows.swift`, `VideoEditorFontLicenseSheet.swift` | Shared font field used by Captions and Text Studio |
-| `Snapzy/Features/VideoEditor/Agent/` | AI prompt: toolbox, tool catalog, controller, analyzer, vision/OCR, transcriber, Apple Intelligence tools (see [AI.md](AI.md#source-map)) |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorAIPanelView.swift` | AI assistant right sidebar: transcript, edit steps, quick actions, composer |
-| `Snapzy/Features/VideoEditor/Components/VideoEditorAIDockView.swift` | AI floating dock layout: orb, prompt row, quick-action chips, result pill |
-| `Snapzy/Features/VideoEditor/Services/VideoEditorShortcutManager.swift` | Configurable editor action shortcuts (AI prompt) and reserved editor combos |
-| `Snapzy/Services/Capture/RecordingMetadata.swift` | Metadata consumed by Follow Mouse and multitrack audio |
+| `CH93Shot/Features/VideoEditor/VideoEditorManager.swift` | Window lifecycle, activation policy, Quick Access countdown pause |
+| `CH93Shot/Features/VideoEditor/Managers/VideoEditorWindowController.swift` | Save/replace/copy/GIF flows, unsaved-changes alert, post-export upload offer |
+| `CH93Shot/Features/VideoEditor/VideoEditorState.swift` | Central editor model, playback, trim/cut/zoom/speed/clip mutations, undo/redo |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorSessionData.swift` | Versioned edit recipe and recording metadata bridge for reopenable sessions |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorTimelineClip.swift` | `TimelineClip` model + `TimelineSequence` layout/projection math |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorTimelineTimeMap.swift` | `TimelineSequenceMap` — sequence ↔ output (speed) mapping |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorZoomSegment.swift` | Zoom segment model and clamps |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorTimelineViewport.swift` | Timeline zoom/scroll window state and mapping math |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorSpeedSegment.swift` | Speed segment model and rate presets |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorAutoFocusSettings.swift` | Follow Mouse tunables (followSpeed, focusMargin) |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorExportSettings.swift` | Dimension presets, audio roles/mix factory, quality presets |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorAutoFocusEngine.swift` | Smart Camera path reconstruction from `RecordingMetadata` |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorZoomCalculator.swift` | Per-frame zoom progress/crop math, easing, transition clamps |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorExporter.swift` | Export routing, composition build, replace/copy, audio normalization |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorSessionStore.swift` | Private source snapshots, sidecar validation, package moves, and cleanup |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorZoomCompositor.swift` | Custom `AVVideoCompositing` per-frame zoom/background renderer; Studio hooks `compositeSourceSpaceLayers` (before zoom) / `compositeCanvasSpaceLayers` (after background); explicit screen track + auxiliary (camera) track IDs |
+| `CH93Shot/Features/VideoEditor/Models/VideoEditorStudioRecipe.swift` | Sendable Studio layer recipe (cursor/camera/captions) carried by the compositor instruction; empty ⇒ no behaviour change |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorStudioOverlayHost.swift` | Preview hosts: `.source` inside the zoom transform, `.canvas` over the padded composite |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorCursorResolver.swift`, `VideoEditorCursorLayer.swift` | Studio cursor: pure resolver and Core Image export layer (+ output → source time mapping) |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorCursorOverlayView.swift`, `VideoEditorCursorSettingsPanel.swift` | Cursor preview overlay and left-sidebar panel |
+| `CH93Shot/Features/VideoEditor/Services/GIFResizer.swift` | ImageIO GIF resize preserving loop/delays |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorClipStripView.swift` | The clip sequence strip: select, reorder, trim, split, delete |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorLeftRail.swift` | Collapsed left rail: Background and Zoom configuration entries |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorLeftSidebar.swift` | Left sidebar panels (background canvas settings, zoom item configuration) |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorClipThumbnailCache.swift` | Frame strips for inserted clips, cached per URL |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorBottomBar.swift` | Cancel / cloud-upload / Convert-Save bar |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorFontManager.swift` | `VideoEditorFontResolver` (CoreText registry, launch registration, face resolution) and `VideoEditorFontManager` (installed / downloaded / imported fonts, download and import entry points, integrity warnings) |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorOFLFontCatalog.swift` | Pinned `google/fonts` commit, host, 5 MB cap, curated OFL families with SHA-256 per file |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorOFLFontInstaller.swift`, `VideoEditorBoundedFontDataDelegate.swift` | Catalog download, verification, staging, launch re-verification; bounded fetch with redirect refusal |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorFontFileValidator.swift` | Font magic / extension / CoreText parse checks and SIL OFL 1.1 license check |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorFontPickerField.swift`, `VideoEditorFontLibraryPopover.swift`, `VideoEditorFontLibraryRows.swift`, `VideoEditorFontLicenseSheet.swift` | Shared font field used by Captions and Text Studio |
+| `CH93Shot/Features/VideoEditor/Agent/` | AI prompt: toolbox, tool catalog, controller, analyzer, vision/OCR, transcriber, Apple Intelligence tools (see [AI.md](AI.md#source-map)) |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorAIPanelView.swift` | AI assistant right sidebar: transcript, edit steps, quick actions, composer |
+| `CH93Shot/Features/VideoEditor/Components/VideoEditorAIDockView.swift` | AI floating dock layout: orb, prompt row, quick-action chips, result pill |
+| `CH93Shot/Features/VideoEditor/Services/VideoEditorShortcutManager.swift` | Configurable editor action shortcuts (AI prompt) and reserved editor combos |
+| `CH93Shot/Services/Capture/RecordingMetadata.swift` | Metadata consumed by Follow Mouse and multitrack audio |
 
 ## Related docs
 

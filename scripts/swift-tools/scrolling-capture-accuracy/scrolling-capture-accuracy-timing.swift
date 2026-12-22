@@ -1,6 +1,6 @@
 //
 //  scrolling-capture-accuracy-timing.swift
-//  Snapzy
+//  CH93Shot
 //
 
 import Foundation

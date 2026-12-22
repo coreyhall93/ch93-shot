@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="Snapzy"
-DEBUG_BUNDLE_NAME="Snapzy Debug"
-SCHEME="Snapzy"
-PROJECT="Snapzy.xcodeproj"
-LOG_SUBSYSTEM="${LOG_SUBSYSTEM:-Snapzy}"
+APP_NAME="CH93Shot"
+DEBUG_BUNDLE_NAME="CH93Shot Debug"
+SCHEME="CH93Shot"
+PROJECT="CH93Shot.xcodeproj"
+LOG_SUBSYSTEM="${LOG_SUBSYSTEM:-CH93Shot}"
 
 MODE="run"
 CONFIGURATION="${CONFIGURATION:-Debug}"
@@ -43,11 +43,11 @@ usage() {
 ${BOLD}Usage:${NC} $0 [run|--logs|--telemetry|--debug|--verify] [options]
 
 ${BOLD}Modes:${NC}
-  run                 Kill, build, and launch Snapzy.app (default)
-  --logs, logs        Launch then stream unified logs for process == "Snapzy"
+  run                 Kill, build, and launch CH93Shot.app (default)
+  --logs, logs        Launch then stream unified logs for process == "CH93Shot"
   --telemetry         Launch then stream unified logs for subsystem == "$LOG_SUBSYSTEM"
   --debug, debug      Build then launch the app binary under lldb
-  --verify, verify    Launch and confirm the Snapzy process is running
+  --verify, verify    Launch and confirm the CH93Shot process is running
 
 ${BOLD}Options:${NC}
   --configuration C   Build configuration. Default: Debug

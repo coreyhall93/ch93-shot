@@ -28,20 +28,20 @@ delivery, display presentation and saving require a live run.
 
 1. Open the local fixture. In the Xcode scheme, set Profile to Release and pass
    `-perf.scrollingCaptureSignposts YES` as launch arguments. Quit any other running
-   Snapzy instance before profiling so its shortcuts and overlays stay out of the run.
+   CH93Shot instance before profiling so its shortcuts and overlays stay out of the run.
 
    ```bash
    open scripts/fixtures/scrolling-capture/numbered-rows.html
    ```
 
-2. In Xcode, select the Snapzy scheme and use Product → Profile.
+2. In Xcode, select the CH93Shot scheme and use Product → Profile.
    Start with Time Profiler and add the signpost instrument. Filter for subsystem
-   `com.snapzy.perf` and category `ScrollingCapture`. Use separate Animation Hitches
+   `com.ch93shot.perf` and category `ScrollingCapture`. Use separate Animation Hitches
    and Allocations recordings to check presentation and memory. Include the browser
-   process in the presentation recording. Allow Screen Recording for Snapzy and
+   process in the presentation recording. Allow Screen Recording for CH93Shot and
    Accessibility for Auto Scroll when prompted.
 3. Open the fixture in Safari or Chrome. Reset zoom with ⌘0. Leave room for the
-   720 × 500 CSS px light rectangle and Snapzy's HUD and preview. Append the query
+   720 × 500 CSS px light rectangle and CH93Shot's HUD and preview. Append the query
    in the table to the file URL, then check the displayed scale. Keep the browser on
    one display throughout a run.
 
@@ -58,10 +58,10 @@ delivery, display presentation and saving require a live run.
    Press **⇧⌘6**, select the light rectangle exactly, excluding its outline, and
    press **Start**. Wait for the first frame to lock.
 5. Test steady wheel input, a fast trackpad flick followed by a pause and a slow
-   finish, and Snapzy's **Auto Scroll** separately. Keep the pointer in the rectangle.
+   finish, and CH93Shot's **Auto Scroll** separately. Keep the pointer in the rectangle.
    Arrow keys, Page Down and scripted DOM scrolling bypass the wheel path under test.
    For manual runs press **Done** once the last row is visible. For Auto Scroll let
-   Snapzy finish. Also try Done mid-step and cancel followed by an immediate restart.
+   CH93Shot finish. Also try Done mid-step and cancel followed by an immediate restart.
 6. After each trial, refocus the browser and press **M** to show movement samples.
    Record at least five trials per configuration, including failures. Compare full
    captures against the dimensions above. Check row 0001 through the requested last
@@ -81,7 +81,7 @@ events at least 450 ms apart and use the same interval in the control and captur
 trials. The fixture excludes the gaps between gestures from its gap percentiles
 and counts gaps above 25 ms separately. This mode controls motion for comparison
 with capture on and off. The standard fixture preserves browser scrolling for
-tests with a physical trackpad or Snapzy Auto Scroll.
+tests with a physical trackpad or CH93Shot Auto Scroll.
 
 In Instruments, group by session, step, frame and preview revision. Compare `Wheel observed`
 or `Synthetic tick` to `Stream frame selected`, `Stitch frame`, `Render preview` and

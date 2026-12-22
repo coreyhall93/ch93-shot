@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Snapzy will be documented in this file.
+All notable changes to CH93Shot will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -135,7 +135,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Features
 - add video editor AI tools and opt-in OFL font downloads (#819) (a582e860)
-- add self-contained .snapzy video editor project format (#818) (d9473cb3)
+- add self-contained .ch93shot video editor project format (#818) (d9473cb3)
 - add video editor multi-track audio, transitions, snapping, shuttle, and text overlays (#814) (a625f261)
 
 ### Bug Fixes
@@ -155,7 +155,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Features
 - add video editor AI tools and opt-in OFL font downloads (#819) (499a1f86)
-- add self-contained .snapzy video editor project format (#818) (52517d44)
+- add self-contained .ch93shot video editor project format (#818) (52517d44)
 - add video editor multi-track audio, transitions, snapping, shuttle, and text overlays (#814) (89458bb1)
 
 ### Bug Fixes
@@ -226,7 +226,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Restyle toasts as native Liquid Glass capsules (#855) (a26fbb63)
 - Added agent CLI translation engine and a dedicated Translate settings tab (#824) (ee8308b6)
 - Added Universal Automations and custom HTTP uploader (#813) (1f8348af)
-- Added snapzy record command for CLI screen recording (#806) (9031878a)
+- Added ch93shot record command for CLI screen recording (#806) (9031878a)
 - add Smart Auto-Zoom and physical Metal motion blur to Video Editor (#800) (7f51c2b9)
 - Improved smooth onboarding step transitions (#803) (7c7f41c5)
 - Added welcome screen, step transitions, and shortcuts/completion UI polish (#798) (ecc53f3a)
@@ -300,10 +300,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Confirm before restarting or deleting a recording in progress (#732) (04ae542f)
 - Added clear-history and per-card remove actions to floating history panel (#718) (ceac75f4)
 - Added swap shortcuts from the duplicate-shortcut warning (#716) (07a5599e)
-- Added Measure Screen ruler, Annotate Measure tool and snapzy measure CLI (#714) (865852eb)
+- Added Measure Screen ruler, Annotate Measure tool and ch93shot measure CLI (#714) (865852eb)
 - Add share link style setting for cloud uploads (#702) (b5b63def)
 - Redesign Preferences sidebar and settings layout (#687) (d34a789c)
-- Added the snapzy command line tool for AI Agent (#685) (908119ae)
+- Added the ch93shot command line tool for AI Agent (#685) (908119ae)
 
 ### Bug Fixes
 - use sidebar.left icon for the sidebar toggle (#754) (507a31eb)
@@ -311,7 +311,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - clear stuck drop preview frame after dropping an image on annotate canvas (#745) (bba5596b)
 - Quick Access card buttons no longer ignore the first click (#733) (75a5ce58)
 - Settings tooltips no longer grow huge on macOS 15 (#731) (01fe19e0)
-- Snapzy no longer crashes at launch on macOS 13 and 14 (#725) (#727) (432657c3)
+- CH93Shot no longer crashes at launch on macOS 13 and 14 (#725) (#727) (432657c3)
 - Cloud keys stay within the S3 limit and short keys get 12 characters (#719) (c7ea38ac)
 - carry share link style through cloud transfer and reset (#711) (ee306f47)
 - Keep the app responsive while OCR runs (#708) (44278b1c)
@@ -369,7 +369,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unlock magnifier color panel and add magnifier size setting (#665) (9de2b0f2)
 - Invalidate capture event tap on teardown to stop tap leak (#663) (f0850a0a)
 - Fixed recording stop button not responding on macOS 13–15 (#655) (3ad7e3fe)
-- Keep Quick Access panel out of screenshots when Snapzy is excluded (#660) (20c14dbf)
+- Keep Quick Access panel out of screenshots when CH93Shot is excluded (#660) (20c14dbf)
 - Keep shadowed window captures at native resolution (#657) (00ae7536)
 - Fixed capture remapped and consumed keystrokes (#539) (d74508b0)
 - Sync include_window_shadow with config.toml (#526) (#630) (5dd42ee2)
@@ -507,7 +507,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 -  Fixed render canvas shadow in screenshot exports (#510) (4fa04df8)
 -  keep space-to-move selection locked to the pointer (#504) (cd39ebee)
 -  Fixed Pin DateFormatter to Gregorian locale for filename tokens (#486) (1bacf958)
--  improve Japanese localization wording across Snapzy (#513) (2cc73e66)
+-  improve Japanese localization wording across CH93Shot (#513) (2cc73e66)
 -  Update .gitignore content (af7095bc)
 -  Fixed percent-encode object-key path in AWS SigV4 presigned URLs (#491) (a9991aa4)
 -  Fixed surface hours in capture/video duration labels (#490) (5624a89b)
@@ -628,7 +628,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 -  Fixed coordinate indicator behavior during selection and drag events (056b044)
 -  Fixed coordinate indicator handling during layout passes and re-renders (2bcbfd4)
 -  Restore markup on combined images and enhance text editing (#377) (62f4782)
--  Fixed area capture hang on macOS 13 when Snapzy is excluded from screenshots (#385) (97832ca)
+-  Fixed area capture hang on macOS 13 when CH93Shot is excluded from screenshots (#385) (97832ca)
 -  Fixed pause offset handling in RecordingSession and update ScreenRecordingManager and tests (#322) (70f7f36)
 -  Modify scrolling capture to resolve scrolling capture fails on an external display (#374) (048389b)
 -  Update localization strings for various actions and add new entries (a88af01)
@@ -824,7 +824,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.30.0-beta.5] - 2026-07-18
 
 ### Bug Fixes
--  Fixed area capture hang on macOS 13 when Snapzy is excluded from screenshots (#385) (97832ca)
+-  Fixed area capture hang on macOS 13 when CH93Shot is excluded from screenshots (#385) (97832ca)
 
 ### Chore
 - docs: Add documentation for new features and updates (0fe3ca6)
@@ -975,7 +975,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Chore
 - docs: Add reset permissions section to README files for TCC management (7c8eeb5)
-- chore: Add reset-permissions script to manage TCC permissions for Snapzy (d441cfc)
+- chore: Add reset-permissions script to manage TCC permissions for CH93Shot (d441cfc)
 - chore: update appcast, cask, and readme for v1.28.1 (8b5daf4)
 
 ### Contributors
@@ -1424,7 +1424,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - refactor: Update sync test methods to use async/await for improved concurrency handling (2e6925b)
 - chore: bump version to v1.20.0 (#214) (e012c58)
 - refactor: Update onboarding flow to keep user on access step until confirmation (8a0981a)
-- refactor: Implement SnapzyConfigurationSyncCoordinator for background sync of config.toml (#213) (af7dbd9)
+- refactor: Implement CH93ShotConfigurationSyncCoordinator for background sync of config.toml (#213) (af7dbd9)
 - refactor: Implement configuration sync feature with user confirmation for external changes and localization updates (#213) (f5db99a)
 - refactor: Enhance restore defaults functionality with confirmation and localization updates (1489b6b)
 - refactor: Add diagnostics settings to advanced preferences and localization updates (de7704e)
@@ -1485,7 +1485,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Chore
 - chore: Allow optional size for color swatch buttons and custom color picker (752bf24)
-- chore: Add build and run script for Snapzy (306409b)
+- chore: Add build and run script for CH93Shot (306409b)
 - chore: update appcast, cask, and readme for v1.17.0 (384851a)
 
 ### Contributors
@@ -1786,7 +1786,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Chore
 - chore: Add localized warning for limited permissions in cloud settings (5c597e7)
-- docs: document test architecture and project structure for SnapzyTests and SnapzyUITests (7016ef8)
+- docs: document test architecture and project structure for CH93ShotTests and CH93ShotUITests (7016ef8)
 - chore: update appcast, cask, and readme for v1.12.2 (ab11c2a)
 
 ### Contributors
@@ -2935,7 +2935,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Bug Fixes
 -  Update bundle identifiers and dispatch queue labels to use the correct namespace (f96151d)
--  Update dispatch queue labels to use the correct Snapzy prefix (8377024)
+-  Update dispatch queue labels to use the correct CH93Shot prefix (8377024)
 
 ### Chore
 - refactor: Remove DefaultsDomainMigrationService and streamline app initialization (5e4515d)
@@ -3064,7 +3064,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 -  Enhance DMG build workflow with versioning and release notes input (e552109)
 -  Initialize and update crosshair position on area selection activation (831f106)
 -  Add build workflow and export options for macOS DMG creation (58b443b)
--  Update app icon and descriptions to reflect new branding as Snapzy (9710b34)
+-  Update app icon and descriptions to reflect new branding as CH93Shot (9710b34)
 -  Add crosshair indicator for mouse position in area selection overlay (81a6e12)
 -  Implement ESC key handling with confirmation dialog for recording cancellation (de2972c)
 -  Enhance annotation management with regular app mode handling and improved window behavior (5d1da7a)
@@ -3191,12 +3191,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 -  Update keyCodeToString method to join key characters with a space for better readability (e0ba181)
 -  Update debug visibility for sandbox indicators and troubleshooting suggestions in LicenseActivationView (cb214a6)
 -  Clamp blur and pixelation source regions to image bounds and proportionally adjust destination rectangles for accurate rendering. (60f3fe4)
--  Update bug report URL from zapshot.app to snapzy.app. (8852b3f)
+-  Update bug report URL from zapshot.app to ch93shot.app. (8852b3f)
 -  Update task label in VSCode configuration and remove obsolete debug script (29071d7)
 -  Adjust aspect ratio handling in crop functionality to ensure correct dimensions during resizing (b98feb8)
 -  Add delay before area capture to prevent overlay artifacts (5967ff5)
 -  Improve cleanup function to provide feedback on app stopping status (f63fcfa)
--  Update launch script to use Snapzy scheme and project name (1f720e0)
+-  Update launch script to use CH93Shot scheme and project name (1f720e0)
 -  Correct label formatting in build task for macOS app (6f5048c)
 
 ### Chore
@@ -3222,7 +3222,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - refactor: Wrap appearance mode picker in a `SettingRow` and compact `AppearanceThumbnailView` layout, also adding `.agent` to gitignore. (9baa1f7)
 - refactor: Simplify crosshair drawing logic in AreaSelectionOverlayView (966885d)
 - chore: Update build workflow to enable manual triggering and comment out push/release events (fdc60c6)
-- refactor!: rename the app to Snapzy (7861072)
+- refactor!: rename the app to CH93Shot (7861072)
 - refactor: update preferences section titles and remove unused menu bar icon toggle (cf618de)
 - refactor: reduce delay before screen capture and window hiding for improved UI responsiveness (1ad52c3)
 - chore: set default video extensions by loading from configs (54f5991)

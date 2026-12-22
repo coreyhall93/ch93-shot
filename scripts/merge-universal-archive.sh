@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# merge-universal-archive.sh - Merges single-arch arm64 and x86_64 Snapzy
-# release slices into a verified Universal Snapzy.app bundle and Universal dSYMs.
+# merge-universal-archive.sh - Merges single-arch arm64 and x86_64 CH93Shot
+# release slices into a verified Universal CH93Shot.app bundle and Universal dSYMs.
 #
 # Usage:
 #   ./scripts/merge-universal-archive.sh <arm64_dir> <x86_64_dir> <output_app_path> <output_dsyms_dir>
 #
 # Each input directory must contain:
-#   - Snapzy.app/
+#   - CH93Shot.app/
 #   - dSYMs/
 #
 # Guarantees enforced (fail-fast on any mismatch):
@@ -14,11 +14,11 @@
 #   2. Parity of every non-Mach-O file (semantic equality for plist/JSON, SHA-256
 #      equality for all other resources; Assets.car BOM timestamp tolerance with
 #      non-empty & asset-catalog sanity check)
-#   3. Every single-arch Mach-O binary (Contents/MacOS/Snapzy, Contents/Helpers/snapzy,
+#   3. Every single-arch Mach-O binary (Contents/MacOS/CH93Shot, Contents/Helpers/ch93shot,
 #      and any future helper) is lipo-merged into Universal [x86_64, arm64]; every
 #      already-universal Mach-O binary (e.g. Sparkle.framework) is SHA-256 verified
 #   4. Matching Universal dSYMs are lipo-merged and dwarfdump --uuid is verified
-#      slice-for-slice against Snapzy.app and Helpers/snapzy for both arm64 & x86_64
+#      slice-for-slice against CH93Shot.app and Helpers/ch93shot for both arm64 & x86_64
 
 set -euo pipefail
 
@@ -27,8 +27,8 @@ X86_64_DIR="${2:?Usage: merge-universal-archive.sh <arm64_dir> <x86_64_dir> <out
 OUT_APP="${3:?Usage: merge-universal-archive.sh <arm64_dir> <x86_64_dir> <output_app_path> <output_dsyms_dir>}"
 OUT_DSYMS="${4:?Usage: merge-universal-archive.sh <arm64_dir> <x86_64_dir> <output_app_path> <output_dsyms_dir>}"
 
-ARM64_APP="${ARM64_DIR}/Snapzy.app"
-X86_64_APP="${X86_64_DIR}/Snapzy.app"
+ARM64_APP="${ARM64_DIR}/CH93Shot.app"
+X86_64_APP="${X86_64_DIR}/CH93Shot.app"
 ARM64_DSYMS="${ARM64_DIR}/dSYMs"
 X86_64_DSYMS="${X86_64_DIR}/dSYMs"
 
@@ -288,7 +288,7 @@ while IFS= read -r rel; do
 done < "$MACHO_LIST_FILE"
 
 if [ "$MERGED_COUNT" -lt 2 ]; then
-  echo "::error::Expected at least 2 merged project binaries (Snapzy app + snapzy CLI), got ${MERGED_COUNT}" >&2
+  echo "::error::Expected at least 2 merged project binaries (CH93Shot app + ch93shot CLI), got ${MERGED_COUNT}" >&2
   exit 1
 fi
 
@@ -306,7 +306,7 @@ while IFS= read -r rel; do
 done < "$MACHO_LIST_FILE"
 
 APP_EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "${OUT_APP}/Contents/Info.plist")
-for core_rel in "Contents/MacOS/${APP_EXEC}" "Contents/Helpers/snapzy"; do
+for core_rel in "Contents/MacOS/${APP_EXEC}" "Contents/Helpers/ch93shot"; do
   if [ ! -x "${OUT_APP}/${core_rel}" ]; then
     echo "::error::Required executable missing or not executable: ${OUT_APP}/${core_rel}" >&2
     exit 1
@@ -373,8 +373,8 @@ while IFS= read -r x86_reloc_dir; do
   ditto "$x86_reloc_dir" "$out_reloc_dir"
 done < <(find "$X86_64_DSYMS" -path '*/Contents/Resources/Relocations' -type d | sort)
 
-python3 - "${OUT_APP}/Contents/MacOS/${APP_EXEC}" "${OUT_DSYMS}/Snapzy.app.dSYM" \
-  "${OUT_APP}/Contents/Helpers/snapzy" "${OUT_DSYMS}/snapzy.dSYM" <<'PY'
+python3 - "${OUT_APP}/Contents/MacOS/${APP_EXEC}" "${OUT_DSYMS}/CH93Shot.app.dSYM" \
+  "${OUT_APP}/Contents/Helpers/ch93shot" "${OUT_DSYMS}/ch93shot.dSYM" <<'PY'
 import re
 import subprocess
 import sys
@@ -399,8 +399,8 @@ def read_uuids(path: str):
 
 
 pairs = [
-    ("Snapzy app", sys.argv[1], sys.argv[2]),
-    ("snapzy CLI", sys.argv[3], sys.argv[4]),
+    ("CH93Shot app", sys.argv[1], sys.argv[2]),
+    ("ch93shot CLI", sys.argv[3], sys.argv[4]),
 ]
 
 for label, bin_path, dsym_path in pairs:

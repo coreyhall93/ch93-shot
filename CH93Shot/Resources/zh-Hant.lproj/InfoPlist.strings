@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "CH93 Shot 需要取用麥克風，以便在螢幕錄製時錄製音訊。";
+"NSCameraUsageDescription" = "CH93 Shot 需要取用相機，以便在螢幕錄製時加入相機畫面。";
+"NSScreenCaptureUsageDescription" = "CH93 Shot 需要螢幕錄製權限，以便擷取螢幕畫面及錄製螢幕。";
+"NSSpeechRecognitionUsageDescription" = "當你向影片編輯器中的 AI 詢問錄製內容時，CH93 Shot 會在這部 Mac 上將錄音轉換為文字。";

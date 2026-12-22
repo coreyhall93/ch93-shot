@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-PBXPROJ="${PBXPROJ:-Snapzy.xcodeproj/project.pbxproj}"
+PBXPROJ="${PBXPROJ:-CH93Shot.xcodeproj/project.pbxproj}"
 BUMP_TYPE="${1:-patch}"
 CHANNEL="${2:-stable}"
 

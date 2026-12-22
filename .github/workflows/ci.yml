@@ -48,8 +48,8 @@ jobs:
           mkdir -p build/swift-module-cache
           swift -module-cache-path build/swift-module-cache tools/localization/CatalogTool.swift verify
 
-      - name: Test SnapzyCLIKit package
-        run: swift test --package-path Packages/SnapzyCLIKit
+      - name: Test CH93ShotCLIKit package
+        run: swift test --package-path Packages/CH93ShotCLIKit
 
   test:
     runs-on: macos-15
@@ -89,85 +89,85 @@ jobs:
           # malloc error; they remain covered by local CI.
           # The #690 tap regression tests that drive a real overlay session or spin the main
           # run loop across threads can hang the headless runner; they also run locally.
-          SNAPZY_CI_SKIP_TESTS: |
-            SnapzyTests/GoogleDriveTests
-            SnapzyTests/DatabaseManagerTests
-            SnapzyTests/QuickAccessCoreTests/testQuickAccessCountdownTimer_pauseResumePreservesRemainingTime
-            SnapzyTests/QuickAccessCoreTests/testQuickAccessCountdownTimer_cancelPreventsExpiration
-            SnapzyTests/QuickAccessCoreTests/testQuickAccessTrackpadSwipeModeStore_persistsMode
-            SnapzyTests/QuickAccessCoreTests/testQuickAccessTrackpadSwipeModeStore_resetToDefault
-            SnapzyTests/OCRRecognitionTests
-            SnapzyTests/OCRWarmUpServiceTests
-            SnapzyTests/OCRFastHelperTests/testEmbeddedHelper_readsTextOutOfProcess
-            SnapzyTests/CustomOCRModelStoreTests
-            SnapzyTests/OCRModelSelectionTests
-            SnapzyTests/PreferencesOCRModelSelectionTests
-            SnapzyTests/OCRKeychainStoreTests
-            SnapzyTests/RemoteOCRServiceTests
-            SnapzyTests/SmartElementCaptureControllerTests
-            SnapzyTests/SmartElementWindowOwnerResolverTests
-            SnapzyTests/SmartElementQueryServiceTests
-            SnapzyTests/ColorPickerSessionTests
-            SnapzyTests/ScreenRulerSessionTests
-            SnapzyTests/SandboxOffDataMigrationServiceTests
-            SnapzyTests/AppStatusBarControllerTests
-            SnapzyTests/RecordingAudioLevelMeterTests
-            SnapzyTests/RecordingToolbarInteractionTests/testRecordButton_dispatchesFromPaddedSurface
-            SnapzyTests/RecordingToolbarWindowTests/testShowRecordingStatusBar_alreadyVisibleWindow_enablesBackgroundDragging
-            SnapzyTests/RecordingToolbarWindowTests/testShowRecordingStatusBar_reportsAnnotateButtonCenterInHostingWindow
-            SnapzyTests/RecordingToolbarWindowTests/testAnnotationPopover_centersOnReportedAnnotateButton
-            SnapzyTests/S3MultipartUploaderTests/testMultipartUpload_abortsOnFailure
-            SnapzyTests/CaptureViewModelTests/testHiddenWindowSession_restore_postsSyntheticMouseMovedEvent
-            SnapzyTests/AnnotateCreationTests/testCanExtractTextRequiresNormalAnnotateSourceImage
-            SnapzyTests/AnnotateExportSaveTests/testCopyToClipboardRunsWithoutCrashing
-            SnapzyTests/AnnotateExportSaveTests/testSaveAsIsCoveredByManualInteractionOnly
-            SnapzyTests/AnnotateBackgroundRedactionTests/testApplyBackgroundCutoutStartsProcessingOnSupportedOS
-            SnapzyTests/AnnotateBackgroundRedactionTests/testAutoRedactSensitiveDataStartsScan
-            SnapzyTests/AnnotateMockupTests/testMockupExporterRenderProducesImageWithSourceImage
-            SnapzyTests/AnnotateTextSnappingTests/testDetectorReportsTextNearTheImageTopWithAHighY
-            SnapzyTests/AnnotateCoreTests/testCanvasHighlighterClickOnHighlightNearTextSelectsInsteadOfSnapping
-            SnapzyTests/AnnotateInteractiveTextBenchmarkTests
-            SnapzyTests/AnnotateBlurCacheManagerTests/testGetCachedBlur_nonBlockingSchedulesRender
-            SnapzyTests/InlineAreaAnnotateSessionTests/testAnnotateWindowConsumesCopyAndDuplicateWhenNothingIsSelected
-            SnapzyTests/InlineAreaAnnotateSessionTests/testUpdateSelectionPublishesPointerLocation
-            SnapzyTests/InlineAreaAnnotateSessionTests/testEndSelectionClearsPointerLocation
-            SnapzyTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickPublishesPointerWithoutHoverEvents
-            SnapzyTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickFillsInStalledDrag
-            SnapzyTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickIsInertAfterSelectingPhase
-            SnapzyTests/AreaSelectionMultiMonitorReconciliationTests
-            SnapzyTests/AreaSelectionSessionLifecycleTests
-            SnapzyTests/AreaSelectionHoverPerformanceTests
-            SnapzyTests/AreaSelectionDragCadenceBenchmarkTests
-            SnapzyTests/AreaSelectionControllerTests
-            SnapzyTests/AreaSelectionModelsTests
-            SnapzyTests/AreaSelectionOverlayPassthroughStaleLocationTests
-            SnapzyTests/AreaSelectionLivePassthroughWindowDetectionTests
-            SnapzyTests/AreaSelectionOverlayMagnifierLayoutTests/testMagnifierZoom_worksWithEmptyBackdropsInitially
-            SnapzyTests/PersistedCombineSessionTests/testCaptureStitchSaveReopen_persistsStitchEverywhere
-            SnapzyTests/BackgroundCursorControlTests
-            SnapzyTests/LivePassthroughInputLogicTests
-            SnapzyTests/HotkeyUnregistrationTests
-            SnapzyTests/RecordingSessionShortcutGatingTests
-            SnapzyTests/RecordingSessionHotkeyRegistrationTests
-            SnapzyTests/SnapzyOnboardingStateTests/testStep2ScreenRecordingWorkflow
-            SnapzyTests/VideoEditorSessionStoreTests/testEditorHostingReplay_preservesFinalZoomAndSpeedValues
-            SnapzyTests/VideoEditorSessionStoreTests/testAIPanelOpen_withLeftSidebar_keepsWindowWidth
-            SnapzyTests/VideoEditorTimelineViewportTests
-            SnapzyTests/VideoEditorTimelineScrollCatcherTests
-            SnapzyTests/Issue690InputLockRegressionTests
-            SnapzyTests/CaptureEventTapControllerTests/testHandleTapEvent_tapDisabledByTimeout_staysDisabledAndEndsSession
-            SnapzyTests/CaptureEventTapControllerTests/testSessionDeadline_disablesTapOffMainThenEndsSession
-            SnapzyTests/CaptureEventTapControllerTests/testStaleSessionDeadline_doesNotEndNextSession
+          CH93SHOT_CI_SKIP_TESTS: |
+            CH93ShotTests/GoogleDriveTests
+            CH93ShotTests/DatabaseManagerTests
+            CH93ShotTests/QuickAccessCoreTests/testQuickAccessCountdownTimer_pauseResumePreservesRemainingTime
+            CH93ShotTests/QuickAccessCoreTests/testQuickAccessCountdownTimer_cancelPreventsExpiration
+            CH93ShotTests/QuickAccessCoreTests/testQuickAccessTrackpadSwipeModeStore_persistsMode
+            CH93ShotTests/QuickAccessCoreTests/testQuickAccessTrackpadSwipeModeStore_resetToDefault
+            CH93ShotTests/OCRRecognitionTests
+            CH93ShotTests/OCRWarmUpServiceTests
+            CH93ShotTests/OCRFastHelperTests/testEmbeddedHelper_readsTextOutOfProcess
+            CH93ShotTests/CustomOCRModelStoreTests
+            CH93ShotTests/OCRModelSelectionTests
+            CH93ShotTests/PreferencesOCRModelSelectionTests
+            CH93ShotTests/OCRKeychainStoreTests
+            CH93ShotTests/RemoteOCRServiceTests
+            CH93ShotTests/SmartElementCaptureControllerTests
+            CH93ShotTests/SmartElementWindowOwnerResolverTests
+            CH93ShotTests/SmartElementQueryServiceTests
+            CH93ShotTests/ColorPickerSessionTests
+            CH93ShotTests/ScreenRulerSessionTests
+            CH93ShotTests/SandboxOffDataMigrationServiceTests
+            CH93ShotTests/AppStatusBarControllerTests
+            CH93ShotTests/RecordingAudioLevelMeterTests
+            CH93ShotTests/RecordingToolbarInteractionTests/testRecordButton_dispatchesFromPaddedSurface
+            CH93ShotTests/RecordingToolbarWindowTests/testShowRecordingStatusBar_alreadyVisibleWindow_enablesBackgroundDragging
+            CH93ShotTests/RecordingToolbarWindowTests/testShowRecordingStatusBar_reportsAnnotateButtonCenterInHostingWindow
+            CH93ShotTests/RecordingToolbarWindowTests/testAnnotationPopover_centersOnReportedAnnotateButton
+            CH93ShotTests/S3MultipartUploaderTests/testMultipartUpload_abortsOnFailure
+            CH93ShotTests/CaptureViewModelTests/testHiddenWindowSession_restore_postsSyntheticMouseMovedEvent
+            CH93ShotTests/AnnotateCreationTests/testCanExtractTextRequiresNormalAnnotateSourceImage
+            CH93ShotTests/AnnotateExportSaveTests/testCopyToClipboardRunsWithoutCrashing
+            CH93ShotTests/AnnotateExportSaveTests/testSaveAsIsCoveredByManualInteractionOnly
+            CH93ShotTests/AnnotateBackgroundRedactionTests/testApplyBackgroundCutoutStartsProcessingOnSupportedOS
+            CH93ShotTests/AnnotateBackgroundRedactionTests/testAutoRedactSensitiveDataStartsScan
+            CH93ShotTests/AnnotateMockupTests/testMockupExporterRenderProducesImageWithSourceImage
+            CH93ShotTests/AnnotateTextSnappingTests/testDetectorReportsTextNearTheImageTopWithAHighY
+            CH93ShotTests/AnnotateCoreTests/testCanvasHighlighterClickOnHighlightNearTextSelectsInsteadOfSnapping
+            CH93ShotTests/AnnotateInteractiveTextBenchmarkTests
+            CH93ShotTests/AnnotateBlurCacheManagerTests/testGetCachedBlur_nonBlockingSchedulesRender
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testAnnotateWindowConsumesCopyAndDuplicateWhenNothingIsSelected
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testUpdateSelectionPublishesPointerLocation
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testEndSelectionClearsPointerLocation
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickPublishesPointerWithoutHoverEvents
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickFillsInStalledDrag
+            CH93ShotTests/InlineAreaAnnotateSessionTests/testPointerTrackingTickIsInertAfterSelectingPhase
+            CH93ShotTests/AreaSelectionMultiMonitorReconciliationTests
+            CH93ShotTests/AreaSelectionSessionLifecycleTests
+            CH93ShotTests/AreaSelectionHoverPerformanceTests
+            CH93ShotTests/AreaSelectionDragCadenceBenchmarkTests
+            CH93ShotTests/AreaSelectionControllerTests
+            CH93ShotTests/AreaSelectionModelsTests
+            CH93ShotTests/AreaSelectionOverlayPassthroughStaleLocationTests
+            CH93ShotTests/AreaSelectionLivePassthroughWindowDetectionTests
+            CH93ShotTests/AreaSelectionOverlayMagnifierLayoutTests/testMagnifierZoom_worksWithEmptyBackdropsInitially
+            CH93ShotTests/PersistedCombineSessionTests/testCaptureStitchSaveReopen_persistsStitchEverywhere
+            CH93ShotTests/BackgroundCursorControlTests
+            CH93ShotTests/LivePassthroughInputLogicTests
+            CH93ShotTests/HotkeyUnregistrationTests
+            CH93ShotTests/RecordingSessionShortcutGatingTests
+            CH93ShotTests/RecordingSessionHotkeyRegistrationTests
+            CH93ShotTests/CH93ShotOnboardingStateTests/testStep2ScreenRecordingWorkflow
+            CH93ShotTests/VideoEditorSessionStoreTests/testEditorHostingReplay_preservesFinalZoomAndSpeedValues
+            CH93ShotTests/VideoEditorSessionStoreTests/testAIPanelOpen_withLeftSidebar_keepsWindowWidth
+            CH93ShotTests/VideoEditorTimelineViewportTests
+            CH93ShotTests/VideoEditorTimelineScrollCatcherTests
+            CH93ShotTests/Issue690InputLockRegressionTests
+            CH93ShotTests/CaptureEventTapControllerTests/testHandleTapEvent_tapDisabledByTimeout_staysDisabledAndEndsSession
+            CH93ShotTests/CaptureEventTapControllerTests/testSessionDeadline_disablesTapOffMainThenEndsSession
+            CH93ShotTests/CaptureEventTapControllerTests/testStaleSessionDeadline_doesNotEndNextSession
         run: |
           set -euo pipefail
           mkdir -p build
           rm -rf build/ci-test.xcresult
           test_args=()
-          if [[ -n "${SNAPZY_CI_SKIP_TESTS:-}" ]]; then
-            skip_tests="${SNAPZY_CI_SKIP_TESTS//$'\n'/ }"
+          if [[ -n "${CH93SHOT_CI_SKIP_TESTS:-}" ]]; then
+            skip_tests="${CH93SHOT_CI_SKIP_TESTS//$'\n'/ }"
             skip_tests="${skip_tests//,/ }"
             skip_tests="${skip_tests//;/ }"
-            echo "Skipping XCTest identifiers from SNAPZY_CI_SKIP_TESTS:"
+            echo "Skipping XCTest identifiers from CH93SHOT_CI_SKIP_TESTS:"
             for test_id in $skip_tests; do
               [[ -z "$test_id" ]] && continue
               echo "  - $test_id"
@@ -176,8 +176,8 @@ jobs:
           fi
 
           if ! xcodebuild \
-            -project Snapzy.xcodeproj \
-            -scheme Snapzy \
+            -project CH93Shot.xcodeproj \
+            -scheme CH93Shot \
             -destination 'platform=macOS' \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/ci-test.xcresult \
@@ -210,7 +210,7 @@ jobs:
         run: |
           mkdir -p build/crash-reports
           find "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports \
-            \( -name 'Snapzy*' -o -name 'xctest*' \) -type f -mmin -60 \
+            \( -name 'CH93Shot*' -o -name 'xctest*' \) -type f -mmin -60 \
             -exec cp {} build/crash-reports/ \; 2>/dev/null || true
           ls -la build/crash-reports
 
@@ -280,8 +280,8 @@ jobs:
           start=$(date +%s)
           set +e
           xcodebuild \
-            -project Snapzy.xcodeproj \
-            -scheme Snapzy \
+            -project CH93Shot.xcodeproj \
+            -scheme CH93Shot \
             -configuration Release \
             -derivedDataPath build/DerivedData \
             -showBuildTimingSummary \
@@ -312,31 +312,31 @@ jobs:
       - name: Verify app bundle
         run: |
           set -euo pipefail
-          APP_PATH="build/DerivedData/Build/Products/Release/Snapzy.app"
+          APP_PATH="build/DerivedData/Build/Products/Release/CH93Shot.app"
           if [ ! -d "$APP_PATH" ]; then
-            echo "::error::Snapzy.app not found at expected path"
+            echo "::error::CH93Shot.app not found at expected path"
             exit 1
           fi
           echo "Build successful: $APP_PATH"
 
-          CLI_HELPER="$APP_PATH/Contents/Helpers/snapzy"
+          CLI_HELPER="$APP_PATH/Contents/Helpers/ch93shot"
           if [ ! -x "$CLI_HELPER" ]; then
-            echo "::error::snapzy command line tool not embedded at $CLI_HELPER"
+            echo "::error::ch93shot command line tool not embedded at $CLI_HELPER"
             exit 1
           fi
           if [ "$BUILD_ARCH" = "arm64" ]; then
             # With no app running and --no-launch the CLI must fail cleanly (exit 5), not crash.
             set +e
-            SNAPZY_SOCKET="$RUNNER_TEMP/snapzy-ci.sock" "$CLI_HELPER" version --no-launch
+            CH93SHOT_SOCKET="$RUNNER_TEMP/ch93shot-ci.sock" "$CLI_HELPER" version --no-launch
             CLI_EXIT=$?
             set -e
             if [ "$CLI_EXIT" -ne 5 ]; then
-              echo "::error::snapzy version --no-launch exited $CLI_EXIT, expected 5"
+              echo "::error::ch93shot version --no-launch exited $CLI_EXIT, expected 5"
               exit 1
             fi
-            echo "Embedded snapzy CLI verified natively (arm64)"
+            echo "Embedded ch93shot CLI verified natively (arm64)"
           else
-            echo "Embedded snapzy CLI present (live execution verified on arm64 slice)"
+            echo "Embedded ch93shot CLI present (live execution verified on arm64 slice)"
           fi
 
       # Release-only crash class (#725): optimized builds call macOS 15+ Swift
@@ -345,14 +345,14 @@ jobs:
       - name: Guard Swift runtime imports for deployment target
         run: |
           set -euo pipefail
-          bash scripts/check-runtime-weak-imports.sh build/DerivedData/Build/Products/Release/Snapzy.app
+          bash scripts/check-runtime-weak-imports.sh build/DerivedData/Build/Products/Release/CH93Shot.app
 
       - name: Verify slice architecture
         run: |
           set -euo pipefail
-          APP_PATH="build/DerivedData/Build/Products/Release/Snapzy.app"
+          APP_PATH="build/DerivedData/Build/Products/Release/CH93Shot.app"
           APP_EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP_PATH/Contents/Info.plist")
-          for bin in "$APP_PATH/Contents/MacOS/$APP_EXEC" "$APP_PATH/Contents/Helpers/snapzy"; do
+          for bin in "$APP_PATH/Contents/MacOS/$APP_EXEC" "$APP_PATH/Contents/Helpers/ch93shot"; do
             archs=$(lipo -archs "$bin" | xargs)
             echo "$bin: $archs"
             if [ "$archs" != "$BUILD_ARCH" ]; then

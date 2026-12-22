@@ -5,14 +5,14 @@
 # an ancestor of google/fonts:main (not an unmerged fork commit), fetch each asset into
 # a private temp directory (deleted on exit, never in the repo), and compare with the
 # pinned SHA-256 and the 5 MB cap. Also checks each family's METADATA.pb says OFL and
-# that OFL.txt is the SIL Open Font License 1.1. Snapzy never bundles these files.
+# that OFL.txt is the SIL Open Font License 1.1. CH93Shot never bundles these files.
 #
 # Usage: ./scripts/verify-ofl-font-catalog.sh
 
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CATALOG="$ROOT_DIR/Snapzy/Features/VideoEditor/Services/VideoEditorOFLFontCatalog.swift"
+CATALOG="$ROOT_DIR/CH93Shot/Features/VideoEditor/Services/VideoEditorOFLFontCatalog.swift"
 MAX_BYTES=5242880
 
 COMMIT="$(sed -n 's/.*pinnedGoogleFontsCommit = "\([0-9a-f]\{40\}\)".*/\1/p' "$CATALOG")"

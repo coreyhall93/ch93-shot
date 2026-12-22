@@ -1,91 +1,28 @@
 <div align="center">
-  <img src="./banner.png" width="200" height="200" alt="Snapzy banner" />
-
-  <h1>Snapzy</h1>
-  <p><strong>Native macOS screenshots, recording, annotation, and editing from the menu bar.</strong></p>
-
-  <p>
-    <a href="https://trendshift.io/repositories/24550" target="_blank"><img src="https://trendshift.io/api/badge/repositories/24550" alt="duongductrong%2FSnapzy | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-  </p>
+  <h1>CH93 Shot</h1>
+  <p><strong>Open-source native macOS screenshots, screen recording, annotation, editing, and Cloudup.com sharing from the menu bar.</strong></p>
 
   <p>
     Built with <a href="https://developer.apple.com/xcode/swiftui/">SwiftUI</a>,
     <a href="https://developer.apple.com/documentation/appkit">AppKit</a>,
     <a href="https://developer.apple.com/documentation/screencapturekit">ScreenCaptureKit</a>,
-    <a href="https://developer.apple.com/documentation/vision">Vision</a>, and
-    <a href="https://sparkle-project.org/">Sparkle</a>.
+    and <a href="https://developer.apple.com/documentation/vision">Vision</a>.
   </p>
 
   <p>
-    <a href="./README.md">🇺🇸 English</a> •
-    <a href="./README.vi.md">🇻🇳 Tiếng Việt</a> •
-    <a href="./README.zh-CN.md">🇨🇳 简体中文</a> •
-    <a href="./README.ja.md">🇯🇵 日本語</a>
-  </p>
-
-  <p>
-    <a href="#install">Install</a> •
-    <a href="#uninstall">Uninstall</a> •
-    <a href="#quick-start">Quick Start</a> •
-    <a href="#what-snapzy-can-do">What Snapzy can do</a> •
-    <a href="#shortcuts">Shortcuts</a> •
-    <a href="#quick-access-card-actions">Quick Access card actions</a> •
-    <a href="#command-line-tools">Command line tools</a> •
-    <a href="#automation">Automation</a> •
-    <a href="#security-and-privacy">Security and privacy</a> •
-    <a href="#more-details">More details</a> •
-    <a href="#contributing">Contributing</a> •
-    <a href="#contributors">Contributors</a> •
-    <a href="#featured-on">Featured On</a> •
-    <a href="#star-history">Star History</a> •
-    <a href="#acknowledgments">Acknowledgments</a> •
-    <a href="#license">License</a>
-  </p>
-
-  <p>
-    <a href="https://github.com/duongductrong/Snapzy/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/duongductrong/Snapzy?style=flat&amp;logo=github" /></a>
-    <a href="https://github.com/duongductrong/Snapzy/network/members"><img alt="GitHub Forks" src="https://img.shields.io/github/forks/duongductrong/Snapzy?style=flat&amp;logo=github" /></a>
-    <a href="https://github.com/duongductrong/Snapzy/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/duongductrong/Snapzy/total?style=flat&amp;logo=github" /></a>
-  </p>
-  <p>
-    <a href="https://deepwiki.com/duongductrong/Snapzy"><img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg" /></a>
-    <a href="https://discord.gg/xkWDAuJkZu"><img alt="Join Discord Community" src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" /></a>
-    <a href="https://www.raycast.com/chkzz/snapzy"><img alt="Raycast Extension" src="https://img.shields.io/badge/Raycast-Extension-FF6363?style=flat&amp;logo=raycast&amp;logoColor=white" /></a>
-    <a href="#featured-on"><img alt="Featured On" src="https://img.shields.io/badge/Featured%20On-Product%20Hunt%20%2B%20Unikorn-111827?style=flat&amp;logo=producthunt&amp;logoColor=white" /></a>
-  </p>
-  <p>
-    <a href="https://github.com/sponsors/duongductrong"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ff69b4?style=flat&amp;logo=github" /></a>
-    <a href="https://ko-fi.com/duongductrong"><img alt="Ko-fi Donate" src="https://img.shields.io/badge/Ko--fi-Donate-FF5E5B?style=flat&amp;logo=ko-fi&amp;logoColor=white" /></a>
+    Originally forked from <a href="https://github.com/duongductrong/Snapzy">Snapzy</a> (BSD 3-Clause).
   </p>
 </div>
 
-Snapzy is a native macOS menu-bar app for screenshots, screen recording, annotation, and editing. Requires macOS 13.0 or later.
+CH93 Shot is a native macOS menu-bar app for screenshots, screen recording, annotation, editing, and cloud sharing (including native Cloudup.com uploads). Requires macOS 13.0 or later.
 
-## Install
-
-~~~bash
-brew install --cask snapzy
-~~~
-
-Or install a specific version:
+## Build from source
 
 ~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/v2.3.4/install.sh | bash
+xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Release CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
 ~~~
 
-You can also [download a release](https://github.com/duongductrong/Snapzy/releases). Move Snapzy.app to /Applications, launch it, and grant Screen Recording permission when prompted. Relaunch if macOS asks. Microphone and Camera permissions are needed only for those recording inputs. Snapzy is signed and notarized by Apple.
-
-## Uninstall
-
-~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/uninstall.sh | bash
-~~~
-
-During uninstall, the script asks whether to delete the Application Support folder, which can contain temporary captures and recordings. Answer n to keep that folder. To reset permissions without uninstalling, use:
-
-~~~bash
-curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-permissions.sh | bash
-~~~
+Move `CH93 Shot.app` to `/Applications`, launch it, and grant Screen Recording permission when prompted. Microphone and Camera permissions are needed only for those recording inputs.
 
 ## Quick Start
 
@@ -93,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
 2. Use the Quick Access card to copy, annotate, edit, drag, or upload the result.
 3. Open History to find and reuse recent screenshots, videos, and GIFs.
 
-## What Snapzy can do
+## What CH93 Shot can do
 
 - **Capture**
   - Capture the full screen, a selected area, an app window, or a Smart Element. Capture already-open third-party menu-bar popovers; stitch scrolling content into one image with a live preview.
@@ -109,12 +46,12 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
   - Drop stamps with the Stamp tool (`G`): designed sticker badges like Approved, LGTM or Bug, emoji, or your own image, with a sticker outline and soft shadow.
   - Crop images, remove backgrounds, and create 3D mockups. Trim clips, add zoom or speed segments, and use Follow Mouse to keep the cursor in view.
 - **Quick Access and History**
-  - Copy, edit, drag, or upload captures from their floating Quick Access cards; pin screenshots on screen.
+  - Copy, edit, drag, or upload captures from their floating Quick Access cards; pin screenshots on screen with adjustable opacity (20% to 100%) and click-through lock mode.
   - Search screenshots, videos, and GIFs by filename, type, or time, then reopen them in the editors.
 - **Cloud Upload**
-  - Manually upload from Quick Access, Annotate, Video Editor, or History to AWS S3, Cloudflare R2, Google Drive, or imgbb.
-  - imgbb gives a quick public image link (images only, up to 32 MB, optional expiration). imgbb links are public.
-  - Uploads go directly to the selected provider. Snapzy does not auto-upload after capture or relay files through its own servers.
+  - Upload from Quick Access, Annotate, Video Editor, History, or optional auto-upload after capture to **Cloudup.com**, AWS S3, Cloudflare R2, Google Drive, imgbb, or custom ShareX-style HTTP uploaders.
+  - Native **Cloudup.com** support accepts screenshots, GIFs, and recordings up to 200 MB, signs in with your Cloudup account (exchanging credentials once for a Keychain-stored device token) or an OAuth Bearer token, and copies your preferred link style (Share Page, Direct File, or Stream Page).
+  - Uploads go directly from your Mac to the selected provider with no relay server.
 - **App localization**: Native macOS per-app language support in 10 languages: English, Vietnamese, Simplified Chinese, Traditional Chinese, Spanish, Japanese, Korean, Russian, French, and German.
 
 ## Shortcuts
@@ -145,7 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/duongductrong/Snapzy/master/reset-p
 
 Run a whole capture flow from one shortcut in **Settings → Automations**. Built in: **Quick Copy** (area, image on the clipboard), **Cloud Share** (area, upload, link on the clipboard), **Docs Shot** (window, canvas preset, max 1600 px, WebP, saved to your docs folder, Markdown copied), **GIF Share** (record an area as a GIF, upload, link copied) and **Translate Snip** (area, recognize text, translate, copy). Build your own from a source (screenshot, scrolling capture, recording or GIF, clipboard image, or a file) and any order of steps: canvas preset, resize, convert / optimize, remove metadata, recognize text, translate, convert to GIF, upload, copy link (URL, Markdown, HTML, BBCode or your own template), copy text, save to a folder with a name template, show in Finder, pin, Quick Access, Annotate, notification. The editor marks steps that have nothing to work on (for example Translate before Recognize text). The original capture is never changed, a failed upload still copies the image and offers **Retry** in the notification, and **Activity** lists recent runs with step timings.
 
-Automations can also start from the menu bar, a Quick Access card or History item, `snapzy://automation/run`, the command line and Apple Shortcuts, and can run on an existing file. Right-click images in Finder and choose **Quick Actions ▸ Run Snapzy Automation…**, or drop files on the menu bar icon, to pick an automation for them. Steps can branch: **Condition** checks the app you captured, the capture mode, file type or size and stops or skips steps, **Ask** shows a picker at the pointer (number keys pick), **Run Automation** reuses another automation. **Route by App…** in the editor sets up per-app routing, and the built-in **Share Menu** and **Design Router** show both. Turn on **Allow URL scheme, command line and Shortcuts** for an automation first, then for example `snapzy automation run "Cloud Share"`.
+Automations can also start from the menu bar, a Quick Access card or History item, `ch93shot://automation/run`, the command line and Apple Shortcuts, and can run on an existing file. Right-click images in Finder and choose **Quick Actions ▸ Run CH93Shot Automation…**, or drop files on the menu bar icon, to pick an automation for them. Steps can branch: **Condition** checks the app you captured, the capture mode, file type or size and stops or skips steps, **Ask** shows a picker at the pointer (number keys pick), **Run Automation** reuses another automation. **Route by App…** in the editor sets up per-app routing, and the built-in **Share Menu** and **Design Router** show both. Turn on **Allow URL scheme, command line and Shortcuts** for an automation first, then for example `ch93shot automation run "Cloud Share"`.
 
 ## Quick Access card actions
 
@@ -164,66 +101,66 @@ Hover a Quick Access card, then press the key. Active only while the pointer is 
 
 ## Command line tools
 
-The `snapzy` helper is at `/Applications/Snapzy.app/Contents/Helpers/snapzy`. Add it to your `PATH` from **Settings → Command Line → Install**.
+The `ch93shot` helper is at `/Applications/CH93Shot.app/Contents/Helpers/ch93shot`. Add it to your `PATH` from **Settings → Command Line → Install**.
 
-Access is approved per calling app. All commands other than `snapzy status` require an approved caller app; after approval, that app can use later commands without repeated prompts.
+Access is approved per calling app. All commands other than `ch93shot status` require an approved caller app; after approval, that app can use later commands without repeated prompts.
 
 ~~~bash
-snapzy list windows --app Safari
-snapzy capture window --app Safari --max-dimension 1568 -o shot.png
-snapzy capture area --rect 0,0,800,600 -o area.png
-snapzy record screen --duration 10 -o demo.mov
-snapzy measure window --app Safari --at 24,180 --box 0,0,800,60
+ch93shot list windows --app Safari
+ch93shot capture window --app Safari --max-dimension 1568 -o shot.png
+ch93shot capture area --rect 0,0,800,600 -o area.png
+ch93shot record screen --duration 10 -o demo.mov
+ch93shot measure window --app Safari --at 24,180 --box 0,0,800,60
 ~~~
 
 See the [CLI reference](docs/CLI.md).
 
 ## Automation
 
-Snapzy registers the `snapzy://` URL scheme so launchers and automation tools (such as the [Raycast Extension](https://www.raycast.com/chkzz/snapzy), Alfred, or custom scripts) can trigger capture actions. This integration can be toggled on or off under **Settings → Advanced → URL Scheme integration**.
+CH93Shot registers the `ch93shot://` URL scheme so launchers and automation tools (such as the [Raycast Extension](https://www.raycast.com/chkzz/ch93shot), Alfred, or custom scripts) can trigger capture actions. This integration can be toggled on or off under **Settings → Advanced → URL Scheme integration**.
 
 | Action                 | URL                                |
 | ---------------------- | ---------------------------------- |
-| All-in-One capture     | `snapzy://capture/all-in-one`      |
-| Fullscreen screenshot  | `snapzy://capture/fullscreen`      |
-| Area screenshot        | `snapzy://capture/area`            |
-| Repeat area screenshot | `snapzy://capture/repeat-area`     |
-| Delayed area screenshot | `snapzy://capture/delayed`         |
-| Application window     | `snapzy://capture/application`     |
-| Active window          | `snapzy://capture/active-window`   |
-| Area annotate          | `snapzy://capture/area-annotate`   |
-| Scrolling screenshot   | `snapzy://capture/scrolling`       |
-| OCR text capture       | `snapzy://capture/ocr`             |
-| Smart element capture  | `snapzy://capture/smart-element`   |
-| Object cutout capture  | `snapzy://capture/object-cutout`   |
-| Screen recording       | `snapzy://record/screen`           |
-| Application recording  | `snapzy://record/application`      |
-| Open Annotate          | `snapzy://open/annotate`            |
-| Combine images         | `snapzy://open/combine`             |
-| Open Video Editor      | `snapzy://open/video-editor`        |
-| Open Cloud Uploads     | `snapzy://open/cloud-uploads`       |
-| Open Capture History   | `snapzy://open/history`             |
-| Pick color             | `snapzy://tools/pick-color`         |
-| Measure screen         | `snapzy://tools/measure`            |
-| Show shortcuts list    | `snapzy://show/shortcuts`           |
-| Open Settings          | `snapzy://settings`                 |
-| Open Settings tab      | `snapzy://settings?tab=annotate`    |
+| All-in-One capture     | `ch93shot://capture/all-in-one`      |
+| Fullscreen screenshot  | `ch93shot://capture/fullscreen`      |
+| Area screenshot        | `ch93shot://capture/area`            |
+| Repeat area screenshot | `ch93shot://capture/repeat-area`     |
+| Delayed area screenshot | `ch93shot://capture/delayed`         |
+| Application window     | `ch93shot://capture/application`     |
+| Active window          | `ch93shot://capture/active-window`   |
+| Area annotate          | `ch93shot://capture/area-annotate`   |
+| Scrolling screenshot   | `ch93shot://capture/scrolling`       |
+| OCR text capture       | `ch93shot://capture/ocr`             |
+| Smart element capture  | `ch93shot://capture/smart-element`   |
+| Object cutout capture  | `ch93shot://capture/object-cutout`   |
+| Screen recording       | `ch93shot://record/screen`           |
+| Application recording  | `ch93shot://record/application`      |
+| Open Annotate          | `ch93shot://open/annotate`            |
+| Combine images         | `ch93shot://open/combine`             |
+| Open Video Editor      | `ch93shot://open/video-editor`        |
+| Open Cloud Uploads     | `ch93shot://open/cloud-uploads`       |
+| Open Capture History   | `ch93shot://open/history`             |
+| Pick color             | `ch93shot://tools/pick-color`         |
+| Measure screen         | `ch93shot://tools/measure`            |
+| Show shortcuts list    | `ch93shot://show/shortcuts`           |
+| Open Settings          | `ch93shot://settings`                 |
+| Open Settings tab      | `ch93shot://settings?tab=annotate`    |
 
-`snapzy://open/combine` opens the image picker. Automation tools can skip the picker by passing two or more URL-encoded local paths as repeated `file` parameters:
+`ch93shot://open/combine` opens the image picker. Automation tools can skip the picker by passing two or more URL-encoded local paths as repeated `file` parameters:
 
 ~~~bash
-open 'snapzy://open/combine?file=/tmp/first.png&file=/tmp/second.png'
+open 'ch93shot://open/combine?file=/tmp/first.png&file=/tmp/second.png'
 ~~~
 
 See [Shortcuts and URL scheme](docs/SHORTCUTS.md) for details.
 
 ## Security and privacy
 
-Snapzy is not sandboxed and runs with the privileges of the user account that launched it. It uses the macOS Hardened Runtime, Developer ID signing, and Apple notarization; library validation stays enabled so only code signed by Snapzy or Apple can load. Captures and recordings are stored locally, and users initiate uploads to their own AWS S3, Cloudflare R2, Google Drive, or imgbb account. Built-in OCR uses Apple Vision on-device; if a custom OpenAI-compatible OCR endpoint is configured, OCR requests include the captured image and are sent to that endpoint. Snapzy collects no telemetry.
+CH93Shot is not sandboxed and runs with the privileges of the user account that launched it. It uses the macOS Hardened Runtime, Developer ID signing, and Apple notarization; library validation stays enabled so only code signed by CH93Shot or Apple can load. Captures and recordings are stored locally, and users initiate uploads to their own AWS S3, Cloudflare R2, Google Drive, or imgbb account. Built-in OCR uses Apple Vision on-device; if a custom OpenAI-compatible OCR endpoint is configured, OCR requests include the captured image and are sent to that endpoint. CH93Shot collects no telemetry.
 
 Cloud credentials (including the imgbb API key), OAuth tokens, and custom OCR API keys are stored exclusively in the macOS Keychain. The optional cloud-credential protection password is SHA-256 hashed and never stored in plaintext. Cloud credentials can be transferred only through a manual, passphrase-encrypted export/import, and custom OCR API keys are excluded from configuration and credential exports. The portable TOML configuration contains preferences only; it excludes secrets, capture and upload history, caches, CLI approvals, and security-scoped bookmarks. See [SECURITY.md](SECURITY.md) for network-request details and the full security policy, and the [configuration guide](docs/CONFIGURATION.md) for portable settings.
 
-To report a vulnerability, use a [GitHub Security Advisory](https://github.com/duongductrong/Snapzy/security/advisories/new) or contact the maintainer privately. See [SECURITY.md](SECURITY.md) for reporting details.
+To report a vulnerability, use a [GitHub Security Advisory](https://github.com/coreyhall93/ch93-shot/security/advisories/new) or contact the maintainer privately. See [SECURITY.md](SECURITY.md) for reporting details.
 
 ## More details
 
@@ -240,32 +177,32 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before openin
 
 ## Contributors
 
-Thanks to all the people who contribute to Snapzy!
+Thanks to all the people who contribute to CH93Shot!
 
-<a href="https://github.com/duongductrong/Snapzy/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=duongductrong/Snapzy" />
+<a href="https://github.com/coreyhall93/ch93-shot/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=coreyhall93/ch93-shot" />
 </a>
 
 ## Featured On
 
 <p>
-  <a href="https://www.producthunt.com/products/snapzy?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-snapzy" target="_blank" rel="noopener noreferrer"><img alt="Snapzy - Think CleanShot X, but open-source and developer-friendly | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1097629&amp;theme=light&amp;t=1773585048784"></a>
-  <a href="https://unikorn.vn/p/snapzy?ref=embed-snapzy" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/snapzy?theme=light" alt="Snapzy trên Unikorn.vn" style="width: 250px; height: 54px;" width="250" height="54" /></a>
+  <a href="https://www.producthunt.com/products/ch93shot?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-ch93shot" target="_blank" rel="noopener noreferrer"><img alt="CH93Shot - Think CleanShot X, but open-source and developer-friendly | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1097629&amp;theme=light&amp;t=1773585048784"></a>
+  <a href="https://unikorn.vn/p/ch93shot?ref=embed-ch93shot" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/ch93shot?theme=light" alt="CH93Shot trên Unikorn.vn" style="width: 250px; height: 54px;" width="250" height="54" /></a>
 </p>
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=duongductrong%2FSnapzy&type=date&logscale=&legend=top-left">
+<a href="https://www.star-history.com/?repos=duongductrong%2FCH93Shot&type=date&logscale=&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&theme=dark&logscale&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&logscale&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=duongductrong/Snapzy&type=date&logscale&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&theme=dark&logscale&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&logscale&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=coreyhall93/ch93-shot&type=date&logscale&legend=top-left" />
  </picture>
 </a>
 
 ## Acknowledgments
 
-Snapzy is inspired by [CleanShot X](https://cleanshot.com/), an advanced screenshot and screen recording application for macOS.
+CH93Shot is inspired by [CleanShot X](https://cleanshot.com/), an advanced screenshot and screen recording application for macOS.
 
 ## License
 

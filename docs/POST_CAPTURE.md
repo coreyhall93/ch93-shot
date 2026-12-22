@@ -4,7 +4,7 @@ Post-capture routing is everything that happens after a capture file exists: des
 
 ## Trigger Wiring
 
-- Screenshots: `ScreenCaptureManager` emits every saved file URL on `captureCompletedPublisher` (sent from `saveImage(...)` when `emitCompletion` is true). The single subscription lives in `ScreenCaptureViewModel`'s init (`Snapzy/Features/Capture/CaptureViewModel.swift`) and calls `PostCaptureActionHandler.handleScreenshotCapture(url:)`.
+- Screenshots: `ScreenCaptureManager` emits every saved file URL on `captureCompletedPublisher` (sent from `saveImage(...)` when `emitCompletion` is true). The single subscription lives in `ScreenCaptureViewModel`'s init (`CH93Shot/Features/Capture/CaptureViewModel.swift`) and calls `PostCaptureActionHandler.handleScreenshotCapture(url:)`.
 - Batch screenshots (multi-display fullscreen) call `handleScreenshotCaptures(urls:)` directly from the capture flow instead of the publisher.
 - Recordings: `RecordingCoordinator` calls `handleVideoCapture(url:)` after the writer finishes and the file is moved to its destination; the GIF flow calls `handleVideoCapture(url:skipQuickAccess: true)` after conversion because the placeholder card was already inserted. See [`RECORDING.md`](RECORDING.md).
 - **OCR exception**: Capture Text is the only capture path that writes no file — recognized text/QR payloads go straight to the pasteboard as plain text, so no post-capture routing runs. See [`CAPTURE.md`](CAPTURE.md).
@@ -39,7 +39,7 @@ The default run must equal the legacy matrix handler. Locked by `AutomationSyste
 
 ## After-Capture Action Matrix
 
-`AfterCaptureAction` (`Snapzy/Features/Preferences/PreferencesManager.swift`) has 4 cases as of HEAD, each gated per `CaptureType` (`.screenshot`, `.recording`). They are the simple-mode view of the default automations:
+`AfterCaptureAction` (`CH93Shot/Features/Preferences/PreferencesManager.swift`) has 4 cases as of HEAD, each gated per `CaptureType` (`.screenshot`, `.recording`). They are the simple-mode view of the default automations:
 
 | Action | Screenshot default | Recording default | Effect |
 | --- | --- | --- | --- |
@@ -98,13 +98,13 @@ flowchart TD
 
 In `.standard` routing (`handleScreenshotCapture`, `handleScreenshotCaptures`, `handleVideoCapture`), before `runDefaultAutomation` starts, `PostCaptureActionHandler.resolveAskedDestinations(_:automation:type:updatingCards:)` (`PostCaptureActionHandler+AskSaveLocation.swift`) checks whether the default automation's capture spec has `askSaveLocation == true` and every input URL is still a temp file:
 
-- **Single capture**: `CaptureSaveAsPrompter.chooseDestination(for:type:)` activates Snapzy (`NSApp.activate(ignoringOtherApps: true)` so the menu-bar app brings the panel forward) and presents an `NSSavePanel` prefilled with the generated basename, `allowedContentTypes` fixed to the file's `UTType` (move only, no re-encode), `canCreateDirectories = true`, and `directoryURL` set to the last directory used for that capture type (`afterCapture.saveAs.lastDirectory.<type>`, falling back to `SandboxFileAccessManager.resolvedExportDirectoryURL()` if missing or unmounted). Collisions use the native Replace confirmation.
+- **Single capture**: `CaptureSaveAsPrompter.chooseDestination(for:type:)` activates CH93Shot (`NSApp.activate(ignoringOtherApps: true)` so the menu-bar app brings the panel forward) and presents an `NSSavePanel` prefilled with the generated basename, `allowedContentTypes` fixed to the file's `UTType` (move only, no re-encode), `canCreateDirectories = true`, and `directoryURL` set to the last directory used for that capture type (`afterCapture.saveAs.lastDirectory.<type>`, falling back to `SandboxFileAccessManager.resolvedExportDirectoryURL()` if missing or unmounted). Collisions use the native Replace confirmation.
 - **Batch capture** (multi-display fullscreen): `CaptureSaveAsPrompter.chooseFolder(forCount:type:)` presents one `NSOpenPanel` (directories only, "Save Here"), keeps each capture's generated name, and dedupes collisions with `CaptureOutputNaming.makeUniqueFileURL` (never overwrites in a batch).
 - **One panel at a time**: `CaptureSaveAsPrompter` serializes prompts on the main actor through a FIFO task chain (`tail`). A second capture finishing while a panel is open waits for the current panel to close before showing its own and running its pipeline.
-- **Move and sidecar continuity**: before moving, `AutomationFileOriginTracker.shared.markWritten` records the chosen destination so folder-watch automations ignore Snapzy's own move. `TempCaptureManager.moveTempCapture(_:to:replacingExisting:)` moves the file (with `replacingExisting: true` for single captures, using `replaceItemAt` so a failure leaves the existing file intact), moves the recording metadata sidecar, and prunes emptied temp directories. `followMove` then moves any pre-existing `AnnotationSessionStore` (inline annotate) and `VideoEditorSessionStore` sessions, copies the `CaptureOriginStore` pin origin, and — when `skipQuickAccess` is `true` (GIF / studio recording flows whose card already exists) — updates the card via `QuickAccessManager.replaceItemURL(_:with:)`.
+- **Move and sidecar continuity**: before moving, `AutomationFileOriginTracker.shared.markWritten` records the chosen destination so folder-watch automations ignore CH93Shot's own move. `TempCaptureManager.moveTempCapture(_:to:replacingExisting:)` moves the file (with `replacingExisting: true` for single captures, using `replaceItemAt` so a failure leaves the existing file intact), moves the recording metadata sidecar, and prunes emptied temp directories. `followMove` then moves any pre-existing `AnnotationSessionStore` (inline annotate) and `VideoEditorSessionStore` sessions, copies the `CaptureOriginStore` pin origin, and — when `skipQuickAccess` is `true` (GIF / studio recording flows whose card already exists) — updates the card via `QuickAccessManager.replaceItemURL(_:with:)`.
 - **Order change while Ask is on**: clipboard copy (along with preset auto-apply, Quick Access, Annotate, History, and `captureSaved` event triggers) runs **after** the Save panel resolves on the final URL — copying beforehand would leave a temp file URL on the pasteboard that the move invalidates. While Ask is off, clipboard copy still runs immediately first.
 - **Cancel, temp destination, or failure**: cancelling the panel (Esc / Cancel) keeps the temp file and runs the default automation unchanged (Quick Access card still offers **Save**), so a capture is never lost. Choosing a folder inside the temp captures directory refuses the move (keeping the original temp file; a different path inside temp shows the failure toast, while the exact same path is a no-op). A move error keeps the temp file, logs the error, shows a toast, and continues the pipeline on the temp URL.
-- **Paths that never prompt**: `.automation(runID)` captures (including Shortcuts `RunAutomationIntent` and `snapzy automation run`) ignore `askSaveLocation`; CLI captures are headless and never reach `PostCaptureActionHandler`; the legacy `executeActions` test fallback never prompts. URL scheme captures (`snapzy://capture/...`, e.g. Raycast) use interactive `.standard` routing and prompt like hotkeys.
+- **Paths that never prompt**: `.automation(runID)` captures (including Shortcuts `RunAutomationIntent` and `ch93shot automation run`) ignore `askSaveLocation`; CLI captures are headless and never reach `PostCaptureActionHandler`; the legacy `executeActions` test fallback never prompts. URL scheme captures (`ch93shot://capture/...`, e.g. Raycast) use interactive `.standard` routing and prompt like hotkeys.
 
 ### Default automation run
 
@@ -128,23 +128,23 @@ Batch variant `handleScreenshotCaptures(urls:)`: filters missing files, delegate
   - **Screenshots**: `TempCaptureManager.resolveSaveDirectory(for:exportDirectory:)` decides the destination **before** the write — export directory when ON, temp directory when OFF.
   - **Recordings**: the AVAssetWriter always writes into a per-session `Captures/RecordingProcessing/<UUID>/` directory first (`TempCaptureManager.makeRecordingSavePlan`); after the writer finishes, the final video moves to the export directory (Save ON) or the temp capture root (Save OFF) and the processing directory plus writer sidecars are deleted. A failed final move falls back to a unique name in the temp root (`makeRecoveredRecordingURL`).
 - **Export directory**: `SandboxFileAccessManager.resolvedExportDirectoryURL()` resolves the stored security-scoped bookmark (removing invalid bookmarks), falling back to a default location; first-use flows prompt through `ensureExportDirectoryForOperation(promptMessage:)`. See [`PREFERENCES.md`](PREFERENCES.md).
-- **Temp directory**: `~/Library/Application Support/Snapzy/Captures/` — Application Support, deliberately not `/tmp`, so macOS never purges temp files mid drag-and-drop and paste-time reads stay valid.
+- **Temp directory**: `~/Library/Application Support/CH93Shot/Captures/` — Application Support, deliberately not `/tmp`, so macOS never purges temp files mid drag-and-drop and paste-time reads stay valid.
 - **Moving a temp capture** (`TempCaptureManager.moveTempCapture(_:to:replacingExisting:)`): creates intermediate destination directories, swaps atomically via `FileManager.replaceItemAt` when `replacingExisting` is `true` and a file already exists (leaving the existing file intact on failure) or calls `moveItem` otherwise, moves the recording metadata sidecar for videos, and prunes emptied temp subdirectories.
 - **Saving a temp capture later** (Quick Access Save action): `TempCaptureManager.saveToExportLocation(tempURL:)` resolves the destination inside the export directory **preserving its relative path** (naming-template subfolders survive) and delegates to `moveTempCapture(_:to:)`.
 - **Editor commit vs promotion**: Video Editor Save never performs the later temp promotion. When `after capture → save = false`, it replaces the edited recording/GIF at the existing temp URL, keeps the Quick Access card and history path, and returns control to the card. The card’s Save action remains the only temp-to-export promotion. When `save = true`, the editor’s Replace Original branch updates the existing export destination in place.
 - **Video Editor session continuity**: A successful video editor commit also stores the cut/trim, zoom, speed, background/audio settings, and recording metadata beside a private source snapshot. The session package follows a temp capture when Quick Access later promotes it to the export destination, so reopening does not start from the already-rendered output.
 - **Deletion**: `deleteTempFile(at:)` removes the file plus its recording metadata sidecar and prunes empty directories.
-- **Launch cleanup**: `cleanupOrphanedFiles()` (called from `SnapzyApp` init) sweeps the temp directory but preserves files that have an active history record, and — while history is enabled — files still inside the retention window or files it cannot reconcile against the database; retention sweeps and explicit cache clearing are the mechanisms that actually delete those.
+- **Launch cleanup**: `cleanupOrphanedFiles()` (called from `CH93ShotApp` init) sweeps the temp directory but preserves files that have an active history record, and — while history is enabled — files still inside the retention window or files it cannot reconcile against the database; retention sweeps and explicit cache clearing are the mechanisms that actually delete those.
 
 ## Output Formats and Naming
 
-- `ImageFormat` (`Snapzy/Services/Capture/ScreenCaptureManager.swift`): `.png`, `.jpeg(quality:)`, `.webp`, `.heic(quality:)`, `.avif(quality:)`; extensions `png` / `jpg` / `webp` / `heic` / `avif`. Settings-driven captures use quality 0.9 (`ImageEncoderSupport.defaultLossyQuality`).
+- `ImageFormat` (`CH93Shot/Services/Capture/ScreenCaptureManager.swift`): `.png`, `.jpeg(quality:)`, `.webp`, `.heic(quality:)`, `.avif(quality:)`; extensions `png` / `jpg` / `webp` / `heic` / `avif`. Settings-driven captures use quality 0.9 (`ImageEncoderSupport.defaultLossyQuality`).
 - PNG/JPEG/HEIC/AVIF write through `CGImageDestination` (`public.png`, `public.jpeg`, `public.heic`, `public.avif`) with DPI metadata set to `scaleFactor × 72` (PNG also gets pixels-per-meter); the lossy formats carry `kCGImageDestinationLossyCompressionQuality`. HEIC and AVIF keep alpha and the source color profile, so cutouts stay transparent (only JPEG flattens).
-- **Encoder availability**: `ImageEncoderSupport` (`Snapzy/Services/ImageEncoderSupport.swift`) reads `CGImageDestinationCopyTypeIdentifiers()` once. AVIF encoding exists only on macOS releases that ship an ImageIO AVIF encoder (older releases only decode it). When the saved format cannot be encoded, `ImageFormatOption.current` and `ScreenCaptureManager.saveImage` fall back to PNG and log a warning; Settings shows the option as unsupported plus a note, and the CLI rejects the request instead of writing PNG under an `.avif` name.
-- WebP writes through `WebPEncoderService` (`Snapzy/Services/WebPEncoder.swift`, libwebp via Swift-WebP): `.photo` preset, `method = 1`, multithreaded, atomic file write.
+- **Encoder availability**: `ImageEncoderSupport` (`CH93Shot/Services/ImageEncoderSupport.swift`) reads `CGImageDestinationCopyTypeIdentifiers()` once. AVIF encoding exists only on macOS releases that ship an ImageIO AVIF encoder (older releases only decode it). When the saved format cannot be encoded, `ImageFormatOption.current` and `ScreenCaptureManager.saveImage` fall back to PNG and log a warning; Settings shows the option as unsupported plus a note, and the CLI rejects the request instead of writing PNG under an `.avif` name.
+- WebP writes through `WebPEncoderService` (`CH93Shot/Services/WebPEncoder.swift`, libwebp via Swift-WebP): `.photo` preset, `method = 1`, multithreaded, atomic file write.
 - Screenshot outputs use each display's **native** pixel density (`minimumScreenshotOutputScaleFactor` floor is 1.0). Non-Retina external-display captures stay at 1×; mixed-DPI composites may still promote low-density slices to the highest native scale in the selection.
-- Naming goes through `CaptureOutputNaming` (`Snapzy/Services/Capture/CaptureOutputNaming.swift`):
-  - Default templates: `Snapzy_{datetime}_{ms}` (screenshot), `Snapzy_Recording_{datetime}` (recording), overridable per kind in Settings.
+- Naming goes through `CaptureOutputNaming` (`CH93Shot/Services/Capture/CaptureOutputNaming.swift`):
+  - Default templates: `CH93Shot_{datetime}_{ms}` (screenshot), `CH93Shot_Recording_{datetime}` (recording), overridable per kind in Settings.
   - Tokens: `{datetime}`, `{date}`, `{year}`, `{yearShort}`, `{month}`, `{monthName}`, `{monthShort}`, `{day}`, `{time}`, `{ms}`, `{timestamp}`, `{type}`, `{appName}` plus snake/short aliases, `{windowTitle}` / `{window.title}` (window captures; `/` → `-`); `{appName}` resolves from the captured app (or frontmost app for fullscreen/area) and is empty when unavailable.
   - `/` creates sanitized subfolders under the destination; traversal segments and invalid path characters are stripped; known media extensions embedded in templates are removed.
   - `makeUniqueFileURL` dedupes with `_2`, `_3`, … suffixes.
@@ -153,12 +153,12 @@ Batch variant `handleScreenshotCaptures(urls:)`: filters missing files, delegate
 
 ## Clipboard Behavior
 
-`Snapzy/Services/Clipboard/ClipboardHelper.swift` writes one pasteboard item per capture so receiving apps pick their preferred representation:
+`CH93Shot/Services/Clipboard/ClipboardHelper.swift` writes one pasteboard item per capture so receiving apps pick their preferred representation:
 
 - `copyImage(from:)` — `writeObjects([NSURL])` (grants the receiver a sandbox extension), then augments the same item with the encoded data type (`.png`/JPEG/WebP/HEIC/AVIF UTI) and `.tiff` pixel data. When `NSImage` cannot decode the file (e.g. WebP on macOS 13), the item still carries the file URL and original encoded bytes.
 - `copyMediaFile(from:)` — videos/GIFs: file-URL write plus same-item `.URL` and `.string` fallbacks for Teams/Electron/WebView paste targets.
 - `copyFileURLs(_:)` — batch file-URL copy for multi-display screenshot sets.
-- Render-based `copyImage(_:format:)` — Annotate/Mockup copies render to the configured format, write a temp file (`Snapzy_clipboard_<uuid>`), then copy like a file.
+- Render-based `copyImage(_:format:)` — Annotate/Mockup copies render to the configured format, write a temp file (`CH93Shot_clipboard_<uuid>`), then copy like a file.
 - **Clipboard content** (`clipboard.imageContent`, `ClipboardImageContentOption`): `image_and_file` (default, behavior above) or `image_only`. Image-only skips `writeObjects([NSURL])` and writes one `NSPasteboardItem` with the encoded data type + `.tiff`, so Citrix/RDP sessions and some terminals paste an inline image instead of a file attachment (#699). Render-based copies then skip the temp file, and nothing is recorded for pasteboard-reference tracking. If the image cannot be decoded (no TIFF), the copy falls back to the file reference. Applies to `copyImage` only; media and multi-file copies always use file URLs. Callers may pass `content:` to override the preference.
 - Temp files must **not** be deleted after copying: receivers read them at paste time. Orphans are reclaimed by `cleanupOrphanedFiles()` on the next launch.
 
@@ -172,29 +172,29 @@ Batch variant `handleScreenshotCaptures(urls:)`: filters missing files, delegate
 
 ## Cache and Storage Management
 
-- `CaptureStorageManager` (`Snapzy/Services/FileAccess/CaptureStorageManager.swift`) owns the `Application Support/Snapzy/Captures` cache: `calculateCacheSize()` (background enumeration) and `clearCache()`.
+- `CaptureStorageManager` (`CH93Shot/Services/FileAccess/CaptureStorageManager.swift`) owns the `Application Support/CH93Shot/Captures` cache: `calculateCacheSize()` (background enumeration) and `clearCache()`.
 - The UI lives in **Settings → History** (`PreferencesHistorySettingsView`): shows the formatted cache size and offers cache clearing. `clearCache()` refuses to run while a capture or recording is in progress (`CacheCleanupError.operationInProgress`), removes every file in the captures directory (skipping locked files), and deletes matching history records and recording metadata sidecars. See [`HISTORY.md`](HISTORY.md).
 
 ## Key Files
 
 | File | Responsibility |
 | --- | --- |
-| `Snapzy/Services/Capture/PostCaptureActionHandler.swift` | `.standard` routing: runs Ask Where to Save + default automation, parity diagnostics, batch handling; legacy `executeActions` fallback / reference |
-| `Snapzy/Services/Capture/PostCaptureActionHandler+AskSaveLocation.swift` | Pre-automation Save As prompt, `moveTempCapture` move, session/origin/card continuity, cancel and error fallback |
-| `Snapzy/Services/Capture/CaptureSaveAsPrompter.swift` | `CaptureSaveAsPrompting` + main-actor FIFO `NSSavePanel` / batch `NSOpenPanel` prompter and per-type last-folder persistence |
-| `Snapzy/Features/Automations/Models/AutomationSystemDefaults.swift` | Matrix ↔ default-automation mapping, projection, `settingAskSaveLocation`, runtime flags (`pinToScreen`, `skipQuickAccess`), legacy effects |
-| `Snapzy/Features/Automations/Engine/StandardCaptureRunEnvironment.swift` | Run environment for the default automation (Quick Access manager, preset applier, Pin / Annotate on the run's card) |
-| `Snapzy/Features/Automations/Engine/AutomationRunner.swift` | `runDefault`: quiet standard-capture run, invocation `afterCapture` |
-| `Snapzy/Features/Automations/Services/AutomationStore.swift` | `systemAutomations`, migration from the matrix, `isAskSaveLocationEnabled` / `setAskSaveLocation`, mirror back into `PreferencesManager` |
-| `Snapzy/Services/Capture/TempCaptureManager.swift` | Save-vs-temp destination, recording save plan, `moveTempCapture` + `saveToExportLocation`, temp lifecycle, orphan cleanup |
-| `Snapzy/Services/Capture/ScreenCaptureManager.swift` | `captureCompletedPublisher`, `ImageFormat`, file writing, native output scale |
-| `Snapzy/Services/Capture/CaptureOutputNaming.swift` | Naming templates, context tokens, sanitization, unique dedupe |
-| `Snapzy/Services/Capture/ScreenshotPresetAutoApplier.swift` | Default Annotate canvas preset bake-in during routing |
-| `Snapzy/Services/WebPEncoder.swift` | libwebp-backed WebP encoding |
-| `Snapzy/Services/Clipboard/ClipboardHelper.swift` | Format-aware single-item pasteboard writes |
-| `Snapzy/Services/FileAccess/SandboxFileAccessManager.swift` | Security-scoped export-directory bookmarks and scoped access |
-| `Snapzy/Services/FileAccess/CaptureStorageManager.swift` | Captures cache sizing and clearing (Settings → History) |
-| `Snapzy/Features/Preferences/PreferencesManager.swift` | `AfterCaptureAction` matrix storage and defaults (mirror of the default automations) |
+| `CH93Shot/Services/Capture/PostCaptureActionHandler.swift` | `.standard` routing: runs Ask Where to Save + default automation, parity diagnostics, batch handling; legacy `executeActions` fallback / reference |
+| `CH93Shot/Services/Capture/PostCaptureActionHandler+AskSaveLocation.swift` | Pre-automation Save As prompt, `moveTempCapture` move, session/origin/card continuity, cancel and error fallback |
+| `CH93Shot/Services/Capture/CaptureSaveAsPrompter.swift` | `CaptureSaveAsPrompting` + main-actor FIFO `NSSavePanel` / batch `NSOpenPanel` prompter and per-type last-folder persistence |
+| `CH93Shot/Features/Automations/Models/AutomationSystemDefaults.swift` | Matrix ↔ default-automation mapping, projection, `settingAskSaveLocation`, runtime flags (`pinToScreen`, `skipQuickAccess`), legacy effects |
+| `CH93Shot/Features/Automations/Engine/StandardCaptureRunEnvironment.swift` | Run environment for the default automation (Quick Access manager, preset applier, Pin / Annotate on the run's card) |
+| `CH93Shot/Features/Automations/Engine/AutomationRunner.swift` | `runDefault`: quiet standard-capture run, invocation `afterCapture` |
+| `CH93Shot/Features/Automations/Services/AutomationStore.swift` | `systemAutomations`, migration from the matrix, `isAskSaveLocationEnabled` / `setAskSaveLocation`, mirror back into `PreferencesManager` |
+| `CH93Shot/Services/Capture/TempCaptureManager.swift` | Save-vs-temp destination, recording save plan, `moveTempCapture` + `saveToExportLocation`, temp lifecycle, orphan cleanup |
+| `CH93Shot/Services/Capture/ScreenCaptureManager.swift` | `captureCompletedPublisher`, `ImageFormat`, file writing, native output scale |
+| `CH93Shot/Services/Capture/CaptureOutputNaming.swift` | Naming templates, context tokens, sanitization, unique dedupe |
+| `CH93Shot/Services/Capture/ScreenshotPresetAutoApplier.swift` | Default Annotate canvas preset bake-in during routing |
+| `CH93Shot/Services/WebPEncoder.swift` | libwebp-backed WebP encoding |
+| `CH93Shot/Services/Clipboard/ClipboardHelper.swift` | Format-aware single-item pasteboard writes |
+| `CH93Shot/Services/FileAccess/SandboxFileAccessManager.swift` | Security-scoped export-directory bookmarks and scoped access |
+| `CH93Shot/Services/FileAccess/CaptureStorageManager.swift` | Captures cache sizing and clearing (Settings → History) |
+| `CH93Shot/Features/Preferences/PreferencesManager.swift` | `AfterCaptureAction` matrix storage and defaults (mirror of the default automations) |
 
 ## Related docs
 

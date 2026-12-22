@@ -147,9 +147,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          BUILD=$(grep -m1 'CURRENT_PROJECT_VERSION' Snapzy.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+          BUILD=$(grep -m1 'CURRENT_PROJECT_VERSION' CH93Shot.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
           if [ -z "$BUILD" ]; then
-            echo "::error::Could not extract CURRENT_PROJECT_VERSION from Snapzy.xcodeproj/project.pbxproj"
+            echo "::error::Could not extract CURRENT_PROJECT_VERSION from CH93Shot.xcodeproj/project.pbxproj"
             exit 1
           fi
           echo "number=$BUILD" >> "$GITHUB_OUTPUT"
@@ -206,10 +206,10 @@ jobs:
           start=$(date +%s)
           set +e
           xcodebuild archive \
-            -project Snapzy.xcodeproj \
-            -scheme Snapzy \
+            -project CH93Shot.xcodeproj \
+            -scheme CH93Shot \
             -configuration Release \
-            -archivePath "build/Snapzy-${BUILD_ARCH}.xcarchive" \
+            -archivePath "build/CH93Shot-${BUILD_ARCH}.xcarchive" \
             -derivedDataPath build/DerivedData \
             -showBuildTimingSummary \
             CODE_SIGN_IDENTITY="" \
@@ -236,9 +236,9 @@ jobs:
 
           tail -20 build/archive.log
 
-          ARCHIVE_PATH="build/Snapzy-${BUILD_ARCH}.xcarchive"
-          if [ ! -d "${ARCHIVE_PATH}/Products/Applications/Snapzy.app" ] || [ ! -d "${ARCHIVE_PATH}/dSYMs" ]; then
-            echo "::error::Archive missing Snapzy.app or dSYMs at ${ARCHIVE_PATH}"
+          ARCHIVE_PATH="build/CH93Shot-${BUILD_ARCH}.xcarchive"
+          if [ ! -d "${ARCHIVE_PATH}/Products/Applications/CH93Shot.app" ] || [ ! -d "${ARCHIVE_PATH}/dSYMs" ]; then
+            echo "::error::Archive missing CH93Shot.app or dSYMs at ${ARCHIVE_PATH}"
             exit 1
           fi
 
@@ -248,10 +248,10 @@ jobs:
           BUILD_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          APP_PATH="build/Snapzy-${BUILD_ARCH}.xcarchive/Products/Applications/Snapzy.app"
+          APP_PATH="build/CH93Shot-${BUILD_ARCH}.xcarchive/Products/Applications/CH93Shot.app"
           APP_EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP_PATH/Contents/Info.plist")
 
-          for bin in "$APP_PATH/Contents/MacOS/$APP_EXEC" "$APP_PATH/Contents/Helpers/snapzy"; do
+          for bin in "$APP_PATH/Contents/MacOS/$APP_EXEC" "$APP_PATH/Contents/Helpers/ch93shot"; do
             if [ ! -x "$bin" ]; then
               echo "::error::Missing executable in ${BUILD_ARCH} slice: $bin"
               exit 1
@@ -278,12 +278,12 @@ jobs:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          ARCHIVE_PATH="build/Snapzy-${BUILD_ARCH}.xcarchive"
+          ARCHIVE_PATH="build/CH93Shot-${BUILD_ARCH}.xcarchive"
           STAGE_DIR="build/slice-stage"
           rm -rf "$STAGE_DIR"
           mkdir -p "$STAGE_DIR"
 
-          ditto "${ARCHIVE_PATH}/Products/Applications/Snapzy.app" "${STAGE_DIR}/Snapzy.app"
+          ditto "${ARCHIVE_PATH}/Products/Applications/CH93Shot.app" "${STAGE_DIR}/CH93Shot.app"
           ditto "${ARCHIVE_PATH}/dSYMs" "${STAGE_DIR}/dSYMs"
 
           # Bundle Sparkle's sign_update from the exact resolved Sparkle package
@@ -479,7 +479,7 @@ jobs:
           ./scripts/merge-universal-archive.sh \
             build/slices/arm64 \
             build/slices/x86_64 \
-            build/Snapzy.app \
+            build/CH93Shot.app \
             build/dSYMs
 
           if [ ! -x "build/slices/arm64/tools/sign_update" ]; then
@@ -498,23 +498,23 @@ jobs:
       - name: Guard Swift runtime imports and verify CLI on merged bundle
         run: |
           set -euo pipefail
-          bash scripts/check-runtime-weak-imports.sh build/Snapzy.app
+          bash scripts/check-runtime-weak-imports.sh build/CH93Shot.app
 
-          CLI_HELPER="build/Snapzy.app/Contents/Helpers/snapzy"
+          CLI_HELPER="build/CH93Shot.app/Contents/Helpers/ch93shot"
           set +e
-          SNAPZY_SOCKET="$RUNNER_TEMP/snapzy-release.sock" "$CLI_HELPER" version --no-launch
+          CH93SHOT_SOCKET="$RUNNER_TEMP/ch93shot-release.sock" "$CLI_HELPER" version --no-launch
           CLI_EXIT=$?
           set -e
           if [ "$CLI_EXIT" -ne 5 ]; then
-            echo "::error::Merged snapzy CLI version --no-launch exited $CLI_EXIT, expected 5"
+            echo "::error::Merged ch93shot CLI version --no-launch exited $CLI_EXIT, expected 5"
             exit 1
           fi
-          echo "Merged Universal snapzy CLI verified (exit 5 as expected)"
+          echo "Merged Universal ch93shot CLI verified (exit 5 as expected)"
 
       - name: Upload dSYMs
         uses: actions/upload-artifact@v7
         with:
-          name: Snapzy-v${{ needs.resolve.outputs.version }}-dSYMs
+          name: CH93Shot-v${{ needs.resolve.outputs.version }}-dSYMs
           path: build/dSYMs
           if-no-files-found: error
           retention-days: 90
@@ -584,7 +584,7 @@ jobs:
       - name: Sign app bundle
         run: |
           set -euo pipefail
-          APP_PATH="build/Snapzy.app"
+          APP_PATH="build/CH93Shot.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "::error::Merged app bundle not found at $APP_PATH"
             exit 1
@@ -599,7 +599,7 @@ jobs:
             TIMESTAMP_FLAG="--timestamp"
             echo "Signing with Developer ID: $SIGN_IDENTITY"
           elif [ "${HAS_SELF_SIGNED_CERT}" = "true" ]; then
-            SIGN_IDENTITY="Snapzy Self-Signed"
+            SIGN_IDENTITY="CH93Shot Self-Signed"
             TIMESTAMP_FLAG="--timestamp=none"
             echo "Signing with self-signed certificate: $SIGN_IDENTITY"
           else
@@ -633,10 +633,10 @@ jobs:
               "$SPARKLE_FRAMEWORK"
           fi
 
-          # Sign the embedded `snapzy` command line tool before the app (inside-out)
-          CLI_HELPER="$APP_PATH/Contents/Helpers/snapzy"
+          # Sign the embedded `ch93shot` command line tool before the app (inside-out)
+          CLI_HELPER="$APP_PATH/Contents/Helpers/ch93shot"
           if [ ! -f "$CLI_HELPER" ]; then
-            echo "::error::snapzy command line tool not found at $CLI_HELPER"
+            echo "::error::ch93shot command line tool not found at $CLI_HELPER"
             exit 1
           fi
           codesign --force --sign "$SIGN_IDENTITY" -o runtime $TIMESTAMP_FLAG "$CLI_HELPER"
@@ -644,7 +644,7 @@ jobs:
           # Pre-process entitlements (Xcode variable substitution)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Contents/Info.plist")
           PROCESSED_ENTITLEMENTS="$RUNNER_TEMP/processed-entitlements.plist"
-          sed "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$BUNDLE_ID/g" Snapzy/Snapzy.entitlements > "$PROCESSED_ENTITLEMENTS"
+          sed "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$BUNDLE_ID/g" CH93Shot/CH93Shot.entitlements > "$PROCESSED_ENTITLEMENTS"
           echo "Processed entitlements with bundle ID: $BUNDLE_ID"
 
           # Sign main app bundle (with hardened runtime!)
@@ -657,26 +657,26 @@ jobs:
       - name: Verify exported app bundle
         run: |
           set -euo pipefail
-          APP_PATH="build/Snapzy.app"
+          APP_PATH="build/CH93Shot.app"
 
           codesign --verify --deep --strict --verbose=4 "$APP_PATH"
           codesign -dv --verbose=4 "$APP_PATH"
           codesign -d --entitlements - "$APP_PATH" > build/exported-app-entitlements.plist
 
           # The embedded CLI must carry the app's Team ID and hardened runtime
-          CLI_HELPER="$APP_PATH/Contents/Helpers/snapzy"
+          CLI_HELPER="$APP_PATH/Contents/Helpers/ch93shot"
           codesign --verify --strict --verbose=2 "$CLI_HELPER"
           APP_TEAM=$(codesign -dv "$APP_PATH" 2>&1 | grep "^TeamIdentifier=" || true)
           CLI_TEAM=$(codesign -dv "$CLI_HELPER" 2>&1 | grep "^TeamIdentifier=" || true)
           if [ "$APP_TEAM" != "$CLI_TEAM" ]; then
-            echo "::error::snapzy CLI team ($CLI_TEAM) does not match the app ($APP_TEAM)"
+            echo "::error::ch93shot CLI team ($CLI_TEAM) does not match the app ($APP_TEAM)"
             exit 1
           fi
           if ! codesign -dvvv "$CLI_HELPER" 2>&1 | grep "flags=" | grep -q "runtime"; then
             echo "::error::Hardened runtime not enabled on $CLI_HELPER"
             exit 1
           fi
-          echo "snapzy CLI signature verified: $CLI_TEAM"
+          echo "ch93shot CLI signature verified: $CLI_TEAM"
 
           if grep -q "com.apple.security.app-sandbox" build/exported-app-entitlements.plist; then
             echo "::warning::App sandbox entitlement found in exported app, but app is configured to be unsandboxed"
@@ -695,7 +695,7 @@ jobs:
       - name: Capture candidate signing metadata
         run: |
           set -euo pipefail
-          APP_PATH="build/Snapzy.app"
+          APP_PATH="build/CH93Shot.app"
 
           codesign -dr - "$APP_PATH" 2>&1 | sed -n 's/^designated => //p' > build/candidate-designated-requirement.txt
           codesign -dvv "$APP_PATH" > build/candidate-signature.txt 2>&1 || true
@@ -722,18 +722,18 @@ jobs:
           fi
 
           echo "Comparing candidate app against release: $PREVIOUS_TAG"
-          if ! gh release download "$PREVIOUS_TAG" -p 'Snapzy-v*.dmg' -D build/previous-release; then
+          if ! gh release download "$PREVIOUS_TAG" -p 'CH93Shot-v*.dmg' -D build/previous-release; then
             echo "::warning::Failed to download previous release asset. Skipping signing comparison."
             exit 0
           fi
 
-          PREVIOUS_DMG=$(find build/previous-release -name 'Snapzy-v*.dmg' -type f | head -1)
+          PREVIOUS_DMG=$(find build/previous-release -name 'CH93Shot-v*.dmg' -type f | head -1)
           if [ -z "$PREVIOUS_DMG" ]; then
-            echo "::warning::Previous release has no Snapzy DMG asset. Skipping signing comparison."
+            echo "::warning::Previous release has no CH93Shot DMG asset. Skipping signing comparison."
             exit 0
           fi
 
-          MOUNT_POINT=$(mktemp -d /tmp/snapzy-previous-release.XXXXXX)
+          MOUNT_POINT=$(mktemp -d /tmp/ch93shot-previous-release.XXXXXX)
           cleanup() {
             hdiutil detach "$MOUNT_POINT" -quiet >/dev/null 2>&1 || true
             rm -rf "$MOUNT_POINT" build/previous-release
@@ -741,15 +741,15 @@ jobs:
           trap cleanup EXIT
 
           hdiutil attach "$PREVIOUS_DMG" -mountpoint "$MOUNT_POINT" -nobrowse -quiet
-          if [ ! -d "$MOUNT_POINT/Snapzy.app" ]; then
-            echo "::warning::Previous release DMG does not contain Snapzy.app at root. Skipping signing comparison."
+          if [ ! -d "$MOUNT_POINT/CH93Shot.app" ]; then
+            echo "::warning::Previous release DMG does not contain CH93Shot.app at root. Skipping signing comparison."
             exit 0
           fi
 
-          ditto "$MOUNT_POINT/Snapzy.app" build/previous-release/Snapzy.app
+          ditto "$MOUNT_POINT/CH93Shot.app" build/previous-release/CH93Shot.app
 
-          codesign -dr - build/previous-release/Snapzy.app 2>&1 | sed -n 's/^designated => //p' > build/previous-designated-requirement.txt
-          codesign -dvv build/previous-release/Snapzy.app > build/previous-signature.txt 2>&1 || true
+          codesign -dr - build/previous-release/CH93Shot.app 2>&1 | sed -n 's/^designated => //p' > build/previous-designated-requirement.txt
+          codesign -dvv build/previous-release/CH93Shot.app > build/previous-signature.txt 2>&1 || true
 
           if [ ! -s build/previous-designated-requirement.txt ]; then
             echo "::warning::Failed to extract previous release designated requirement. Skipping signing comparison."
@@ -778,21 +778,21 @@ jobs:
       - name: Create DMG
         run: |
           set -euo pipefail
-          APP_PATH="build/Snapzy.app"
+          APP_PATH="build/CH93Shot.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "::error::Snapzy.app not found at expected path: $APP_PATH"
+            echo "::error::CH93Shot.app not found at expected path: $APP_PATH"
             exit 1
           fi
 
-          DMG_NAME="Snapzy-v${{ needs.resolve.outputs.version }}.dmg"
+          DMG_NAME="CH93Shot-v${{ needs.resolve.outputs.version }}.dmg"
 
           create-dmg \
-            --volname "Snapzy" \
+            --volname "CH93Shot" \
             --background "assets/dmg-background.png" \
             --window-size 660 400 \
             --icon-size 120 \
-            --icon "Snapzy.app" 180 170 \
+            --icon "CH93Shot.app" 180 170 \
             --app-drop-link 480 170 \
             --no-internet-enable \
             "build/${DMG_NAME}" \
@@ -880,7 +880,7 @@ jobs:
           EXPECTED_BUILD: ${{ needs.resolve.outputs.build_number }}
         run: |
           set -euo pipefail
-          MOUNT_POINT=$(mktemp -d /tmp/snapzy-final-dmg.XXXXXX)
+          MOUNT_POINT=$(mktemp -d /tmp/ch93shot-final-dmg.XXXXXX)
           cleanup() {
             hdiutil detach "$MOUNT_POINT" -quiet >/dev/null 2>&1 || true
             rm -rf "$MOUNT_POINT"
@@ -888,9 +888,9 @@ jobs:
           trap cleanup EXIT
 
           hdiutil attach "${{ env.dmg_path }}" -mountpoint "$MOUNT_POINT" -readonly -nobrowse -quiet
-          MOUNTED_APP="${MOUNT_POINT}/Snapzy.app"
+          MOUNTED_APP="${MOUNT_POINT}/CH93Shot.app"
           if [ ! -d "$MOUNTED_APP" ]; then
-            echo "::error::Final DMG does not contain Snapzy.app at root"
+            echo "::error::Final DMG does not contain CH93Shot.app at root"
             exit 1
           fi
 
@@ -906,7 +906,7 @@ jobs:
             exit 1
           fi
 
-          for bin in "${MOUNTED_APP}/Contents/MacOS/${APP_EXEC}" "${MOUNTED_APP}/Contents/Helpers/snapzy"; do
+          for bin in "${MOUNTED_APP}/Contents/MacOS/${APP_EXEC}" "${MOUNTED_APP}/Contents/Helpers/ch93shot"; do
             archs=$(lipo -archs "$bin" | xargs)
             for want in arm64 x86_64; do
               if ! grep -qw "$want" <<<"$archs"; then
@@ -954,7 +954,7 @@ jobs:
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Snapzy-v${{ needs.resolve.outputs.version }}
+          name: CH93Shot-v${{ needs.resolve.outputs.version }}
           path: ${{ env.dmg_path }}
           overwrite: true
 
@@ -1131,21 +1131,21 @@ jobs:
         run: |
           VERSION="${{ needs.resolve.outputs.version }}"
           SHA="${{ steps.sha256.outputs.sha256 }}"
-          sed -i '' "s/version \".*\"/version \"${VERSION}\"/" Casks/snapzy.rb
-          sed -i '' "s/sha256 \".*\"/sha256 \"${SHA}\"/" Casks/snapzy.rb
+          sed -i '' "s/version \".*\"/version \"${VERSION}\"/" Casks/ch93shot.rb
+          sed -i '' "s/sha256 \".*\"/sha256 \"${SHA}\"/" Casks/ch93shot.rb
 
-          # Link the embedded `snapzy` CLI onto PATH once a stable release ships it.
+          # Link the embedded `ch93shot` CLI onto PATH once a stable release ships it.
           # Added here, not by hand, so the cask never names a binary its DMG lacks.
-          if [ -x "build/Snapzy.app/Contents/Helpers/snapzy" ] && ! grep -q '^  binary ' Casks/snapzy.rb; then
-            perl -0pi -e 's/(  app "Snapzy\.app"\n)/$1  binary "#{appdir}\/Snapzy.app\/Contents\/Helpers\/snapzy"\n/' Casks/snapzy.rb
-            grep -q '^  binary ' Casks/snapzy.rb || { echo "::error::Could not add the snapzy binary stanza"; exit 1; }
+          if [ -x "build/CH93Shot.app/Contents/Helpers/ch93shot" ] && ! grep -q '^  binary ' Casks/ch93shot.rb; then
+            perl -0pi -e 's/(  app "CH93Shot\.app"\n)/$1  binary "#{appdir}\/CH93Shot.app\/Contents\/Helpers\/ch93shot"\n/' Casks/ch93shot.rb
+            grep -q '^  binary ' Casks/ch93shot.rb || { echo "::error::Could not add the ch93shot binary stanza"; exit 1; }
           fi
 
       - name: Update README install version
         if: needs.resolve.outputs.is_beta != 'true'
         run: |
           VERSION="${{ needs.resolve.outputs.version }}"
-          sed -i '' "s|/Snapzy/v[0-9][0-9.]*\/install.sh|/Snapzy/v${VERSION}/install.sh|g" README.md
+          sed -i '' "s|/CH93Shot/v[0-9][0-9.]*\/install.sh|/CH93Shot/v${VERSION}/install.sh|g" README.md
 
       - name: Update docs version stamps
         if: needs.resolve.outputs.is_beta != 'true'
@@ -1170,7 +1170,7 @@ jobs:
           # non-release commits land while the build was running).
           META_TMP=$(mktemp -d)
           trap 'rm -rf "$META_TMP"' EXIT
-          for f in appcast.xml Casks/snapzy.rb README.md; do
+          for f in appcast.xml Casks/ch93shot.rb README.md; do
             if [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ]; then
               mkdir -p "$META_TMP/$(dirname "$f")"
               cp "$f" "$META_TMP/$f"
@@ -1198,7 +1198,7 @@ jobs:
               rel="${rel#./}"
               cp "$META_TMP/$rel" "$rel"
             done
-            git add appcast.xml Casks/snapzy.rb README.md docs/*.md
+            git add appcast.xml Casks/ch93shot.rb README.md docs/*.md
             if git diff --cached --quiet; then
               echo "No appcast/cask/readme/docs changes to commit"
               break
@@ -1229,7 +1229,7 @@ jobs:
         run: |
           set -euo pipefail
           HAS_CLI_HELPER="false"
-          if [ -x "build/Snapzy.app/Contents/Helpers/snapzy" ]; then
+          if [ -x "build/CH93Shot.app/Contents/Helpers/ch93shot" ]; then
             HAS_CLI_HELPER="true"
           fi
           chmod +x scripts/sync-stable-metadata-to-master.sh

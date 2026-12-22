@@ -9,20 +9,20 @@ Usage:
     [--mode allInOne|recording] [--configuration Debug|Release] [--hide-toolbar]
     [--out DIR] [--label NAME]
 
-Builds the Debug app, then relaunches it with SNAPZY_ALLINONE_PERF=1. The DEBUG-only
+Builds the Debug app, then relaunches it with CH93SHOT_ALLINONE_PERF=1. The DEBUG-only
 AllInOneDragPerfHarness frames a 735 x 420 pt area on the main display and drives an
 idle phase, a move drag and a resize drag through the real overlay delegate path at a
 fixed synthetic event rate (default 120 Hz, like a trackpad). It does not move the mouse.
 
 While each drag phase runs, this script records:
-  - `top` CPU for Snapzy and WindowServer (1 s samples)
-  - `sample` of Snapzy's main thread, summarised as the share spent in NSHostingView.layout
+  - `top` CPU for CH93Shot and WindowServer (1 s samples)
+  - `sample` of CH93Shot's main thread, summarised as the share spent in NSHostingView.layout
 The in-app report adds HUD SwiftUI body evaluations, state publishes, live applies,
 process and main-thread CPU, and display-link frame pacing.
 
 Results land in DIR (default: build/perf/all-in-one-drag/<label>). Timings depend on the
 machine and the Debug build; compare runs on one machine, same flags.
-Stops any running "Snapzy Debug" build first. A release Snapzy.app is left alone.
+Stops any running "CH93Shot Debug" build first. A release CH93Shot.app is left alone.
 USAGE
 }
 
@@ -61,11 +61,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$CONFIGURATION" == "Release" ]]; then
-  APP_BUNDLE="$DERIVED_DATA_PATH/Build/Products/Release/Snapzy.app"
+  APP_BUNDLE="$DERIVED_DATA_PATH/Build/Products/Release/CH93Shot.app"
 else
-  APP_BUNDLE="$DERIVED_DATA_PATH/Build/Products/Debug/Snapzy Debug.app"
+  APP_BUNDLE="$DERIVED_DATA_PATH/Build/Products/Debug/CH93Shot Debug.app"
 fi
-APP_BINARY="$APP_BUNDLE/Contents/MacOS/Snapzy"
+APP_BINARY="$APP_BUNDLE/Contents/MacOS/CH93Shot"
 
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/build/perf/all-in-one-drag/$LABEL}"
 mkdir -p "$OUT_DIR"
@@ -81,9 +81,9 @@ build_app() {
   echo "Building $CONFIGURATION app..."
   local extra_flags=()
   if [[ "$CONFIGURATION" == "Release" ]]; then
-    extra_flags=(OTHER_SWIFT_FLAGS='$(inherited) -DSNAPZY_DRAG_PERF_BENCH' ENABLE_HARDENED_RUNTIME=NO)
+    extra_flags=(OTHER_SWIFT_FLAGS='$(inherited) -DCH93SHOT_DRAG_PERF_BENCH' ENABLE_HARDENED_RUNTIME=NO)
   fi
-  xcodebuild -project "$ROOT_DIR/Snapzy.xcodeproj" -scheme Snapzy -configuration "$CONFIGURATION" \
+  xcodebuild -project "$ROOT_DIR/CH93Shot.xcodeproj" -scheme CH93Shot -configuration "$CONFIGURATION" \
     -derivedDataPath "$DERIVED_DATA_PATH" -destination "platform=macOS,arch=$(uname -m)" \
     "${extra_flags[@]+"${extra_flags[@]}"}" \
     build >"$log" 2>&1 &
@@ -120,16 +120,16 @@ if [[ "$BUILD" -eq 1 ]]; then
 fi
 [[ -x "$APP_BINARY" ]] || fail "$CONFIGURATION app not found: $APP_BINARY"
 
-# Only stop a prior benchmark app inside our derivedDataPath, never /Applications/Snapzy.app.
+# Only stop a prior benchmark app inside our derivedDataPath, never /Applications/CH93Shot.app.
 pkill -f "$APP_BINARY" >/dev/null 2>&1 || true
 sleep 1
 
-SNAPZY_ALLINONE_PERF=1 \
-SNAPZY_ALLINONE_PERF_MODE="$MODE" \
-SNAPZY_PERF_HIDE_TOOLBAR="$HIDE_TOOLBAR" \
-SNAPZY_ALLINONE_PERF_OUT="$REPORT" \
-SNAPZY_ALLINONE_PERF_SECONDS="$SECONDS_PER_PHASE" \
-SNAPZY_ALLINONE_PERF_EVENT_HZ="$EVENT_HZ" \
+CH93SHOT_ALLINONE_PERF=1 \
+CH93SHOT_ALLINONE_PERF_MODE="$MODE" \
+CH93SHOT_PERF_HIDE_TOOLBAR="$HIDE_TOOLBAR" \
+CH93SHOT_ALLINONE_PERF_OUT="$REPORT" \
+CH93SHOT_ALLINONE_PERF_SECONDS="$SECONDS_PER_PHASE" \
+CH93SHOT_ALLINONE_PERF_EVENT_HZ="$EVENT_HZ" \
   "$APP_BINARY" >"$OUT_DIR/app-stdout.log" 2>&1 &
 APP_PID=$!
 # Never leave the harness app running if this script stops early.
@@ -224,7 +224,7 @@ main_thread_share() {
   echo
   cat "$REPORT.txt"
   echo
-  echo "phase    top Snapzy%  top WindowServer%  main-thread NSHostingView.layout  main-thread idle (mach_msg)"
+  echo "phase    top CH93Shot%  top WindowServer%  main-thread NSHostingView.layout  main-thread idle (mach_msg)"
   for phase in idle move resize; do
     printf "%-7s  %11s  %17s  %32s  %s\n" "$phase" \
       "$(top_avg "$OUT_DIR/top-$phase.txt" "$APP_PID")" \

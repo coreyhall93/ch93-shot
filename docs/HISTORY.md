@@ -1,11 +1,11 @@
 # Capture History
 
-Persistent history of screenshots, videos, and GIFs backed by GRDB SQLite, surfaced through a floating panel (compact carousel + expanded grid) and a restore-to-Quick-Access flow that reopens captures in Annotate or Video Editor with editable sessions. Code: `Snapzy/Features/History/` + `Snapzy/Services/History/`.
+Persistent history of screenshots, videos, and GIFs backed by GRDB SQLite, surfaced through a floating panel (compact carousel + expanded grid) and a restore-to-Quick-Access flow that reopens captures in Annotate or Video Editor with editable sessions. Code: `CH93Shot/Features/History/` + `CH93Shot/Services/History/`.
 
 ## Entry Points
 
 - Status bar menu (Capture History).
-- Deep link `snapzy://open/history` (aliases `history`, `capture-history`).
+- Deep link `ch93shot://open/history` (aliases `history`, `capture-history`).
 - Global shortcut `GlobalShortcutKind.history`, default ⌘⇧H (`ShortcutConfig.defaultHistory`), rebindable in Preferences → Shortcuts.
 
 ## Floating Panel
@@ -27,9 +27,9 @@ Persistent history of screenshots, videos, and GIFs backed by GRDB SQLite, surfa
 
 **Rename…** (History and Quick Access context menus, disabled when the file is missing) opens `CaptureFileRenamePrompt`: a modal alert with the base name preselected (the floating panels' shortcuts never see its keystrokes). The extension is fixed; a typed copy of it is dropped. A failed rename re-asks with the typed name and the reason; success shows a toast.
 
-- Refused (toast) when the file is gone, open in Annotate / Video Editor including `.snapzy` project windows whose original is the file (`AnnotateManager.isEditingFile`, `VideoEditorManager.isEditingFile`; an open editor saves back to its original path), or while its Quick Access card is processing (GIF conversion, optimize). The Quick Access menu entry is absent while the card is busy (`canPerformCardActions`).
+- Refused (toast) when the file is gone, open in Annotate / Video Editor including `.ch93shot` project windows whose original is the file (`AnnotateManager.isEditingFile`, `VideoEditorManager.isEditingFile`; an open editor saves back to its original path), or while its Quick Access card is processing (GIF conversion, optimize). The Quick Access menu entry is absent while the card is busy (`canPerformCardActions`).
 - A Quick Access card showing the file holds its auto-dismiss countdown while the dialog is open.
-- `CaptureFileRenameService.rename` validates (empty, leading `.`, `/`, `:`, control characters, > 255 UTF-8 bytes), marks the destination for `AutomationFileOriginTracker`, renames with `renamex_np` + `RENAME_EXCL` (never overwrites; case-only renames allowed when both names resolve to the same file), then `followMove` updates History rows (`updateFilePath(from:to:)`), Annotate and Video Editor session sidecars, `CaptureOriginStore`, recording metadata (movies), the Quick Access card + pin, plain-URL Video Editor window tracking (`VideoEditorManager.sourceFileDidMove`), and the clipboard when Snapzy's last copy still references the old file (re-copied under the new name, which also keeps temp cleanup from deleting it). History thumbnails are keyed by record id and stay valid.
+- `CaptureFileRenameService.rename` validates (empty, leading `.`, `/`, `:`, control characters, > 255 UTF-8 bytes), marks the destination for `AutomationFileOriginTracker`, renames with `renamex_np` + `RENAME_EXCL` (never overwrites; case-only renames allowed when both names resolve to the same file), then `followMove` updates History rows (`updateFilePath(from:to:)`), Annotate and Video Editor session sidecars, `CaptureOriginStore`, recording metadata (movies), the Quick Access card + pin, plain-URL Video Editor window tracking (`VideoEditorManager.sourceFileDidMove`), and the clipboard when CH93Shot's last copy still references the old file (re-copied under the new name, which also keeps temp cleanup from deleting it). History thumbnails are keyed by record id and stay valid.
 - The Video Editor toolbar rename (`VideoEditorState.renameFile`) and "Ask where to save" (`followMove`) go through the same service.
 - Renaming in Finder still breaks these links; there is no re-link.
 
@@ -64,7 +64,7 @@ flowchart TD
 
 ## Storage
 
-- Database: GRDB SQLite at `~/Library/Application Support/Snapzy/snapzy.db` via `DatabaseManager` (`Services/Cloud/`). Migrations: `v1_createCloudUploadRecords`, `v2_createCaptureHistoryRecords`. Launch repair/reset recovery archives db files to `DatabaseRecovery-<timestamp>/`.
+- Database: GRDB SQLite at `~/Library/Application Support/CH93Shot/ch93shot.db` via `DatabaseManager` (`Services/Cloud/`). Migrations: `v1_createCloudUploadRecords`, `v2_createCaptureHistoryRecords`. Launch repair/reset recovery archives db files to `DatabaseRecovery-<timestamp>/`.
 - `CaptureHistoryStore` — GRDB `ValueObservation` publishes records; `add` is a no-op when `history.enabled` is off; `updateFilePath` (temp→export move), `markFileChanged`, `hasRecord(forFilePath:)`, `referencesFile(atPath:)` (3-state `Bool?`), `referencedFilePaths()` (batched `Set<String>?` for fail-closed cleanup), `removeByFilePath`.
 - Media files: temp captures live in Application Support temp root; saved captures in the user export folder — history only records paths.
 - Thumbnails: `HistoryThumbnailGenerator` — JPEG, max dimension 208, stored in `HistoryThumbnails/`; `NSCache` memory cache 160 items / 48MB.
@@ -98,5 +98,5 @@ Unused (kept in tree): `HistoryMainView` (except `HistoryBackdropView`, still us
 - [ANNOTATE.md](ANNOTATE.md) — editable session restore, sidecar format
 - [VIDEO_EDITOR.md](VIDEO_EDITOR.md) — video/GIF restore target
 - [POST_CAPTURE.md](POST_CAPTURE.md) — where history records are created
-- [CLOUD.md](CLOUD.md) — upload records sharing `snapzy.db`
+- [CLOUD.md](CLOUD.md) — upload records sharing `ch93shot.db`
 - [PREFERENCES.md](PREFERENCES.md) — settings keys

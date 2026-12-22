@@ -1,6 +1,6 @@
 # Development
 
-Set up Snapzy for local development and run it from source.
+Set up CH93Shot for local development and run it from source.
 
 ## Prerequisites
 
@@ -11,14 +11,14 @@ Set up Snapzy for local development and run it from source.
 ## Clone the repository
 
 ```bash
-git clone https://github.com/duongductrong/Snapzy.git
-cd Snapzy
+git clone https://github.com/coreyhall93/ch93-shot.git
+cd CH93Shot
 ```
 
 ## Open in Xcode
 
 ```bash
-open Snapzy.xcodeproj
+open CH93Shot.xcodeproj
 ```
 
 Build and run with `Cmd+R`.
@@ -26,14 +26,14 @@ Build and run with `Cmd+R`.
 ## Build from the terminal
 
 ```bash
-xcodebuild -project Snapzy.xcodeproj \
-  -scheme Snapzy \
+xcodebuild -project CH93Shot.xcodeproj \
+  -scheme CH93Shot \
   -configuration Debug \
   -destination "platform=macOS,arch=$(uname -m)" \
   build
 ```
 
-Output: `~/Library/Developer/Xcode/DerivedData/Snapzy-*/Build/Products/Debug/Snapzy.app`
+Output: `~/Library/Developer/Xcode/DerivedData/CH93Shot-*/Build/Products/Debug/CH93Shot.app`
 
 ## Run the local debug app
 
@@ -42,46 +42,46 @@ Output: `~/Library/Developer/Xcode/DerivedData/Snapzy-*/Build/Products/Debug/Sna
 ```
 
 The script builds the Debug app at
-`.build/xcode-derived-data/Build/Products/Debug/Snapzy Debug.app`. This local
-build uses app name `Snapzy Debug` and bundle ID `com.trongduong.snapzy.debug`
-so macOS Privacy permissions stay separate from the published `Snapzy` app.
+`.build/xcode-derived-data/Build/Products/Debug/CH93Shot Debug.app`. This local
+build uses app name `CH93Shot Debug` and bundle ID `com.coreyhall.ch93shot.debug`
+so macOS Privacy permissions stay separate from the published `CH93Shot` app.
 The helper targets the host architecture explicitly to avoid Xcode's multiple-
 destination warning; set `DESTINATION` to override it when needed.
 
 Reset local Debug permissions with:
 
 ```bash
-tccutil reset ScreenCapture com.trongduong.snapzy.debug
-tccutil reset Microphone com.trongduong.snapzy.debug
-tccutil reset Accessibility com.trongduong.snapzy.debug
+tccutil reset ScreenCapture com.coreyhall.ch93shot.debug
+tccutil reset Microphone com.coreyhall.ch93shot.debug
+tccutil reset Accessibility com.coreyhall.ch93shot.debug
 ```
 
-If System Settings still shows the old `Snapzy` label for the debug bundle,
-quit System Settings, run the reset commands above, launch `Snapzy Debug` again,
+If System Settings still shows the old `CH93Shot` label for the debug bundle,
+quit System Settings, run the reset commands above, launch `CH93Shot Debug` again,
 then grant permissions from the fresh prompt/list entry.
 
 ## Run tests
 
-Unit tests live in `SnapzyTests/`, a peer folder of `Snapzy/`. Keep XCTest files
-there so they belong to the `SnapzyTests` target instead of the app target.
+Unit tests live in `CH93ShotTests/`, a peer folder of `CH93Shot/`. Keep XCTest files
+there so they belong to the `CH93ShotTests` target instead of the app target.
 
 ```bash
 xcodebuild test \
-  -project Snapzy.xcodeproj \
-  -scheme Snapzy \
+  -project CH93Shot.xcodeproj \
+  -scheme CH93Shot \
   -configuration Debug \
   -destination "platform=macOS,arch=$(uname -m)"
 ```
 
-The shared `Snapzy` scheme uses `Snapzy.xctestplan`, which includes the
-`SnapzyTests` target for command-line runs and Xcode editor gutter test runs.
+The shared `CH93Shot` scheme uses `CH93Shot.xctestplan`, which includes the
+`CH93ShotTests` target for command-line runs and Xcode editor gutter test runs.
 
 Tests that require real macOS privacy permissions or hardware devices are kept
 out of the default flow. To run the real microphone smoke test locally, grant
 Microphone access first, then run:
 
 ```bash
-SNAPZY_RUN_MICROPHONE_INTEGRATION=1 xcodebuild test -project Snapzy.xcodeproj -scheme Snapzy -configuration Debug -only-testing:SnapzyTests/MicrophoneAudioCapturerTests/testMicrophoneAudioCapturerStartStopRealMicrophoneIntegration
+CH93SHOT_RUN_MICROPHONE_INTEGRATION=1 xcodebuild test -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Debug -only-testing:CH93ShotTests/MicrophoneAudioCapturerTests/testMicrophoneAudioCapturerStartStopRealMicrophoneIntegration
 ```
 
 ## Verify screenshot color management
@@ -102,7 +102,7 @@ persisted session originals retain the same color space when reopened.
 Run `ScreenshotColorSpaceTests` for nameless P3 classification, non-P3 negative cases,
 profile/precision preservation, opacity, DPI, and capture/annotation regression coverage.
 For a hardware check, record the monitor model, selected ICC profile, and macOS version.
-On a custom-profile display, capture the same content using Snapzy and macOS, convert
+On a custom-profile display, capture the same content using CH93Shot and macOS, convert
 the macOS screenshot to sRGB with a color-managed tool, and compare both in Figma.
 Report results separately for fullscreen (SCK), area, window (SCK), annotated save,
 and clipboard paste. Finish an inline annotation, reopen its saved editing session,
@@ -113,7 +113,7 @@ Check a native P3 display separately to confirm that its gamut is preserved.
 ## Render SwiftUI components to a PNG
 
 `PermissionRowSnapshotRenderTests` renders the real `PermissionRow` states through
-`ImageRenderer` and writes `/tmp/snapzy-permission-rows.png`. It is useful for checking
+`ImageRenderer` and writes `/tmp/ch93shot-permission-rows.png`. It is useful for checking
 layout of an onboarding component without launching the app (handy when a debug instance is
 already running and a second one would contend for global shortcuts).
 
@@ -121,7 +121,7 @@ Note `xcodebuild` does not forward shell environment variables to the test proce
 `TEST_RUNNER_` prefix is required:
 
 ```bash
-TEST_RUNNER_SNAPZY_RENDER_PERMISSION_ROWS=1 xcodebuild test -project Snapzy.xcodeproj -scheme Snapzy -configuration Debug -only-testing:SnapzyTests/PermissionRowSnapshotRenderTests
+TEST_RUNNER_CH93SHOT_RENDER_PERMISSION_ROWS=1 xcodebuild test -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Debug -only-testing:CH93ShotTests/PermissionRowSnapshotRenderTests
 ```
 
 It is skipped without that variable, and it asserts nothing — it is a visual-inspection
@@ -131,7 +131,7 @@ output as a geometry and layout check only.
 
 ## Benchmark All-in-One drags
 
-`scripts/run-all-in-one-drag-perf-probe.sh` gives repeatable before/after numbers for All-in-One move and resize drags (#900). It builds the Debug app, then relaunches it with `SNAPZY_ALLINONE_PERF=1`. The DEBUG-only `AllInOneDragPerfHarness` frames a 735 × 420 pt area on the main display. It then runs an idle phase, a move drag and a resize drag through the real overlay delegate path at a fixed synthetic event rate, without moving the mouse. While it runs, the overlays ignore real pointer input.
+`scripts/run-all-in-one-drag-perf-probe.sh` gives repeatable before/after numbers for All-in-One move and resize drags (#900). It builds the Debug app, then relaunches it with `CH93SHOT_ALLINONE_PERF=1`. The DEBUG-only `AllInOneDragPerfHarness` frames a 735 × 420 pt area on the main display. It then runs an idle phase, a move drag and a resize drag through the real overlay delegate path at a fixed synthetic event rate, without moving the mouse. While it runs, the overlays ignore real pointer input.
 
 ```bash
 ./scripts/run-all-in-one-drag-perf-probe.sh --label after
@@ -151,10 +151,10 @@ The summary reports, per phase:
   - live geometry applies;
   - process and main-thread CPU;
   - display-link frame pacing (FPS, p95, hitches).
-- From `top`: Snapzy and WindowServer CPU.
+- From `top`: CH93Shot and WindowServer CPU.
 - From `sample`: the main-thread share in `NSHostingView.layout`, and the idle share.
 
-Timings depend on the machine, the display refresh rate and the Debug build. Compare runs on one machine with the same flags, and take the median of several runs. The counters do not depend on the device. The script stops any running `Snapzy Debug` build; a release `Snapzy.app` is left alone.
+Timings depend on the machine, the display refresh rate and the Debug build. Compare runs on one machine with the same flags, and take the median of several runs. The counters do not depend on the device. The script stops any running `CH93Shot Debug` build; a release `CH93Shot.app` is left alone.
 
 Xcode's build service can wedge on its toolchain probe: `clang -v -E -dM` blocks writing to a pipe that `SWBBuildService` never drains, and the build hangs with no output. The script kills just that probe once it outlives 10 seconds, and the build then continues. Do the same by hand for any other `xcodebuild` that stalls there:
 

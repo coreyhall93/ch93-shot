@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "CH93 Shot זקוקה לגישה למיקרופון כדי להקליט שמע יחד עם הקלטות המסך שלך.";
+"NSCameraUsageDescription" = "CH93 Shot זקוקה לגישה למצלמה כדי להוסיף שכבת מצלמה להקלטות המסך שלך.";
+"NSScreenCaptureUsageDescription" = "CH93 Shot זקוקה להרשאת הקלטת מסך כדי לצלם מסך ולהקליט את המסך שלך.";
+"NSSpeechRecognitionUsageDescription" = "‏CH93 Shot מתמללת את ההקלטות שלכם במק הזה כשאתם שואלים את ה-AI של עורך הווידאו על מה שנאמר.";

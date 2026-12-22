@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# uninstall.sh — Completely remove Snapzy and reset ALL related permissions
+# uninstall.sh — Completely remove CH93Shot and reset ALL related permissions
 #
 # Usage:
 #   ./scripts/uninstall.sh           # Interactive mode (asks for confirmation)
@@ -8,7 +8,7 @@
 # What this script does:
 #   1. Kills the running app
 #   2. Resets ALL TCC permissions (Screen Recording, Microphone, Accessibility, etc.)
-#   3. Removes Snapzy.app from /Applications
+#   3. Removes CH93Shot.app from /Applications
 #   4. Removes Application Support data (captures, preferences, caches)
 #   5. Removes user preferences (defaults)
 #   6. Removes saved application state
@@ -23,9 +23,9 @@
 
 set -euo pipefail
 
-APP_NAME="Snapzy"
-APP_PATH="/Applications/Snapzy.app"
-FALLBACK_BUNDLE_ID="com.trongduong.snapzy"
+APP_NAME="CH93Shot"
+APP_PATH="/Applications/CH93Shot.app"
+FALLBACK_BUNDLE_ID="com.coreyhall.ch93shot"
 
 # ─── Auto-detect bundle ID from app name ─────────────────────────
 # Must happen BEFORE the app is deleted (step 3).
@@ -113,7 +113,7 @@ echo -e "${YELLOW}  Resetting TCC Permissions                           ${NC}"
 echo -e "${YELLOW}═══════════════════════════════════════════════════════${NC}"
 echo ""
 
-# TCC services used by Snapzy
+# TCC services used by CH93Shot
 # NOTE: tccutil uses SHORT names (not kTCCService* constants)
 TCC_SERVICES=(
   "ScreenCapture"      # Screen Recording (shown as "Screen & System Audio Recording" on macOS 15+)
@@ -165,12 +165,12 @@ else
   info "$APP_PATH not found (already removed)"
 fi
 
-# Remove the `snapzy` command symlink, but only if it points into a Snapzy.app.
-cli_link="/usr/local/bin/snapzy"
+# Remove the `ch93shot` command symlink, but only if it points into a CH93Shot.app.
+cli_link="/usr/local/bin/ch93shot"
 if [ -L "$cli_link" ]; then
   cli_target=$(readlink "$cli_link")
   case "$cli_target" in
-    */Snapzy*.app/Contents/Helpers/snapzy)
+    */CH93Shot*.app/Contents/Helpers/ch93shot)
       if rm -f "$cli_link" 2>/dev/null; then
         success "Removed $cli_link"
       else
@@ -252,14 +252,14 @@ done
 defaults delete "${BUNDLE_ID}.Sparkle" 2>/dev/null || true
 
 # ─── 9. Login items ─────────────────────────────────────────────
-# NOTE: sfltool resetbtm resets ALL apps' login items, not just Snapzy.
+# NOTE: sfltool resetbtm resets ALL apps' login items, not just CH93Shot.
 # Skipped intentionally to avoid affecting other applications.
 info "Login items: skipped (no safe per-app reset available)"
 
 # ─── 10. Clean temp files ──────────────────────────────────────
 info "Cleaning temp files..."
 for tmp_dir in \
-  "/tmp/test-tcc-snapzy" \
+  "/tmp/test-tcc-ch93shot" \
   "/tmp/$APP_NAME" \
   "/tmp/${BUNDLE_ID}"; do
   if [ -d "$tmp_dir" ]; then
@@ -269,7 +269,7 @@ for tmp_dir in \
 done
 
 # ─── 11. Sandbox containers ─────────────────────────────────────
-# Snapzy does NOT use App Sandbox. If a container exists, it's from
+# CH93Shot does NOT use App Sandbox. If a container exists, it's from
 # macOS internal bookkeeping and requires sudo to remove.
 # We skip this to avoid requiring elevated privileges.
 container="$HOME/Library/Containers/$BUNDLE_ID"
@@ -287,7 +287,7 @@ echo -e "${GREEN}║  ✅ $APP_NAME has been completely uninstalled         ║$
 echo -e "${GREEN}║  ✅ All TCC permissions have been reset              ║${NC}"
 echo -e "${GREEN}╠══════════════════════════════════════════════════════╣${NC}"
 echo -e "${GREEN}║  To reinstall, download from:                       ║${NC}"
-echo -e "${GREEN}║  https://github.com/duongductrong/Snapzy/releases   ║${NC}"
+echo -e "${GREEN}║  https://github.com/coreyhall93/ch93-shot/releases   ║${NC}"
 echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "${YELLOW}💡 Tip: You may need to log out and back in (or reboot)${NC}"

@@ -4,8 +4,8 @@
 set -e
 
 # --- Configuration ---
-SCHEME="Snapzy"
-PROJECT="Snapzy.xcodeproj"
+SCHEME="CH93Shot"
+PROJECT="CH93Shot.xcodeproj"
 
 # Colors
 BLUE='\033[0;34m'

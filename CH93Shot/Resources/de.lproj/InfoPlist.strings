@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "CH93 Shot benötigt Mikrofonzugriff, um Audio mit Ihren Bildschirmaufnahmen aufzunehmen.";
+"NSCameraUsageDescription" = "CH93 Shot benötigt Kamerazugriff, um Ihren Bildschirmaufnahmen ein Kamerabild hinzuzufügen.";
+"NSScreenCaptureUsageDescription" = "CH93 Shot benötigt die Berechtigung zur Bildschirmaufzeichnung, um Screenshots aufzunehmen und Ihren Bildschirm aufzuzeichnen.";
+"NSSpeechRecognitionUsageDescription" = "CH93 Shot transkribiert deine Aufnahmen auf diesem Mac, wenn du die KI im Video-Editor nach dem Gesprochenen fragst.";

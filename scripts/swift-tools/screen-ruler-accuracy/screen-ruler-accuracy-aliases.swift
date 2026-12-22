@@ -1,8 +1,8 @@
 //
 //  screen-ruler-accuracy-aliases.swift
-//  Snapzy
+//  CH93Shot
 //
-//  The benchmark compiles the SnapzyMeasureCore sources into its own module; these are the
+//  The benchmark compiles the CH93ShotMeasureCore sources into its own module; these are the
 //  app's names for those types (see ScreenRulerEngineAliases.swift).
 //
 

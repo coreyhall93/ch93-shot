@@ -219,8 +219,8 @@ jobs:
             git checkout -B "$BACKPORT_BRANCH" "origin/${TARGET_BRANCH}"
 
             # Record maintenance branch version/build before cherry-pick as a safety invariant
-            BEFORE_VER=$(git show "origin/${TARGET_BRANCH}:Snapzy.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
-            BEFORE_BLD=$(git show "origin/${TARGET_BRANCH}:Snapzy.xcodeproj/project.pbxproj" | grep -m1 'CURRENT_PROJECT_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+            BEFORE_VER=$(git show "origin/${TARGET_BRANCH}:CH93Shot.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+            BEFORE_BLD=$(git show "origin/${TARGET_BRANCH}:CH93Shot.xcodeproj/project.pbxproj" | grep -m1 'CURRENT_PROJECT_VERSION' | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
 
             set +e
             git cherry-pick "${CHERRY_ARGS[@]}" "$MERGE_SHA"
@@ -262,8 +262,8 @@ jobs:
             fi
 
             # Safety guard: backport must never overwrite stable/X.Y MARKETING_VERSION or CURRENT_PROJECT_VERSION
-            AFTER_VER=$(grep -m1 'MARKETING_VERSION' Snapzy.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
-            AFTER_BLD=$(grep -m1 'CURRENT_PROJECT_VERSION' Snapzy.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+            AFTER_VER=$(grep -m1 'MARKETING_VERSION' CH93Shot.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
+            AFTER_BLD=$(grep -m1 'CURRENT_PROJECT_VERSION' CH93Shot.xcodeproj/project.pbxproj | sed 's/.*= //' | sed 's/;.*//' | tr -d ' ')
             if [ "$BEFORE_VER" != "$AFTER_VER" ] || [ "$BEFORE_BLD" != "$AFTER_BLD" ]; then
               echo "::error::Backport altered ${TARGET_BRANCH} version/build (${BEFORE_VER}/${BEFORE_BLD} -> ${AFTER_VER}/${AFTER_BLD}); aborting."
               FAILED=1

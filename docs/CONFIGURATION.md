@@ -1,41 +1,41 @@
 # TOML Configuration
 
-Snapzy can export and import user-editable TOML configuration for backup,
-dotfiles, and machine-to-machine setup. If the file changes while Snapzy is
-closed, Snapzy automatically applies the valid TOML on the next launch.
+CH93Shot can export and import user-editable TOML configuration for backup,
+dotfiles, and machine-to-machine setup. If the file changes while CH93Shot is
+closed, CH93Shot automatically applies the valid TOML on the next launch.
 
 Default path:
 
 ```text
-~/.config/snapzy/config.toml
+~/.config/ch93shot/config.toml
 ```
 
 Settings -> Advanced -> Backup requires config folder access before Import,
 Export, Restore defaults, or Open config.toml can be used. Granting access lets
-Snapzy create `config.toml` with the current preferences if it is missing.
-After launch, Snapzy observes app preference changes and debounces background
+CH93Shot create `config.toml` with the current preferences if it is missing.
+After launch, CH93Shot observes app preference changes and debounces background
 syncs into the managed file. The sync compares current settings with
-`config.toml`; if the file is simply stale from older in-app changes, Snapzy
-updates it. If the file appears to have external edits that Snapzy has not
-applied yet, Snapzy stops and asks before replacing it. Settings -> Advanced
+`config.toml`; if the file is simply stale from older in-app changes, CH93Shot
+updates it. If the file appears to have external edits that CH93Shot has not
+applied yet, CH93Shot stops and asks before replacing it. Settings -> Advanced
 shows the current sync state and a manual Sync Now action. Open config.toml uses
 the same safe sync path before opening the file.
 
-When Settings asks for confirmation, Snapzy remembers the exact file signature
+When Settings asks for confirmation, CH93Shot remembers the exact file signature
 that caused the conflict. If `config.toml` changes again before the user
-confirms replacing it, Snapzy cancels the write and asks the user to review the
+confirms replacing it, CH93Shot cancels the write and asks the user to review the
 file again.
 
-Snapzy does not live-watch direct edits to `config.toml`; those edits are picked
+CH93Shot does not live-watch direct edits to `config.toml`; those edits are picked
 up on the next app launch, or through explicit Import. Explicit import validates
 a selected `.toml` backup, replaces the managed
-`~/.config/snapzy/config.toml`, then applies it immediately.
+`~/.config/ch93shot/config.toml`, then applies it immediately.
 
-If `~/.config` or `~/.config/snapzy` does not exist yet, the grant flow starts
+If `~/.config` or `~/.config/ch93shot` does not exist yet, the grant flow starts
 from the nearest existing parent and creates the missing folder after the user
-confirms access. Snapzy stores the bookmark for `~/.config/snapzy`.
+confirms access. CH93Shot stores the bookmark for `~/.config/ch93shot`.
 
-For existing users upgrading from a version without TOML config support, Snapzy
+For existing users upgrading from a version without TOML config support, CH93Shot
 opens the normal onboarding window directly on the config access step once
 after launch. Granting access stores the folder bookmark, creates `config.toml`
 if needed, and applies an existing valid file immediately. Users can skip the
@@ -45,7 +45,7 @@ step and grant access later from Settings -> Advanced.
 
 The TOML file covers portable app preferences:
 
-- General settings: language, appearance, sounds, URL scheme integration, `snapzy` command line access (`cli_enabled`, default `true`), show menu bar icon, login item, export folder path.
+- General settings: language, appearance, sounds, URL scheme integration, `ch93shot` command line access (`cli_enabled`, default `true`), show menu bar icon, login item, export folder path.
 - Menu bar customization: icon style, item order, hidden items, and the macOS 27 "Show icons in menus" opt-in (`[menu_bar] show_item_icons`, default `false`; ignored on earlier macOS versions, which always show menu icons). The custom icon PNG file itself is not portable — `icon_style = "custom"` falls back to `default` on a Mac without a locally imported custom icon.
 - Updates: automatic check/download and the Sparkle update channel (`stable` or `beta`).
 - Capture settings: naming templates, screenshot format (`[capture.screenshot] format`: `"png"`, `"jpeg"`, `"webp"`, `"heic"`, or `"avif"`; importing `"avif"` on a macOS without an AVIF encoder keeps the value but warns, and captures save as PNG there), clipboard content for copied images (`[capture.screenshot] clipboard_content`: `"image_and_file"` (default) or `"image_only"`, which drops the file reference for Citrix/RDP/terminal paste targets), cursor/app inclusion, freeze area, Delayed Capture countdown (`[capture.screenshot] delayed_capture_seconds`: `3`, `5`, or `10`, default `3`; shared by delayed area and delayed fullscreen), show selection area overlay, magnifier preferences (`[capture.screenshot] reverse_magnifier_zoom_direction`, `show_magnifier_by_default`, `show_magnifier_color_panel`, `magnifier_size`: `"small"`, `"medium"`, or `"large"`, default `"medium"`), window shadow in Application Capture (`[capture.screenshot] include_window_shadow`, default `true`), scrolling hints, OCR notification (`[capture.ocr] success_notification`, default `true`), OCR provider selection (`[capture.ocr] selected_model`: `"builtin"` or `"custom:<uuid>"`), and custom OCR endpoint metadata (`[capture.ocr] custom_models`: JSON array, API keys excluded), object cutout auto-crop.
@@ -68,7 +68,7 @@ The export intentionally excludes secrets and machine-private state:
   on local Keychain items.
 - Capture history, temp files, annotation sidecars, upload history, caches, and
   app diagnostics are not part of `config.toml`.
-- Apps approved or denied for the `snapzy` command (`cliApprovedCallers`) are
+- Apps approved or denied for the `ch93shot` command (`cliApprovedCallers`) are
   machine-specific and never exported or imported; only `cli_enabled` travels.
 - File-access security-scoped bookmarks are not portable. Imported folder paths
   may still need to be confirmed in Settings on the destination Mac.
@@ -79,11 +79,11 @@ Current schema version:
 
 ```toml
 schema_version = 1
-snapzy_min_version = "1.20.0"
+ch93shot_min_version = "1.20.0"
 ```
 
 Unknown keys are ignored. Known keys are validated by type and allowed value.
-If import finds any error, Snapzy applies none of the changes. Warnings do not
+If import finds any error, CH93Shot applies none of the changes. Warnings do not
 block import.
 
 Capture naming templates support `{datetime}`, `{date}`, `{year}`,
@@ -108,7 +108,7 @@ API keys remain in the macOS Keychain and are never exported. The active
 provider is stored in `capture.ocr.selected_model` as `builtin` or
 `custom:<uuid>`.
 
-Configurations created by older Snapzy versions may still contain a
+Configurations created by older CH93Shot versions may still contain a
 `dl:<id>` selection or `catalog_models` field. The removed downloadable
 provider is ignored and the selection is canonicalized to `builtin`.
 
@@ -165,7 +165,7 @@ kind = "notify"
   Shortcuts; `save_to_export` and shortcuts do not apply and are not exported).
 - Event triggers (M7, [AUTOMATIONS.md](AUTOMATIONS.md#event-triggers-milestone-7)):
   `capture_event = "off" | "screenshot" | "recording" | "both"` (run after a
-  standard Snapzy capture), `clipboard_event = true|false` (run when another app
+  standard CH93Shot capture), `clipboard_event = true|false` (run when another app
   copies an image), `watch_folder = "~/Downloads"` (run on new files in that
   folder; `""` = none; a folder that doesn't exist on this Mac stays inactive
   with a warning). Omitted keys keep the value stored in `data`. Recipes never
@@ -174,7 +174,7 @@ kind = "notify"
   Automations submenu (capture and clipboard sources; ignored for `input`), the
   Quick Access "Run Automation" menu, and the History "Run Automation" menu.
   Omitted keys keep the value stored in `data`.
-- `external_invocation`: allow the URL scheme, `snapzy automation run` and
+- `external_invocation`: allow the URL scheme, `ch93shot automation run` and
   Shortcuts to start it (default `false`). `true` in an imported file is
   honored and logged.
 - Step tables: `kind` plus that kind's keys (snake_case), optional
@@ -195,11 +195,11 @@ kind = "notify"
   script steps" opt-in is never imported.
 - M6 step kinds: `redact` (`categories` = `emails`, `phoneNumbers`, `urls`, `paymentCards`, `credentials`, `faces`, `people`; `style` = `pixelate` | `blur` | `solid`) and `ai_annotate` ("AI Describe": `prompt`, `provider` = `settings` | `endpoint:<uuid>` | `cli:<kind>`). An imported `ai_annotate` step is flagged for review like webhook steps.
 - Default after-capture pipelines: `[capture.after.*]` keys stay the format for the simple matrix (including `ask_save_as`, which wins over `save` with a warning when both are `true`). A **custom** default pipeline is additionally exported as `[automations.<id>]` with `preset = "system-default-screenshot"` or `"system-default-recording"`, its steps, and `ask_save_location = true` when Ask Where to Save is on (omitted when off; deleting that line while `save_to_export` is present turns Ask off despite `data`); import writes it back into the default automation (not counted in the 20-automation cap). An imported custom default that needs review runs only its simple form until reviewed.
-- Files from Snapzy before milestone 3 used `steps = ["copy_image",
+- Files from CH93Shot before milestone 3 used `steps = ["copy_image",
   "upload_copy_link:markdown", …]`; that form is still imported
   (`upload_copy_link` becomes `upload` + `copy_link`).
 - Each table also has `data` (the full automation JSON) so details the keys
-  cannot express (steps or sources from a newer Snapzy) survive a round trip;
+  cannot express (steps or sources from a newer CH93Shot) survive a round trip;
   edited keys and step tables win.
 - The `[automations]` header is always exported. When the file has it, import
   replaces every automation (an empty section clears them); without it,
@@ -210,7 +210,7 @@ kind = "notify"
 
 ```toml
 schema_version = 1
-snapzy_min_version = "1.20.0"
+ch93shot_min_version = "1.20.0"
 
 [general]
 language = "system"
@@ -229,7 +229,7 @@ channel = "stable" # "stable" | "beta" — invalid values are rejected on import
 
 [menu_bar]
 icon_style = "default" # "default" | "cameraViewfinder" | "cameraFill" | "scissors" | "photoOnRectangle" | "custom"
-show_item_icons = false # macOS 27+: show icons next to Snapzy menu items
+show_item_icons = false # macOS 27+: show icons next to CH93Shot menu items
 item_order = ["captureArea", "captureAreaAnnotate", "captureApplication", "captureFullscreen", "captureActiveWindow", "scrollingCapture", "captureOCR", "captureSmartElement", "captureObjectCutout", "recordScreen", "recordApplication", "openAnnotate", "combineImages", "editVideo", "cloudUploads", "openHistory", "shortcutList"]
 hidden_items = []
 
@@ -238,13 +238,13 @@ hide_desktop_icons = false
 hide_desktop_widgets = false
 
 [capture.naming]
-screenshot_template = "Screenshots/{appName}/{yearShort}/{monthName}/{day}/Snapzy_{time}_{ms}"
-recording_template = "Recordings/{appName}/{year}/{monthShort}/Snapzy_Recording_{day}_{time}"
+screenshot_template = "Screenshots/{appName}/{yearShort}/{monthName}/{day}/CH93Shot_{time}_{ms}"
+recording_template = "Recordings/{appName}/{year}/{monthShort}/CH93Shot_Recording_{day}_{time}"
 
 [capture.screenshot]
 format = "png" # "png" | "jpeg" | "webp" | "heic" | "avif"
 clipboard_content = "image_and_file" # "image_and_file" | "image_only"
-include_snapzy = false
+include_ch93shot = false
 show_cursor = false
 freeze_area = false
 delayed_capture_seconds = 3 # Delayed Capture countdown: 3, 5, or 10
@@ -407,9 +407,9 @@ app in an existing-user state. This simulates an upgrade from a version that did
 not have `config.toml` support yet.
 
 ```bash
-osascript -e 'quit app "Snapzy"' 2>/dev/null || true
+osascript -e 'quit app "CH93Shot"' 2>/dev/null || true
 
-PLIST="$HOME/Library/Containers/com.trongduong.snapzy/Data/Library/Preferences/com.trongduong.snapzy"
+PLIST="$HOME/Library/Containers/com.coreyhall.ch93shot/Data/Library/Preferences/com.coreyhall.ch93shot"
 
 defaults write "$PLIST" onboardingCompleted -bool true
 defaults write "$PLIST" sponsorPromptSeen -bool true
@@ -422,29 +422,29 @@ killall cfprefsd 2>/dev/null || true
 ```
 
 To test the missing-folder path, remove the user-managed config folder before
-launching Snapzy:
+launching CH93Shot:
 
 ```bash
-rm -rf "$HOME/.config/snapzy"
-open -a Snapzy
+rm -rf "$HOME/.config/ch93shot"
+open -a CH93Shot
 ```
 
-Expected result: Snapzy opens the onboarding window directly on the config
+Expected result: CH93Shot opens the onboarding window directly on the config
 access step. After granting access, the user remains on the step until clicking
-Continue. Snapzy creates
-`~/.config/snapzy/config.toml` automatically and no manual export/import step is
+Continue. CH93Shot creates
+`~/.config/ch93shot/config.toml` automatically and no manual export/import step is
 required.
 
 To test applying an existing direct edit after grant, prepare a config file
 first:
 
 ```bash
-mkdir -p "$HOME/.config/snapzy"
-cp "$HOME/Desktop/config.toml" "$HOME/.config/snapzy/config.toml"
-open -a Snapzy
+mkdir -p "$HOME/.config/ch93shot"
+cp "$HOME/Desktop/config.toml" "$HOME/.config/ch93shot/config.toml"
+open -a CH93Shot
 ```
 
-Expected result: after the user grants access, Snapzy stores the folder
+Expected result: after the user grants access, CH93Shot stores the folder
 bookmark and applies the existing valid `config.toml` immediately.
 
 To test the Settings -> Advanced warning without showing the launch step, mark
@@ -452,9 +452,9 @@ the config access onboarding step as already shown, then remove the stored
 folder/file bookmarks:
 
 ```bash
-osascript -e 'quit app "Snapzy"' 2>/dev/null || true
+osascript -e 'quit app "CH93Shot"' 2>/dev/null || true
 
-PLIST="$HOME/Library/Containers/com.trongduong.snapzy/Data/Library/Preferences/com.trongduong.snapzy"
+PLIST="$HOME/Library/Containers/com.coreyhall.ch93shot/Data/Library/Preferences/com.coreyhall.ch93shot"
 
 defaults write "$PLIST" onboardingCompleted -bool true
 defaults write "$PLIST" sponsorPromptSeen -bool true
@@ -463,7 +463,7 @@ defaults delete "$PLIST" configuration.directoryBookmark 2>/dev/null || true
 defaults delete "$PLIST" configuration.fileBookmark 2>/dev/null || true
 
 killall cfprefsd 2>/dev/null || true
-open -a Snapzy
+open -a CH93Shot
 ```
 
 Expected result: Settings -> Advanced -> Backup shows a config access warning.
@@ -475,17 +475,17 @@ log section.
 
 ## Implementation Notes
 
-- `SnapzyConfigurationService` is the facade used by Settings.
-- `SnapzyConfigurationSyncCoordinator` observes preference changes, debounces
+- `CH93ShotConfigurationService` is the facade used by Settings.
+- `CH93ShotConfigurationSyncCoordinator` observes preference changes, debounces
   background app-to-file syncs, flushes pending sync before Open config.toml and
   app termination, and exposes status for Settings -> Advanced.
-- `SnapzyConfigurationAccessGranting` owns the shared macOS folder picker flow
+- `CH93ShotConfigurationAccessGranting` owns the shared macOS folder picker flow
   used by onboarding and Settings -> Advanced. A successful grant prepares the
   default folder and file so the user does not need to export/import manually.
 - Settings import replaces the managed `config.toml` after validation succeeds,
   then applies the same contents so the backup file and app state stay aligned.
 - Background sync and Open config.toml sync current settings into the managed
-  file only when the file still matches Snapzy's last applied/exported
+  file only when the file still matches CH93Shot's last applied/exported
   signature. If the file has unapplied external edits, Settings asks before
   replacing it.
 - Debounced background sync exports settings on the main actor, then performs
@@ -508,19 +508,19 @@ log section.
   while idle).
 - The export must be deterministic: embedded automation JSON is written with
   sorted keys, because unsorted `JSONEncoder` key order changes between runs.
-- Only the latest managed config operation may update Snapzy's
+- Only the latest managed config operation may update CH93Shot's
   `configuration.lastAppliedSignature`, which prevents an older background sync
   from marking stale contents after a newer Import/Restore/manual sync.
 - Restore defaults replaces the managed `config.toml` with a generated default
   TOML document and applies it after confirmation.
-- `SnapzyConfigurationAutoImporter` runs during app launch, hashes the current
+- `CH93ShotConfigurationAutoImporter` runs during app launch, hashes the current
   file contents, and imports only when `config.toml` changed since the last
   successful launch-time apply.
-- `SnapzyConfigurationExporter` and its shortcut extension build deterministic
+- `CH93ShotConfigurationExporter` and its shortcut extension build deterministic
   TOML so exported files are diff-friendly.
-- `SnapzyConfigurationImporter` parses, validates, then applies mutations only
+- `CH93ShotConfigurationImporter` parses, validates, then applies mutations only
   after validation succeeds.
-- `SimpleTOMLParser` is intentionally focused on Snapzy's schema surface:
+- `SimpleTOMLParser` is intentionally focused on CH93Shot's schema surface:
   strings, booleans, integers, doubles, arrays, dotted keys, and nested tables.
 
 ## Related docs
