@@ -2,60 +2,32 @@
 //  PreferencesAboutSettingsView.swift
 //  CH93Shot
 //
-//  Redesigned About tab following clean, card-based Hand Mirror aesthetic.
+//  Clean card-based About tab.
 //
 
 import AppKit
 import SwiftUI
 
 struct AboutSettingsView: View {
-  @AppStorage(PreferencesKeys.updateChannel) private var updateChannel: String = UpdateChannel.stable.rawValue
-
   private var appVersion: String {
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
     return "CH93 Shot \(version) (\(build))"
   }
 
-  @StateObject private var updatesViewModel = CheckForUpdatesViewModel(updater: UpdaterManager.shared.updater)
-  @State private var isContributorsExpanded: Bool = false
-
   var body: some View {
     GeometryReader { proxy in
       ScrollView {
         VStack(spacing: 20) {
-          // Hero Icon & Title
           heroSection
-
-          // Card 1: Attribution & Special thanks
           attributionCard
-
-          // Card 2: Updates & Support
-          versionAndSupportCard
-
+          linksCard
           Spacer(minLength: 24)
         }
         .frame(maxWidth: .infinity, minHeight: proxy.size.height)
         .padding(.horizontal, 28)
         .padding(.top, 28)
         .padding(.bottom, 28)
-      }
-    }
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        CheckForUpdatesView(viewModel: updatesViewModel) {
-          Label(L10n.PreferencesAbout.checkForUpdates, systemImage: "arrow.down.to.line")
-            .labelStyle(.titleAndIcon)
-            // Match the toolbar's own text size; a smaller glyph keeps the icon from outweighing the title.
-            .font(.system(size: 12, weight: .medium))
-            .imageScale(.small)
-            .padding(.horizontal, 6)
-        }
-        // Native prominent style: the toolbar tints its own capsule instead of nesting a second one.
-        .buttonStyle(.borderedProminent)
-        .help(updatesViewModel.lastUpdateCheckDate
-          .map { "\(L10n.PreferencesAbout.checkedLabel): \($0.formatted(date: .abbreviated, time: .shortened))" } ??
-          L10n.PreferencesAbout.checkForUpdates)
       }
     }
   }
@@ -85,38 +57,18 @@ struct AboutSettingsView: View {
           .frame(maxWidth: 420)
       }
 
-      versionStatusLabel
+      Text(appVersion)
+        .font(.system(size: 11, weight: .regular))
+        .foregroundStyle(Color.secondary)
         .padding(.top, 6)
     }
     .padding(.bottom, 4)
   }
 
-  private var versionStatusLabel: some View {
-    HStack(spacing: 6) {
-      Text(appVersion)
-        .font(.system(size: 11, weight: .regular))
-        .foregroundStyle(Color.secondary)
-
-      if let lastCheck = updatesViewModel.lastUpdateCheckDate {
-        Text("•")
-          .font(.system(size: 10))
-          .foregroundStyle(Color.secondary.opacity(0.5))
-
-        HStack(spacing: 3) {
-          Text(L10n.PreferencesAbout.checkedLabel)
-          Text(lastCheck, style: .relative)
-        }
-        .font(.system(size: 11, weight: .regular))
-        .foregroundStyle(Color.secondary)
-      }
-    }
-  }
-
-  // MARK: - Card 1: Attribution & Special Thanks
+  // MARK: - Attribution Card
 
   private var attributionCard: some View {
     VStack(spacing: 0) {
-      // Made by
       HStack(alignment: .center) {
         Text(L10n.PreferencesAbout.madeBy)
           .font(.system(size: 13, weight: .regular))
@@ -136,7 +88,6 @@ struct AboutSettingsView: View {
 
       divider
 
-      // Upstream attribution
       HStack(alignment: .center) {
         Text("Forked from")
           .font(.system(size: 13, weight: .regular))
@@ -157,47 +108,10 @@ struct AboutSettingsView: View {
     .cardContainer(maxWidth: 480)
   }
 
-  // MARK: - Card 2: Version & Support
+  // MARK: - Links Card
 
-  private var versionAndSupportCard: some View {
+  private var linksCard: some View {
     VStack(spacing: 0) {
-      // Update Channel
-      HStack(alignment: .center) {
-        Text(L10n.PreferencesAbout.updateChannelTitle)
-          .font(.system(size: 13, weight: .regular))
-          .foregroundStyle(Color.primary)
-
-        Spacer()
-
-        Picker("", selection: $updateChannel) {
-          Text(L10n.PreferencesAbout.updateChannelStable).tag(UpdateChannel.stable.rawValue)
-          Text(L10n.PreferencesAbout.updateChannelBeta).tag(UpdateChannel.beta.rawValue)
-        }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .fixedSize()
-        .controlSize(.regular)
-      }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-
-      if updateChannel == UpdateChannel.beta.rawValue {
-        HStack(alignment: .top, spacing: 6) {
-          Image(systemName: "exclamationmark.triangle.fill")
-            .font(.caption)
-            .foregroundColor(.orange)
-          Text(L10n.PreferencesAbout.updateChannelBetaWarning)
-            .font(.caption)
-            .foregroundColor(.orange)
-            .multilineTextAlignment(.leading)
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
-      }
-
-      divider
-
-      // Support & Links
       HStack(alignment: .top) {
         Text(L10n.PreferencesAbout.support)
           .font(.system(size: 13, weight: .regular))
@@ -214,10 +128,6 @@ struct AboutSettingsView: View {
       .padding(.vertical, 12)
     }
     .cardContainer(maxWidth: 480)
-    .onChange(of: updateChannel) { _ in
-      CH93ShotConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-      UpdaterManager.shared.checkForUpdates()
-    }
   }
 
   // MARK: - Helpers
@@ -229,117 +139,19 @@ struct AboutSettingsView: View {
       .padding(.horizontal, 12)
   }
 
-  private func supportLink(title: String, url: String, isHighlighted: Bool = false) -> some View {
+  private func supportLink(title: String, url: String) -> some View {
     Link(destination: URL(string: url)!) {
       HStack(spacing: 4) {
         Text(title)
           .font(.system(size: 13, weight: .medium))
-          .foregroundStyle(isHighlighted ? Color.red.opacity(0.9) : Color.accentColor)
+          .foregroundStyle(Color.accentColor)
 
         Image(systemName: "arrow.up.right")
           .font(.system(size: 10, weight: .semibold))
-          .foregroundStyle(isHighlighted ? Color.red.opacity(0.8) : Color.accentColor.opacity(0.8))
+          .foregroundStyle(Color.accentColor.opacity(0.8))
       }
     }
     .buttonStyle(.plain)
-  }
-
-  // MARK: - Special Thanks Content
-
-  @ViewBuilder
-  private var specialThanksContent: some View {
-    if isContributorsExpanded {
-      VStack(alignment: .trailing, spacing: 8) {
-        PreferencesFlowLayout(horizontalSpacing: 4, verticalSpacing: 4, alignment: .trailing) {
-          ForEach(Array(AboutContributor.all.enumerated()), id: \.element.id) { index, contributor in
-            contributorLink(
-              contributor: contributor,
-              suffix: index < AboutContributor.all.count - 1 ? "," : ""
-            )
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-
-        Button {
-          withAnimation(.easeInOut(duration: 0.2)) {
-            isContributorsExpanded = false
-          }
-        } label: {
-          HStack(spacing: 3) {
-            Text(L10n.PreferencesAbout.seeLess)
-              .font(.system(size: 11, weight: .medium))
-            Image(systemName: "chevron.up")
-              .font(.system(size: 9, weight: .semibold))
-          }
-          .foregroundStyle(Color.accentColor)
-        }
-        .buttonStyle(ActionLinkButtonStyle())
-      }
-    } else {
-      VStack(alignment: .trailing, spacing: 3) {
-        ForEach(AboutContributor.featured) { contributor in
-          contributorLink(contributor: contributor, suffix: ",")
-        }
-
-        Text(L10n.PreferencesAbout.allContributors)
-          .font(.system(size: 12, weight: .regular))
-          .foregroundStyle(Color.secondary)
-
-        Button {
-          withAnimation(.easeInOut(duration: 0.2)) {
-            isContributorsExpanded = true
-          }
-        } label: {
-          HStack(spacing: 3) {
-            Text(L10n.PreferencesAbout.seeMore)
-              .font(.system(size: 11, weight: .medium))
-            Image(systemName: "chevron.down")
-              .font(.system(size: 9, weight: .semibold))
-          }
-          .foregroundStyle(Color.accentColor)
-        }
-        .buttonStyle(ActionLinkButtonStyle())
-        .padding(.top, 2)
-      }
-    }
-  }
-
-  private func contributorLink(contributor: AboutContributor, suffix: String = "") -> some View {
-    Link(destination: contributor.profileURL) {
-      Text(contributor.name + suffix)
-        .font(.system(size: 12, weight: .regular))
-    }
-    .buttonStyle(ContributorLinkButtonStyle())
-    .help(contributor.profileURL.absoluteString)
-  }
-}
-
-// MARK: - Button Styles
-
-private struct ContributorLinkButtonStyle: ButtonStyle {
-  @State private var isHovered = false
-
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .foregroundStyle(isHovered ? Color.primary : Color.secondary)
-      .underline(isHovered)
-      .opacity(configuration.isPressed ? 0.7 : 1.0)
-      .onHover { hovering in
-        isHovered = hovering
-      }
-  }
-}
-
-private struct ActionLinkButtonStyle: ButtonStyle {
-  @State private var isHovered = false
-
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .opacity(configuration.isPressed ? 0.6 : (isHovered ? 0.8 : 1.0))
-      .underline(isHovered)
-      .onHover { hovering in
-        isHovered = hovering
-      }
   }
 }
 

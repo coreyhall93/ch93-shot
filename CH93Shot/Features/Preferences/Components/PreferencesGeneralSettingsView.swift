@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Sparkle
 
 struct GeneralSettingsView: View {
   @AppStorage(PreferencesKeys.playSounds) private var playSounds = true
@@ -18,10 +17,6 @@ struct GeneralSettingsView: View {
 
   @State private var startAtLogin = LoginItemManager.isEnabled
   private let fileAccessManager = SandboxFileAccessManager.shared
-
-  private var updater: SPUUpdater {
-    UpdaterManager.shared.updater
-  }
 
   var body: some View {
     Form {
@@ -80,42 +75,6 @@ struct GeneralSettingsView: View {
           }
           .buttonStyle(.bordered)
           .controlSize(.regular)
-        }
-      }
-
-      Section(L10n.PreferencesGeneral.updatesSection) {
-        SettingRow(title: L10n.PreferencesGeneral.checkAutomaticallyTitle, description: L10n.PreferencesGeneral.checkAutomaticallyDescription) {
-          Toggle("", isOn: Binding(
-            get: { updater.automaticallyChecksForUpdates },
-            set: {
-              updater.automaticallyChecksForUpdates = $0
-              CH93ShotConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-            }
-          ))
-          .labelsHidden()
-        }
-
-        SettingRow(title: L10n.PreferencesGeneral.downloadAutomaticallyTitle, description: L10n.PreferencesGeneral.downloadAutomaticallyDescription) {
-          Toggle("", isOn: Binding(
-            get: { updater.automaticallyDownloadsUpdates },
-            set: {
-              updater.automaticallyDownloadsUpdates = $0
-              CH93ShotConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-            }
-          ))
-          .labelsHidden()
-        }
-
-        SettingRow(title: L10n.PreferencesGeneral.lastCheckedTitle, description: nil) {
-          if let lastCheck = updater.lastUpdateCheckDate {
-            Text(lastCheck, style: .relative)
-              .font(.caption)
-              .foregroundColor(.secondary)
-          } else {
-            Text(L10n.PreferencesGeneral.never)
-              .font(.caption)
-              .foregroundColor(.secondary)
-          }
         }
       }
 

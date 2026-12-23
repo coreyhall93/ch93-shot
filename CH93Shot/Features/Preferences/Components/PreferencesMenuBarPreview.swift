@@ -170,14 +170,6 @@ struct MenuBarSettingsPreview: View {
         menuSeparator
       }
 
-      if !store.isHidden(.checkForUpdates) {
-        menuRow(
-          id: MenuBarItemKind.checkForUpdates.rawValue,
-          symbol: MenuBarItemKind.checkForUpdates.systemImage,
-          title: MenuBarItemKind.checkForUpdates.settingsTitle,
-          shortcut: nil
-        )
-      }
       menuRow(id: "preferences", symbol: "gear", title: L10n.Menu.preferences, shortcut: "⌘,")
       menuRow(
         id: "onboarding",
@@ -300,7 +292,7 @@ struct MenuBarSettingsPreview: View {
     case .cloudUploads: return .cloudUploads
     case .openHistory: return .history
     case .shortcutList: return .shortcutList
-    case .captureApplication, .recordApplication, .combineImages, .checkForUpdates, .automations:
+    case .captureApplication, .recordApplication, .combineImages, .automations:
       return nil
     }
   }

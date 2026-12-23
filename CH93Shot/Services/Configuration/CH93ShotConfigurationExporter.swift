@@ -8,7 +8,6 @@
 import AppKit
 import Foundation
 import CH93ShotMeasureCore
-import Sparkle
 
 @MainActor
 enum CH93ShotConfigurationExporter {
@@ -45,12 +44,6 @@ enum CH93ShotConfigurationExporter {
     writer.value("show_menu_bar_icon", defaults.object(forKey: PreferencesKeys.showMenuBarIcon) as? Bool ?? true)
     writer.value("start_at_login", LoginItemManager.isEnabled)
     writer.value("export_location", CH93ShotConfigurationPaths.collapsingHomePath(SandboxFileAccessManager.shared.exportLocationPath))
-
-    writer.section("updates")
-    let updater = UpdaterManager.shared.updater
-    writer.value("check_automatically", updater.automaticallyChecksForUpdates)
-    writer.value("download_automatically", updater.automaticallyDownloadsUpdates)
-    writer.value("channel", UpdaterManager.channel.rawValue)
 
     writer.section("diagnostics")
     writer.value("enabled", defaults.object(forKey: PreferencesKeys.diagnosticsEnabled) as? Bool ?? true)

@@ -8,7 +8,6 @@
 import AppKit
 import Foundation
 import CH93ShotMeasureCore
-import Sparkle
 
 @MainActor
 enum CH93ShotConfigurationImporter {
@@ -152,15 +151,6 @@ enum CH93ShotConfigurationImporter {
     }
     if let exportLocation = reader.string("general", "export_location") {
       mutations.append { defaults.set(expandedPath(exportLocation), forKey: PreferencesKeys.exportLocation) }
-    }
-    collectBool(&reader, "updates", "check_automatically", mutations: &mutations) {
-      UpdaterManager.shared.updater.automaticallyChecksForUpdates = $0
-    }
-    collectBool(&reader, "updates", "download_automatically", mutations: &mutations) {
-      UpdaterManager.shared.updater.automaticallyDownloadsUpdates = $0
-    }
-    collectEnumString(&reader, "updates", "channel", allowed: UpdateChannel.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.updateChannel)
     }
     collectBool(&reader, "diagnostics", "enabled", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.diagnosticsEnabled)

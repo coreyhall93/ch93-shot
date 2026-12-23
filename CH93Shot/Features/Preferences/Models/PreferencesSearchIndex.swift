@@ -39,7 +39,6 @@ extension PreferencesSearchEntry {
     let startup = L10n.PreferencesGeneral.startupSection
     let appearance = L10n.PreferencesGeneral.appearanceSection
     let storage = L10n.PreferencesGeneral.storageSection
-    let updates = L10n.PreferencesGeneral.updatesSection
     let help = L10n.PreferencesGeneral.helpSection
     let bugReportAddress = CrashReportService.bugReportURL.absoluteString
       .replacingOccurrences(of: "https://", with: "")
@@ -58,12 +57,6 @@ extension PreferencesSearchEntry {
             detail: L10n.PreferencesGeneral.liquidGlassDescription, keywords: ["blur", "transparency", "translucent"]),
       .init(.general, section: storage, title: L10n.PreferencesGeneral.saveLocationTitle,
             keywords: ["folder", "export", "directory", "path"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.checkAutomaticallyTitle,
-            detail: L10n.PreferencesGeneral.checkAutomaticallyDescription, keywords: ["updates", "sparkle"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.downloadAutomaticallyTitle,
-            detail: L10n.PreferencesGeneral.downloadAutomaticallyDescription, keywords: ["updates", "install"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.lastCheckedTitle,
-            keywords: ["updates"]),
       .init(.general, section: help, title: L10n.PreferencesGeneral.restartOnboardingTitle,
             detail: L10n.PreferencesGeneral.restartOnboardingDescription, keywords: ["welcome", "setup", "tutorial"]),
       .init(.general, section: help, title: L10n.PreferencesGeneral.reportIssueTitle,
@@ -91,8 +84,6 @@ extension PreferencesSearchEntry {
         }
     }
     entries += [
-      .init(.menuBar, section: L10n.PreferencesMenuBar.appSection,
-            title: MenuBarItemKind.checkForUpdates.settingsTitle, keywords: ["menu item"]),
       .init(.menuBar, section: nil, title: L10n.PreferencesMenuBar.resetButton,
             detail: L10n.PreferencesMenuBar.itemsDescription, keywords: ["menu items", "reorder"], anchored: false),
     ]
@@ -755,23 +746,10 @@ extension PreferencesSearchEntry {
 
   private static var about: [PreferencesSearchEntry] {
     [
-      .init(.about, section: nil, title: L10n.PreferencesAbout.checkForUpdates,
-            keywords: ["version", "upgrade", "sparkle"], anchored: false),
-      .init(.about, section: nil, title: L10n.PreferencesAbout.updateChannelTitle,
-            detail: L10n.PreferencesAbout.updateChannelDescription, keywords: ["beta", "stable", "prerelease"],
-            anchored: false),
-      .init(.about, section: nil, title: L10n.PreferencesAbout.specialThanks,
-            keywords: ["contributors", "credits"], anchored: false),
-      .init(.about, section: L10n.PreferencesAbout.support, title: L10n.PreferencesAbout.website,
-            keywords: ["homepage"], anchored: false),
       .init(.about, section: L10n.PreferencesAbout.support, title: L10n.PreferencesAbout.github,
             keywords: ["source code", "repository"], anchored: false),
       .init(.about, section: L10n.PreferencesAbout.support, title: L10n.PreferencesAbout.reportBug,
             keywords: ["issue", "feedback"], anchored: false),
-      .init(.about, section: L10n.PreferencesAbout.support, title: L10n.PreferencesAbout.discordCommunity,
-            keywords: ["chat", "community"], anchored: false),
-      .init(.about, section: L10n.PreferencesAbout.support, title: L10n.PreferencesAbout.supportTitle,
-            keywords: ["sponsor", "donate"], anchored: false),
     ]
   }
 }
