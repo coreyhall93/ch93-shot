@@ -12,13 +12,13 @@ fi
 echo "Creating temporary build workspace with a valid dummy App bundle..."
 TEMP_DIR="temp-dmg-test"
 rm -rf "$TEMP_DIR"
-mkdir -p "$TEMP_DIR/CH93Shot.app/Contents/MacOS"
+mkdir -p "$TEMP_DIR/CH93 Shot.app/Contents/MacOS"
 
 # Create dummy executable and Info.plist so Finder parses it as a single valid App
-echo '#!/bin/bash' > "$TEMP_DIR/CH93Shot.app/Contents/MacOS/CH93Shot"
-chmod +x "$TEMP_DIR/CH93Shot.app/Contents/MacOS/CH93Shot"
+echo '#!/bin/bash' > "$TEMP_DIR/CH93 Shot.app/Contents/MacOS/CH93Shot"
+chmod +x "$TEMP_DIR/CH93 Shot.app/Contents/MacOS/CH93Shot"
 
-cat > "$TEMP_DIR/CH93Shot.app/Contents/Info.plist" <<EOF
+cat > "$TEMP_DIR/CH93 Shot.app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -43,15 +43,15 @@ rm -f build/CH93Shot-layout-test.dmg
 
 echo "Generating test DMG with create-dmg..."
 create-dmg \
-  --volname "CH93Shot Test Layout" \
+  --volname "CH93 Shot Test Layout" \
   --background "assets/dmg-background.png" \
   --window-size 660 400 \
   --icon-size 120 \
-  --icon "CH93Shot.app" 180 170 \
+  --icon "CH93 Shot.app" 180 170 \
   --app-drop-link 480 170 \
   --no-internet-enable \
   "build/CH93Shot-layout-test.dmg" \
-  "$TEMP_DIR/CH93Shot.app"
+  "$TEMP_DIR/CH93 Shot.app"
 
 echo "Cleaning up temporary workspace..."
 rm -rf "$TEMP_DIR"

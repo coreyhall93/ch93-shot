@@ -66,7 +66,7 @@ flowchart TD
 
 6. TOML configuration: `CH93ShotConfigurationAutoImporter.applyIfNeededOnLaunch()` → `CH93ShotConfigurationSyncCoordinator.start()`; when the auto-import did not apply, `scheduleSync(reason: .appLaunch)`.
 7. Schedulers: `LogCleanupScheduler`, `RecordingMetadataCleanupScheduler`, `CaptureHistoryRetentionService` — all `.start()`.
-8. `AppStatusBarController.shared.setup(viewModel:updater:didCrash:)` — `didCrash` prompt only when crash detected **and** `DiagnosticLogger.isEnabled`; also pre-allocates the area-selection window pool via `AreaSelectionController.shared.prepareWindowPool()` (targets <150 ms activation).
+8. `AppStatusBarController.shared.setup(viewModel:didCrash:)` — `didCrash` prompt only when crash detected **and** `DiagnosticLogger.isEnabled`; also pre-allocates the area-selection window pool via `AreaSelectionController.shared.prepareWindowPool()` (targets <150 ms activation).
 9. `CLIServer.shared.startIfEnabled()` — starts the `ch93shot` CLI socket when `cliEnabled` is on and keeps following that key via KVO (see [CLI.md](CLI.md)); also sweeps expired headless captures. Right after, a Combine subscription on `AutomationStore.$automations` (debounced 1 s) calls `AutomationIntentSupport.refreshAppShortcuts()` so Shortcuts/Spotlight parameter phrases follow automation names and the external flag.
 10. After 0.3 s: `presentStartupExperience(...)` (see Onboarding).
 11. `.showOnboarding` notification observer → `SplashWindowController.shared.show(forceOnboarding: true)` ("Restart Onboarding" path).
@@ -107,10 +107,10 @@ State machine (`SplashScreen`): `splash` → `language` → `sponsor` (only when
   - Automations (capture group): submenu of automations with "Show in menu bar", hidden when none; entries run `AutomationLauncher.launch(invocation: .menuBar)`; ends with Manage Automations… ([AUTOMATIONS.md](AUTOMATIONS.md)).
   - Tools: Open Annotate, Edit Video, Cloud Uploads (enabled only when `CloudManager.shared.isConfigured`), History, Keyboard Shortcuts.
   - Conditional: **Grant Permission** (when screen permission missing), **What's New** (pending `FeatureIntroManager` campaign).
-  - Check for Updates, Preferences `⌘,`, Quit `⌘Q`.
+  - Preferences `⌘,`, Quit `⌘Q`.
   - Configured shortcut key equivalents are attached to menu items via `applyConfiguredShortcut(_:for:using:)`; overlay shortcuts (Application Capture/Recording) render as child-key suffixes (see [SHORTCUTS.md](SHORTCUTS.md)).
-- Menu customization (`MenuBarCustomizationStore`, Preferences → Menu Bar): capture/recording/tools items can be hidden and reordered within their group (`menuBar.itemOrder`, `menuBar.hiddenItems`); `buildMenu()` filters via `orderedVisibleItems(for:)`, renders separators only between non-empty groups, and keeps Check for Updates/Preferences/Quit pinned (Check for Updates is hideable). Hidden actions still work via shortcuts and the URL scheme.
-- Icon customization (`MenuBarIconRenderer` + `MenuBarIconStyle`, `menuBar.iconStyle`): bundled default (keep the `MenubarIcon` source high-res: the status item draws it at ~21 pt, and a small pre-downsampled asset made the icon visibly blurrier than SF Symbols; the `0.7528` source-occupancy constant is guarded by `MenuBarItemImageTests` occupancy + golden-mask tests), SF Symbol alternates, or custom PNG from `Application Support/CH93Shot/MenuBarIcon/custom.png` (alpha-bounds normalized, template-rendered monochrome). The cached idle image invalidates on style or custom-file change; `MenuBarIconRenderer.statusImage(for:)` is itself memoized per style + custom-file stamp.
+- Menu customization (`MenuBarCustomizationStore`, Preferences → Menu Bar): capture/recording/tools items can be hidden and reordered within their group (`menuBar.itemOrder`, `menuBar.hiddenItems`); `buildMenu()` filters via `orderedVisibleItems(for:)`, renders separators only between non-empty groups, and keeps Preferences and Quit pinned. Hidden actions still work via shortcuts and the URL scheme.
+- Icon customization (`MenuBarIconRenderer` + `MenuBarIconStyle`, `menuBar.iconStyle`): bundled default (keep the `MenubarIcon` source high-res: the status item draws it at ~21 pt, and a small pre-downsampled asset made the icon visibly blurrier than SF Symbols; the icon size is guarded by `MenuBarItemImageTests` occupancy + golden-mask tests), SF Symbol alternates, or custom PNG from `Application Support/CH93Shot/MenuBarIcon/custom.png` (alpha-bounds normalized, template-rendered monochrome). The cached idle image invalidates on style or custom-file change; `MenuBarIconRenderer.statusImage(for:)` is itself memoized per style + custom-file stamp.
 - Recording state rendering: while recording, the title shows a monospaced-digit timer (`recorder.formattedDuration`); when paused it is prefixed with `|| `; tooltip mirrors state. `setProcessing(_:)` swaps the icon for an `NSProgressIndicator` spinner (used e.g. during OCR) on Core Animation so it keeps animating.
 - Visibility: `showMenuBarIcon` pref toggles the status item (`syncStatusItemVisibility`).
 - File drops: `AutomationStatusItemDropTarget` registers the status item's window for `.fileURL` drags (attached on setup and again after 2 s, when the window surely exists) and becomes its delegate only when it has none. Image / video / GIF files highlight the icon; a drop opens the automation picker (`invocation: .menuBarDrop`).
@@ -152,7 +152,6 @@ The Permissions tab reflects unhealthy identity as `grantedButUnavailableDueToAp
 - `com.apple.security.files.user-selected.read-write` — user-picked files/folders.
 - `com.apple.security.device.audio-input` — microphone for recordings.
 - `com.apple.security.temporary-exception.shared-preference.read-only` → `com.apple.symbolichotkeys` — system screenshot shortcut conflict detection (see [SHORTCUTS.md](SHORTCUTS.md)).
-- `com.apple.security.temporary-exception.mach-lookup.global-name` → `$(PRODUCT_BUNDLE_IDENTIFIER)-spks` / `-spki` — Sparkle installer launcher service (paired with `SUEnableInstallerLauncherService`).
 
 `CH93Shot/Resources/Info.plist`:
 
@@ -160,7 +159,6 @@ The Permissions tab reflects unhealthy identity as `grantedButUnavailableDueToAp
 - `NSServices`: "Run CH93Shot Automation…" (`NSMessage = runAutomationService`, `NSPortName = CH93Shot`, `NSSendFileTypes` `public.image`, `public.movie`, `com.compuserve.gif`) — Finder ▸ Quick Actions / Services. macOS caches Services: test from /Applications; if hidden, enable it in System Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Services.
 - `CFBundleDocumentTypes`: Editor role (rank `Alternate`) for `public.png`, `public.jpeg`, `public.heic`, `public.heif`, `public.tiff`, `com.compuserve.gif`, `org.webmproject.webp`, `public.bmp` — routes "Open With" into the Annotate editor.
 - `NSMicrophoneUsageDescription`, `NSScreenCaptureUsageDescription`.
-- Sparkle keys: `SUFeedURL`, `SUPublicEDKey`, `SUEnableInstallerLauncherService` — see [UPDATES.md](UPDATES.md).
 
 Security-scoped bookmarks persisted in UserDefaults: `exportLocation.bookmark` (save folder; sandbox only — unsandboxed builds ignore and delete it, since a bookmark follows the folder inode into the Trash), `configuration.fileBookmark` / `configuration.directoryBookmark` (TOML config), `wallpaper.directoryBookmark` / `wallpaper.customBookmarks`.
 
@@ -178,7 +176,7 @@ Deep links are fire-and-forget and mostly interactive. Agents and scripts that n
 
 - [SHORTCUTS.md](SHORTCUTS.md) — hotkeys + `ch93shot://` route table
 - [PREFERENCES.md](PREFERENCES.md) — Settings window reference
-- [UPDATES.md](UPDATES.md) — Sparkle, diagnostics, crash/problem reporting
+- [UPDATES.md](UPDATES.md) — Manual updates, diagnostics, crash/problem reporting
 - [CONFIGURATION.md](CONFIGURATION.md) — TOML config file, `~/.config/ch93shot` grant
 - [STRUCTURE.md](STRUCTURE.md) — project layout
 - [CLI.md](CLI.md) — `ch93shot` command line tool, socket server, approval

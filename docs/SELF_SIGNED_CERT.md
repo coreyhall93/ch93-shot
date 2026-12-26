@@ -1,85 +1,10 @@
-# Self-Signed Certificate Setup
+# Testing permissions across local builds
 
-CH93Shot uses a self-signed code signing certificate to preserve macOS TCC permissions (Screen Recording, Microphone, etc.) across Sparkle updates.
+A local signing identity can help compare how macOS recognizes two builds of the same app. A new signing identity or an ad hoc rebuild may prompt macOS to ask for permissions again. For distribution use the [Developer ID packaging guide](RELEASES.md).
 
-## Why This Matters
+Use a disposable test account on a Mac with no installed copy of CH93 Shot. The optional `scripts/test-tcc-local.sh` experiment expects a local certificate called `CH93Shot Self-Signed`. Keep its private key local.
 
-macOS tracks app permissions by **code signing identity**. Ad-hoc signing (`codesign --sign -`) produces a unique identity per build, so every update causes macOS to revoke permissions. A persistent self-signed certificate fixes this.
-
-## One-Time Setup
-
-### 1. Generate the Certificate
-
-```bash
-chmod +x scripts/create-signing-cert.sh
-./scripts/create-signing-cert.sh
-```
-
-You'll be prompted for a password — remember it for step 2.
-
-### 2. Add GitHub Secrets
-
-Go to **Settings → Secrets and variables → Actions** in your GitHub repo and add:
-
-| Secret Name | Value |
-|---|---|
-| `SELF_SIGNED_CERT_P12` | Base64 output from the script |
-| `SELF_SIGNED_CERT_PASSWORD` | The password you entered |
-
-### 3. Verify
-
-Push a release and check the "Import self-signed certificate" step in the workflow logs. You should see the certificate imported successfully.
-
-## Local Testing
-
-Use `scripts/test-tcc-local.sh` to verify TCC permissions persist across updates locally:
-
-```bash
-# Step 1: Generate cert and import into login keychain
-./scripts/create-signing-cert.sh
-
-# Step 2: Build, sign with self-signed cert, install as v1
-./scripts/test-tcc-local.sh build-v1
-# → Open app → Grant Screen Recording + Microphone
-
-# Step 3: Re-sign and replace (simulates Sparkle update)
-./scripts/test-tcc-local.sh build-v2
-# → Open app → Verify permissions are STILL granted ✅
-
-# (Optional) Compare with ad-hoc to prove the difference
-./scripts/test-tcc-local.sh compare
-# → Open app → Permissions are LOST ❌
-```
-
-Clean up test artifacts when done:
-
-```bash
-./scripts/test-tcc-local.sh clean
-```
-
-## Signing Hierarchy
-
-The release workflow uses this fallback chain:
-
-1. **Developer ID** — best (Gatekeeper pass + TCC persist). Requires Apple Developer Program.
-2. **Self-signed cert** — good (TCC persist, Gatekeeper warning on first install).
-3. **Ad-hoc** — worst (TCC revoked every update).
-
-## Upgrading to Developer ID
-
-When you enroll in Apple Developer Program:
-
-1. Add `DEVELOPER_ID_P12`, `DEVELOPER_ID_PASSWORD` secrets
-2. Optionally add `APPLE_ID`, `APPLE_ID_PASSWORD`, `APPLE_TEAM_ID` for notarization
-3. Remove `SELF_SIGNED_CERT_P12` and `SELF_SIGNED_CERT_PASSWORD` (optional)
-4. Users re-grant permissions **once** on the first update with the new identity
-
-## Certificate Renewal
-
-The default certificate is valid for 10 years. To regenerate:
-
-```bash
-./scripts/create-signing-cert.sh "CH93Shot Self-Signed" 3650
-```
-
-Then update the GitHub Secrets with the new values.
+1. Run `scripts/test-tcc-local.sh build-v1`, open the app, and grant the permissions under test.
+2. Quit the app and move the first build out of Applications. Run `scripts/test-tcc-local.sh build-v2` and compare the prompts.
+3. For an ad hoc comparison, quit the app and move the second build aside, then run `scripts/test-tcc-local.sh compare`.
+4. The script keeps test archives in `build/permission-tests`. Its `clean` command removes that directory.

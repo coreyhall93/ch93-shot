@@ -37,16 +37,7 @@ See [docs/STRUCTURE.md](docs/STRUCTURE.md) for the current architecture guidance
 
 ## Choose a branch
 
-**Target `master` for all regular pull requests** (GitHub's default branch). CH93Shot uses a trunk-based release model:
-
-| Branch | Purpose | Examples |
-| --- | --- | --- |
-| `master` | Primary development trunk (beta releases and next minor/major promotion) | New features, refactors, UI improvements, docs, bug fixes |
-| `stable/X.Y` | Short-lived maintenance branch for the current stable minor line (e.g. `stable/2.3`) | Urgent hotfixes backported from `master` (or stable-only patches if the subsystem was rewritten on `master`) |
-
-Always fix bugs on `master` first ("fix-forward") so beta and upcoming releases never regress. Mention in your PR description if the fix should also ship as a stable patch — maintainers will apply the `backport:stable/X.Y` label to cherry-pick it onto the active maintenance branch automatically.
-
-The [release workflow](docs/RELEASES.md#branch-model) creates temporary `release/v*` branches for version bumps and release notes. Leave those branches to the workflow.
+Create your branch from `master` and target `master` in your pull request. Keep packaging changes separate from fixes to capture and editing. See [the manual release process](docs/RELEASES.md).
 
 ## Contribution workflow
 
@@ -62,7 +53,7 @@ If `origin` points to your fork, use the remote for `coreyhall93/ch93-shot` (usu
 1. Make one focused change and update any affected documentation.
 2. Validate the change locally and push your branch.
 3. Open a pull request against `master` in `coreyhall93/ch93-shot` with clear context and test notes.
-4. Check **Files changed** for unrelated changes. If a fix needs backporting to `stable/X.Y`, keep it atomic (do not mix unrelated refactors) and add a unit test reproducing the bug.
+4. Check **Files changed** for unrelated edits and include the test results for your change.
 
 ## Coding guidelines
 

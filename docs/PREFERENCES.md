@@ -7,7 +7,7 @@ Reference for the Settings window: tab structure, every section, and how prefere
 - `PreferencesView` (`CH93Shot/Features/Preferences/PreferencesView.swift`) — SwiftUI `NavigationSplitView` sidebar layout, resizable (default 800×620, min 700×520), 12 categories.
 - `PreferencesSidebarView` (`Components/PreferencesSidebarView.swift`) — custom sidebar (not a `List`), top to bottom:
   - capsule search field (⌘F focuses, Esc clears, Return opens first hit; matches localized title + `PreferencesTab.searchKeywords`);
-  - `PreferencesSidebarProfileHeader` — System Settings account-row style: app icon, "CH93Shot", version · channel dot. Click opens About (also listed as the last row); context menu = Check for Updates + Stable/Beta channel;
+  - `PreferencesSidebarProfileHeader` displays the app icon, name, and version. Click it to open About.
   - `PreferencesTab.groups` as rows (General, Capture, Quick Access, Shortcuts first). ↑/↓ moves through `PreferencesTab.sidebarOrder`.
 - Sidebar icons (`PreferencesSidebarIcon`) — one fixed look for every page: graphite squircle (white 0.29→0.21, 0.5pt hairline, 1pt drop shadow) with a bold rounded white SF Symbol glyph. Deliberately ignores the macOS 26 icon style (Default/Dark/Clear/Tinted) so the sidebar stays uniform. About/profile use `NSApp.applicationIconImage`.
 - `SettingRow` (`Components/PreferencesSettingRow.swift`) — compact single-line row: title + ⓘ hint carrying the description (`descriptionStyle: .hint`, default). Rows whose description is live state (save location, storage size, sync status, cloud config values, CLI tool state, auto-close, language relaunch hint) pass `.subtitle` to keep it visible.
@@ -36,14 +36,12 @@ Reference for the Settings window: tab structure, every section, and how prefere
 - **Startup**: Start at Login (`LoginItemManager` / SMAppService), Play Sounds (`playSounds`), Show Menu Bar Icon (`showMenuBarIcon`).
 - **Appearance**: Language row (`PreferencesLanguageSettingRow`), theme picker (`AppearanceModePicker` → `appearanceMode`).
 - **Storage**: Save Location (`exportLocation`, via `SandboxFileAccessManager`). Unsandboxed builds (the shipped config) store the path only and drop any `exportLocation.bookmark`; the path is the source of truth. A saved path inside the Trash (`.Trash` / `.Trashes`) is invalid: it is reset to `~/Desktop/CH93Shot` on the next read with a warning toast, and picking a Trash folder is rejected. The `.bookmark` key is only written/trusted when sandboxed.
-- **Updates**: Check Automatically / Download Automatically (bound to `SPUUpdater`), Last Checked — see [UPDATES.md](UPDATES.md).
 - **Help**: Restart Onboarding (`OnboardingFlowView.resetOnboarding()` + `.showOnboarding`), Report Issue (opens bug-report page; full bundle flow in [UPDATES.md](UPDATES.md)).
 
 ### Menu Bar (`PreferencesMenuBarSettingsView.swift`)
 
 - **Menu Bar Icon**: label-less tile picker for the status item icon — bundled default, built-in SF Symbol alternates (`camera.viewfinder`, `camera.fill`, `scissors`, `photo.on.rectangle`), or a custom PNG. The custom slot is a dashed "+" add tile: click opens an `NSOpenPanel`, or drop a PNG onto it; the file is validated, copied to `Application Support/CH93Shot/MenuBarIcon/custom.png`, alpha-bounds normalized, and rendered as a monochrome template. Replace/Remove controls appear while custom is selected. Backed by `MenuBarIconStyle` + `MenuBarIconRenderer` (`menuBar.iconStyle`).
 - **Capture / Recording / Tools**: per-item visibility toggles and drag-to-reorder within each section, backed by `MenuBarCustomizationStore` (`menuBar.itemOrder`, `menuBar.hiddenItems`). Hidden features remain available via keyboard shortcuts and the `ch93shot://` URL scheme; group order and separators are fixed (separators render only between non-empty groups).
-- **App**: Check for Updates visibility toggle (fixed position; Preferences and Quit are pinned and not customizable).
 - **Reset to Defaults** restores order, visibility, and the bundled icon.
 
 ### Capture (`PreferencesCaptureSettingsView.swift`)
@@ -156,9 +154,7 @@ Sidebar tab between Permissions and Advanced (deep link `ch93shot://settings/com
 
 ### About (`PreferencesAboutSettingsView.swift`)
 
-- Hero: app icon/name/subtitle, then version+build + last update check, then the liquid-glass **Check for Updates** button (disabled while Sparkle is checking).
-- Creator attribution ("Made by") & Special thanks section honoring contributors (featured list in default view with inline "See more" expansion to all-time contributors using `PreferencesFlowLayout`, individual GitHub profile links for each contributor, and repository contributors anchor link).
-- Card 2: inline update channel picker — stable/beta; support link rows (website, GitHub, Report a Bug, Discord, sponsor) — see [UPDATES.md](UPDATES.md).
+The About pane shows the app icon, name, version, build, credits, project repository, and issue tracker.
 
 ## After-capture matrix
 
@@ -170,21 +166,24 @@ flowchart LR
     B --> C["showQuickAccess → Quick Access card"]
     B --> D["copyFile → clipboard"]
     B --> F["openAnnotate → editor (screenshot only)"]
+    B --> H["pin → float on screen (screenshot only)"]
+    B --> I["openVideoEditor → edit recording"]
+    B --> J["optional upload → copy link"]
 ```
 
-- `AfterCaptureAction` (4 cases) × `CaptureType` (2: screenshot, recording) — defined in `PreferencesManager.swift`.
-- Defaults: `showQuickAccess`, `copyFile`, `save` = on for both types; `openAnnotate` = off (opt-in, screenshot-only).
+- `AfterCaptureAction` (6 cases) × `CaptureType` (2: screenshot, recording) — defined in `PreferencesManager.swift`.
+- Defaults: `showQuickAccess`, `copyFile`, `save` = on for both types; `openAnnotate`, `pin`, and `openVideoEditor` are opt-in.
 - Stored as the two default after-capture automations (`AutomationStore`, `automations.systemDefaults`) and mirrored as JSON `[String: [String: Bool]]` under UserDefaults key `afterCaptureActions`; load failures fall back to seeded defaults.
 - **Ask Where to Save** (`PreferencesAfterCaptureAskSaveLocationRow.swift`, icon `folder.badge.questionmark`, default off for both types): rendered directly below **Save** in `PreferencesAfterCaptureMatrixView.swift` and indexed in `PreferencesSearchIndex` (`save as`, `folder`, `name`, `rename`, `location`). Backed by `AutomationStore.shared.isAskSaveLocationEnabled(for:)` / `setAskSaveLocation(_:for:)` (`AutomationCaptureSpec.askSaveLocation`), not a new `AfterCaptureAction` case. Stays editable when a capture type has a custom default pipeline (same as Save).
 - **Save vs Ask confirmation** (`PreferencesAfterCaptureSaveConflict.swift`): Save and Ask Where to Save are mutually exclusive per capture type. Turning one on while the other is on shows a confirmation alert ("Turn Off Save for Screenshot/Recording?" or "Turn Off Ask Where to Save for Screenshot/Recording?"); confirming switches the other off, cancelling leaves both unchanged. Turning either off shows no alert and never turns the other on.
 - Edited via `PreferencesAfterCaptureMatrixView.swift` (Capture → General pane).
-- **Removed at `dd4ccd5`**: the `uploadToCloud` after-capture auto-upload case no longer exists. Manual cloud uploads remain (Quick Access, Annotate ⌘U, Video Editor, History) — see [CLOUD.md](CLOUD.md).
+- **Upload & Copy Link** needs a configured provider and explicit confirmation. Edit custom workflows in Automations. See [CLOUD.md](CLOUD.md).
 
 ## Related docs
 
 - [SHORTCUTS.md](SHORTCUTS.md) — shortcut mechanics, defaults, conflicts
 - [CLOUD.md](CLOUD.md) — Cloud tab + uploads window
-- [UPDATES.md](UPDATES.md) — update channel, diagnostics, problem reporting
+- [UPDATES.md](UPDATES.md) — manual updates, diagnostics, problem reporting
 - [APP_LIFECYCLE.md](APP_LIFECYCLE.md) — seeded defaults, activation policy, onboarding
 - [CONFIGURATION.md](CONFIGURATION.md) — TOML backup/sync of these prefs
 - [QUICK_ACCESS.md](QUICK_ACCESS.md) — overlay behavior details

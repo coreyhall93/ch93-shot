@@ -2,6 +2,10 @@
 
 Floating post-capture card stack: appears after every screenshot/video/GIF when the default after-capture automation has its Show Quick Access step on (`showQuickAccess` matrix cell), offering hover actions, gestures, countdown auto-dismiss, pin windows, and the entry point into Annotate / Video Editor / cloud upload. Code lives in `CH93Shot/Features/QuickAccess/`.
 
+## Reopen a dismissed card
+
+Choose **Reopen Last Closed Capture** next to History, or open `ch93shot://restore-recently-closed`. CH93 Shot checks that the same file is still available before bringing the card back. Restoring it does not repeat a capture, clipboard write, upload, or automation. This action cannot recover a deleted file.
+
 ## Panel
 
 - `QuickAccessPanel` — borderless `.nonactivatingPanel` NSPanel at `.floating` level; mouse-passthrough outside the card region (`updatePassthroughRegion`, `ignoresMouseEvents` toggled by hit-test). Registered via `CaptureChromeWindowRegistry.configureAppWindow`: `sharingType` is `.readOnly` (visible to screen recorders and meeting shares) only when "Include CH93Shot in screenshots" (`screenshot.includeOwnApp`) or "Include CH93Shot in recordings" (`recording.includeOwnApp`) is on, else `.none`; CH93Shot screenshots leave it out by window ID unless `screenshot.includeOwnApp` is on (#628); applied once per panel since `show()` builds a fresh one.
@@ -45,7 +49,7 @@ Not steps, still in `QuickAccessManager` / the optimize store: save-or-open, rev
 
 Keyboard: hovering a card arms its action shortcuts (⌘C copy, ⌘S save/open, ⌘E edit, ⌘U upload, ⌘P pin, ⌘O optimize, ⌘⌫ delete, ⌘W dismiss, ⌥H collapse to edge). Bindings are routed only while `QuickAccessManager.hoveredItemID` is set, matched against the full key code + modifier set, and exact matches route back into `performAction` so keyboard and click share one path. Unregistered combinations always pass through to the focused app. Full mechanics, teardown paths, and validation rules: [SHORTCUTS.md](SHORTCUTS.md).
 
-Customization: `QuickAccessActionConfigurationStore` — context-menu order (`quickAccess.actions.order.v1`), enabled set (`...enabled.v1`), slot assignments (`...slots.v1`). Settings → Quick Access preview card supports drag-to-slot + swipe zones + reset. Note: commit `dd4ccd5` removed only the after-capture auto-upload preference option; the manual `uploadToCloud` card action stays, additionally gated by `isEnabled(.uploadToCloud)`.
+Customization: `QuickAccessActionConfigurationStore` — context-menu order (`quickAccess.actions.order.v1`), enabled set (`...enabled.v1`), slot assignments (`...slots.v1`). Settings → Quick Access preview card supports drag-to-slot + swipe zones + reset.
 
 ## Run Automation
 

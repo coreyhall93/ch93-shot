@@ -2,19 +2,17 @@
 # uninstall.sh — Completely remove CH93Shot and reset ALL related permissions
 #
 # Usage:
-#   ./scripts/uninstall.sh           # Interactive mode (asks for confirmation)
-#   ./scripts/uninstall.sh --force   # Skip confirmation
+#   ./uninstall.sh           # Interactive mode (asks for confirmation)
+#   ./uninstall.sh --force   # Skip confirmation
 #
 # What this script does:
-#   1. Kills the running app
+#   1. Checks that the app has quit
 #   2. Resets ALL TCC permissions (Screen Recording, Microphone, Accessibility, etc.)
-#   3. Removes CH93Shot.app from /Applications
+#   3. Removes CH93 Shot.app from /Applications
 #   4. Removes Application Support data (captures, preferences, caches)
 #   5. Removes user preferences (defaults)
 #   6. Removes saved application state
-#   7. Removes Sparkle update caches
-#   8. Removes login items
-#   9. Cleans temp files
+#   7. Cleans temp files
 #
 # NOTE: TCC reset (step 2) runs BEFORE app removal (step 3) because tccutil
 #       validates the bundle identifier via LaunchServices at runtime. Once
@@ -23,37 +21,17 @@
 
 set -euo pipefail
 
-APP_NAME="CH93Shot"
-APP_PATH="/Applications/CH93Shot.app"
-FALLBACK_BUNDLE_ID="com.coreyhall.ch93shot"
+APP_NAME="CH93 Shot"
+APP_PATH="/Applications/CH93 Shot.app"
+BUNDLE_ID="com.coreyhall.ch93shot"
 
-# ─── Auto-detect bundle ID from app name ─────────────────────────
-# Must happen BEFORE the app is deleted (step 3).
-# Strategy: osascript (LaunchServices) → PlistBuddy (.app bundle) → fallback
-resolve_bundle_id() {
-  local detected=""
-
-  # Method 1: Ask LaunchServices via osascript (works even if app is not in /Applications)
-  detected=$(osascript -e "id of app \"$APP_NAME\"" 2>/dev/null || true)
-  if [[ -n "$detected" ]]; then
-    echo "$detected"
-    return
+if [[ -e "$APP_PATH" ]]; then
+  installed_id="$(plutil -extract CFBundleIdentifier raw -o - "$APP_PATH/Contents/Info.plist")"
+  if [[ -L "$APP_PATH" || "$installed_id" != "$BUNDLE_ID" ]]; then
+    echo "Unexpected app at $APP_PATH. Stopping." >&2
+    exit 1
   fi
-
-  # Method 2: Read directly from the .app bundle's Info.plist
-  if [ -d "$APP_PATH" ]; then
-    detected=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Contents/Info.plist" 2>/dev/null || true)
-    if [[ -n "$detected" ]]; then
-      echo "$detected"
-      return
-    fi
-  fi
-
-  # Fallback: hardcoded
-  echo "$FALLBACK_BUNDLE_ID"
-}
-
-BUNDLE_ID=$(resolve_bundle_id)
+fi
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -90,10 +68,10 @@ fi
 info "Detected bundle ID: ${BUNDLE_ID}"
 echo ""
 
-# ─── 1. Kill running app ────────────────────────────────────────
-info "Stopping $APP_NAME..."
-killall "$APP_NAME" 2>/dev/null && success "App stopped" || info "App was not running"
-sleep 1
+if pgrep -x CH93Shot >/dev/null; then
+  echo "Quit CH93 Shot and any running debug build first so you can save your work." >&2
+  exit 1
+fi
 
 # ─── 2. Reset ALL TCC permissions ───────────────────────────────
 # IMPORTANT: This MUST run BEFORE removing the app bundle (step 3).
@@ -165,12 +143,12 @@ else
   info "$APP_PATH not found (already removed)"
 fi
 
-# Remove the `ch93shot` command symlink, but only if it points into a CH93Shot.app.
+# Remove the `ch93shot` command symlink, but only if it points into a CH93 Shot.app.
 cli_link="/usr/local/bin/ch93shot"
 if [ -L "$cli_link" ]; then
   cli_target=$(readlink "$cli_link")
   case "$cli_target" in
-    */CH93Shot*.app/Contents/Helpers/ch93shot)
+    */CH93Shot*.app/Contents/Helpers/ch93shot|*/CH93\ Shot.app/Contents/Helpers/ch93shot)
       if rm -f "$cli_link" 2>/dev/null; then
         success "Removed $cli_link"
       else
@@ -185,7 +163,7 @@ fi
 
 # ─── 4. Remove Application Support data ─────────────────────────
 info "Checking Application Support data..."
-app_support="$HOME/Library/Application Support/$APP_NAME"
+app_support="$HOME/Library/Application Support/CH93Shot"
 if [ -d "$app_support" ]; then
   echo ""
   warn "Folder contains temporary captures/recordings:"
@@ -221,7 +199,7 @@ fi
 info "Removing caches..."
 for cache_dir in \
   "$HOME/Library/Caches/$BUNDLE_ID" \
-  "$HOME/Library/Caches/$APP_NAME" \
+  "$HOME/Library/Caches/CH93Shot" \
   "$HOME/Library/HTTPStorages/$BUNDLE_ID"; do
   if [ -d "$cache_dir" ]; then
     rm -rf "$cache_dir"
@@ -237,20 +215,6 @@ if [ -d "$saved_state" ]; then
   success "Removed $saved_state"
 fi
 
-# ─── 8. Remove Sparkle update data ──────────────────────────────
-info "Removing Sparkle update data..."
-for sparkle_dir in \
-  "$HOME/Library/Caches/${BUNDLE_ID}.Sparkle" \
-  "$HOME/Library/Application Support/${BUNDLE_ID}/Sparkle"; do
-  if [ -d "$sparkle_dir" ]; then
-    rm -rf "$sparkle_dir"
-    success "Removed $sparkle_dir"
-  fi
-done
-
-# Also remove Sparkle-related defaults
-defaults delete "${BUNDLE_ID}.Sparkle" 2>/dev/null || true
-
 # ─── 9. Login items ─────────────────────────────────────────────
 # NOTE: sfltool resetbtm resets ALL apps' login items, not just CH93Shot.
 # Skipped intentionally to avoid affecting other applications.
@@ -260,7 +224,7 @@ info "Login items: skipped (no safe per-app reset available)"
 info "Cleaning temp files..."
 for tmp_dir in \
   "/tmp/test-tcc-ch93shot" \
-  "/tmp/$APP_NAME" \
+  "/tmp/CH93Shot" \
   "/tmp/${BUNDLE_ID}"; do
   if [ -d "$tmp_dir" ]; then
     rm -rf "$tmp_dir"

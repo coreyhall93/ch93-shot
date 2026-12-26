@@ -118,7 +118,7 @@ What an endpoint supports is learned per endpoint and model (`annotateAgent.endp
 
 ## `ch93shot mcp`
 
-Hidden subcommand of the embedded helper (`CH93Shot.app/Contents/Helpers/ch93shot mcp`). See [CLI.md](CLI.md#ch93shot-mcp).
+Hidden subcommand of the embedded helper (`CH93 Shot.app/Contents/Helpers/ch93shot mcp`). See [CLI.md](CLI.md#ch93shot-mcp).
 
 ```mermaid
 flowchart LR

@@ -5,7 +5,7 @@ description: "Take screenshots and screen recordings on macOS with the `ch93shot
 
 # ch93shot
 
-`ch93shot` is a thin client for CH93Shot.app. The app does the capture over a Unix socket, so the calling terminal never needs Screen Recording permission. Commands return JSON on stdout when stdout is not a terminal (always the case when you run it), errors as JSON on stderr, and a meaningful exit code.
+`ch93shot` is a thin client for CH93 Shot.app. The app does the capture over a Unix socket, so the calling terminal never needs Screen Recording permission. Commands return JSON on stdout when stdout is not a terminal (always the case when you run it), errors as JSON on stderr, and a meaningful exit code.
 
 This file covers **using** the tool. If you are changing the CLI's own code in the CH93Shot repo, read `references/contributing.md` instead.
 
@@ -13,9 +13,9 @@ This file covers **using** the tool. If you are changing the CLI's own code in t
 
 Try in order and use the first that works:
 
-1. `ch93shot` on PATH (Homebrew cask, `install.sh`, or Settings → Command Line → Install).
+1. `ch93shot` on PATH (Settings → Command Line → Install).
 2. `ch93shot-debug` on PATH — the link a Debug build installs. Use it when the user is developing CH93Shot.
-3. `/Applications/CH93Shot.app/Contents/Helpers/ch93shot` — always present in an installed app.
+3. `/Applications/CH93 Shot.app/Contents/Helpers/ch93shot` — always present in an installed app.
 
 If none exist, CH93Shot is not installed (or is older than the CLI); tell the user rather than trying to install it.
 

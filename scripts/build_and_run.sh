@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="CH93Shot"
-DEBUG_BUNDLE_NAME="CH93Shot Debug"
+DEBUG_BUNDLE_NAME="CH93 Shot Debug"
 SCHEME="CH93Shot"
 PROJECT="CH93Shot.xcodeproj"
 LOG_SUBSYSTEM="${LOG_SUBSYSTEM:-CH93Shot}"
@@ -43,7 +43,7 @@ usage() {
 ${BOLD}Usage:${NC} $0 [run|--logs|--telemetry|--debug|--verify] [options]
 
 ${BOLD}Modes:${NC}
-  run                 Kill, build, and launch CH93Shot.app (default)
+  run                 Kill, build, and launch CH93 Shot.app (default)
   --logs, logs        Launch then stream unified logs for process == "CH93Shot"
   --telemetry         Launch then stream unified logs for subsystem == "$LOG_SUBSYSTEM"
   --debug, debug      Build then launch the app binary under lldb
@@ -174,7 +174,7 @@ build_products_dir() {
 }
 
 app_bundle_path() {
-  local bundle_name="$APP_NAME"
+  local bundle_name="CH93 Shot"
   if [[ "$CONFIGURATION" == "Debug" ]]; then
     bundle_name="$DEBUG_BUNDLE_NAME"
   fi
@@ -186,12 +186,20 @@ app_binary_path() {
   printf "%s/Contents/MacOS/%s" "$(app_bundle_path)" "$APP_NAME"
 }
 
+build_process_id() {
+  local binary
+  binary="$(app_binary_path)"
+  [[ -x "$binary" ]] || return 1
+  lsof -t -a -u "$(id -un)" -c "$APP_NAME" -d txt "$binary" 2>/dev/null
+}
+
 stop_app() {
-  if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
-    info "Stopping existing $APP_NAME process..."
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
-    sleep 0.5
-  fi
+  local pid
+  while read -r pid; do
+    [[ -n "$pid" ]] || continue
+    info "Stopping $(app_bundle_path) ($pid)..."
+    kill -TERM "$pid" || return 1
+  done < <(build_process_id)
 }
 
 run_xcodebuild() {
@@ -244,7 +252,7 @@ verify_app() {
   open_app
   sleep 2
 
-  if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+  if build_process_id >/dev/null; then
     success "$APP_NAME is running."
   else
     fail "$APP_NAME did not stay running after launch."
@@ -259,7 +267,7 @@ stream_logs() {
   cleanup_stream() {
     printf "\n"
     info "Stopping $APP_NAME..."
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    stop_app
     success "App stopped."
   }
   trap cleanup_stream INT TERM
@@ -278,8 +286,7 @@ main() {
   parse_args "$@"
   require_macos
   require_command xcodebuild
-  require_command pgrep
-  require_command pkill
+  require_command lsof
 
   cd "$ROOT_DIR"
   stop_app

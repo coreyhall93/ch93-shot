@@ -1,20 +1,29 @@
+<img src="artwork/CH93Shot.png" width="112" height="112" alt="CH93 Shot capture frame">
+
 # CH93 Shot
 
-Native macOS screenshots, screen recording, annotation, editing, and Cloudup.com sharing from the menu bar. Built with SwiftUI, AppKit, ScreenCaptureKit, and Vision. Requires macOS 13.0 or later.
+Capture, mark up, and share screenshots and recordings from the Mac menu bar. CH93 Shot runs on macOS 13 or later. You can use it entirely locally or connect your own storage, including Cloudup.
 
-## Build from source
+## Try it on your Mac
+
+Open `CH93Shot.xcodeproj` in Xcode and press ⌘R. For a local Release build, run these commands in the repository root.
 
 ```bash
-xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Release CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Release -destination 'platform=macOS' -derivedDataPath build/Local CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+open 'build/Local/Build/Products/Release/CH93 Shot.app'
 ```
 
-Move `CH93 Shot.app` to `/Applications`, launch it, and grant Screen Recording permission when prompted. Microphone and Camera permissions are needed only for those recording inputs.
+Grant screen recording access when macOS asks. Enable the microphone or camera only if you use them. Check **Settings → Shortcuts** for conflicts with macOS and other capture tools. Shared builds require separate [signing and notarization](docs/RELEASES.md). Updates are manual.
 
-## Quick Start
+1. Press **⇧⌘4** for an area or **⇧⌘3** for a full screen. Drag the Quick Access card into another app, or open it to annotate.
+2. In **Settings → Capture → General**, choose separate actions for screenshots and recordings. You can pin screenshots, open the video editor after recording, or choose where to save.
+3. Closed a card by mistake? Choose **Reopen Last Closed Capture** from the menu bar while the file is available, or open History with **⇧⌘H**.
 
-1. Press `⇧⌘4` to capture an area or `⇧⌘3` for a fullscreen screenshot.
-2. Use the Quick Access card to copy, annotate, edit, drag, pin, or upload the result.
-3. Open History (`⇧⌘H`) to find and reuse recent screenshots, videos, and GIFs.
+## Share with Cloudup
+
+Select **Settings → Cloud → Cloudup**, connect your account, and choose your preferred link style. Test with a nonsensitive image. To hide private information, leave automatic uploads off, redact the image in Annotate, and press **⌘U** to upload the edited copy.
+
+**Automatic uploads send the original before you can redact it.** This is an opt-in setting for each capture type. Saving a new cloud configuration turns it off. Editing a local copy cannot recall a previously shared link. For providers with web-only deletion, use the provider’s site to delete the upload before clearing its local history entry.
 
 ## Features
 
@@ -35,7 +44,7 @@ Move `CH93 Shot.app` to `/Applications`, launch it, and grant Screen Recording p
 - **Cloud Upload (including Cloudup.com)**
   - Native **Cloudup.com** integration supporting screenshots, GIFs, and recordings up to 200 MB. Sign in with your Cloudup account (exchanging credentials once for a Keychain-stored device token; password is never saved) or an OAuth Bearer token, and pick Share Page (`cloudup.com/i...`), Direct File (`cldup.com/...`), or Stream Page (`cloudup.com/c...`).
   - Also supports AWS S3, Cloudflare R2, Google Drive, imgbb, and custom ShareX-style HTTP uploaders.
-  - Optional **Auto-Upload After Capture** toggles in **Settings -> Cloud** to automatically upload screenshots and/or recordings and copy the share link.
+  - [Cloud settings and upload behavior](docs/CLOUD.md) cover manual sharing, automatic uploads, and provider-specific deletion.
 - **Automations, CLI, and URL Scheme**
   - Build multi-step capture pipelines in **Settings -> Automations** and trigger them via shortcuts, menu bar, Finder Quick Actions, Apple Shortcuts, CLI, or `ch93shot://` URLs.
 
@@ -76,7 +85,7 @@ See [docs/CLI.md](docs/CLI.md) and [docs/SHORTCUTS.md](docs/SHORTCUTS.md) for th
 
 ## Privacy and Security
 
-Captures and recordings stay local unless you upload them. Uploads go directly from your Mac to your configured provider with no relay server and no telemetry. Cloud tokens, API keys, and OAuth credentials are stored in the macOS Keychain.
+Built-in OCR uses Apple Vision on your Mac. Cloud uploads and optional remote OCR send content to the service you choose. A custom automation can also transmit files. Review imported steps before enabling them. See [security and privacy](SECURITY.md).
 
 ## Acknowledgments
 

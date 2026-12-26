@@ -15,8 +15,7 @@
 #   1.33.0-beta.2 + patch -> 1.33.0   1.33.0-beta.2 + minor -> 1.33.0
 #   1.33.0-beta.2 + major -> 2.0.0    2.0.0-beta.1  + major -> 2.0.0
 # Build number is derived deterministically from the target semantic version so
-# parallel master (stable) and beta branches can never collide or invert Sparkle
-# update order:
+# stable builds sort after the corresponding beta builds:
 #   >= 2.4.0 : MAJOR*10_000_000 + MINOR*100_000 + PATCH*1_000 + SLOT
 #              (SLOT = 1..998 for -beta.N, 999 for stable)
 #   2.3.x    : legacy bridge between already-shipped v2.3.0 (255) and
@@ -140,7 +139,7 @@ compute_build_number() {
 
   # Legacy bridge: v2.3.0 shipped as 255 and v2.4.0-beta.1 shipped as 256.
   # Dotted CFBundleVersion keeps 2.3.x strictly between 255 and 256 under
-  # Sparkle's SUStandardVersionComparator so 2.4.0-beta.1 users never downgrade.
+  # the legacy updater so 2.4.0-beta.1 users never downgrade.
   if [ "$major" -eq 2 ] && [ "$minor" -eq 3 ]; then
     if [ "$channel" = "stable" ]; then
       echo "255.${patch}"

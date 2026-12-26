@@ -1,34 +1,6 @@
-# Updates, Diagnostics & Problem Reporting
+# Manual updates and diagnostics
 
-Sparkle-based app updates, local diagnostic logging, crash detection, and the manual problem-report bundle. No telemetry anywhere — logs stay on the user's Mac.
-
-Verified against `CH93Shot/Services/Updates/UpdaterManager.swift`, `CH93Shot/Features/Updates/`, `CH93Shot/Services/Diagnostics/`, `CH93Shot/Features/CrashReport/`, `CH93Shot/Resources/Info.plist`, and `appcast.xml` at HEAD (`v2.3.2`).
-
-## Sparkle updates
-
-```mermaid
-flowchart TD
-    A["UpdaterManager.shared init<br/>(first access)"] --> B["SPUStandardUpdaterController<br/>startingUpdater: true"]
-    B --> C["Sparkle fetches appcast<br/>SUFeedURL"]
-    C --> D{"allowedChannels(for:)"}
-    D -- "updates.channel = beta" --> E["allowed: [beta]<br/>stable + beta items eligible"]
-    D -- "stable (default)" --> F["allowed: []<br/>untagged stable items only"]
-    E --> G["Sparkle presents update"]
-    F --> G
-    G --> H["download / install<br/>(installer launcher service)"]
-```
-
-- `UpdaterManager.shared` (`CH93Shot/Services/Updates/UpdaterManager.swift`) wraps `SPUStandardUpdaterController` (auto-started on first access) and implements `SPUUpdaterDelegate` with lifecycle logging in the `.update` category (appcast load, update found/downloaded/installing, aborts).
-- Feed: `SUFeedURL` = `https://raw.githubusercontent.com/coreyhall93/ch93-shot/master/appcast.xml` (`CH93Shot/Resources/Info.plist`), EdDSA signed via `SUPublicEDKey`; `appcast.xml` lives at the repo root on `master` (serving releases published from both `master` and `stable/X.Y` maintenance branches).
-- Channels: `UpdateChannel { stable, beta }` persisted under `updates.channel` (`PreferencesKeys.updateChannel`); `allowedChannels(for:)` returns `["beta"]` on beta, `[]` on stable. The appcast mixes untagged stable items with `<sparkle:channel>beta</sparkle:channel>` items, so beta users see both, stable users only untagged. Because build numbers are SemVer-deterministic, both upgrade paths (`prev-stable → new-stable` and `beta.N → promoted-stable`) converge cleanly without downgrades.
-- `SUEnableInstallerLauncherService` = true, paired with the mach-lookup entitlements `$(PRODUCT_BUNDLE_IDENTIFIER)-spks` / `-spki` (see [APP_LIFECYCLE.md](APP_LIFECYCLE.md)).
-- Entry points:
-  - Menu bar → Check for Updates → `UpdaterManager.shared.checkForUpdates()`.
-  - Settings → About → Check for Updates button + version/last-checked label directly under the hero branding (`AboutSettingsView.heroSection`); button disables while Sparkle is checking (`CheckForUpdatesView`).
-  - Settings → General → Updates: auto-check / auto-download toggles bound to `SPUUpdater` (`automaticallyChecksForUpdates`, `automaticallyDownloadsUpdates`); each change schedules a TOML sync.
-  - `CheckForUpdatesView` (`CH93Shot/Features/Updates/UpdatesCheckForUpdatesView.swift`) — reusable Sparkle check button.
-- Channel picker: `UpdateChannelSectionView` (`PreferencesUpdateChannelSection.swift`) in Settings → About.
-- Release engineering: see [RELEASES.md](RELEASES.md) and [UPDATE_TESTING.md](UPDATE_TESTING.md).
+Quit CH93 Shot and keep a backup of the old app before replacing it. Use the [package checklist](UPDATE_TESTING.md) for a download or [build from source](BUILD.md). CH93 Shot does not poll a release feed.
 
 ## Diagnostics
 
@@ -50,10 +22,10 @@ flowchart TD
     D --> E["ZipArchiveWriter<br/>(dependency-free zip)"]
     E --> F["ch93shot-problem-report-&lt;yyyyMMdd-HHmmss&gt;.zip<br/>in tmp/CH93ShotProblemReports"]
     F --> G["NSAlert + CrashReportAccessoryView<br/>(draggable zip icon)"]
-    G -- Submit --> H["open https://ch93shot.app/bug-report"]
+    G -- Submit --> H["open https://github.com/coreyhall93/ch93-shot/issues/new"]
 ```
 
-- `CrashReportService.presentAlert()` (`CH93Shot/Features/CrashReport/CrashReportService.swift`): builds the archive, shows an informational alert with a draggable zip accessory (`CrashReportAccessoryView`), Submit opens `https://ch93shot.app/bug-report`.
+- `CrashReportService.presentAlert()` (`CH93Shot/Features/CrashReport/CrashReportService.swift`): builds the archive, shows an informational alert with a draggable zip accessory (`CrashReportAccessoryView`), Submit opens `https://github.com/coreyhall93/ch93-shot/issues/new`.
 - Archive contents: `README.txt` (generated summary) + `diagnostic-logs/ch93shot_*.txt` for every retained log; older archives in the temp folder are cleaned up on each build. `ZipArchiveWriter` is a local dependency-free zip implementation.
 - Entry points:
   - Settings → About → **Report a Bug** (support link, opens GitHub issues directly — no bundle).
@@ -69,7 +41,7 @@ flowchart TD
 
 - [APP_LIFECYCLE.md](APP_LIFECYCLE.md) — scheduler startup, CrashSentinel wiring, entitlements
 - [PREFERENCES.md](PREFERENCES.md) — General/Advanced/About tab settings
-- [RELEASES.md](RELEASES.md) — appcast publishing, signing
-- [UPDATE_TESTING.md](UPDATE_TESTING.md) — testing the update flow
+- [RELEASES.md](RELEASES.md) — signing and notarization
+- [UPDATE_TESTING.md](UPDATE_TESTING.md) — package checks
 - [BUILD.md](BUILD.md) — build/version pipeline
 - [CONFIGURATION.md](CONFIGURATION.md) — TOML sync of update/diagnostic prefs

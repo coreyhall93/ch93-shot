@@ -18,7 +18,7 @@ Read this when changing the CLI itself in the CH93Shot repo. `docs/CLI.md` is th
 | `…/CH93ShotCLIClient/` | Socket connection, `AppLocator`, `AppLauncher`, `CLISession` |
 | `…/CH93ShotCLICore/` | ArgumentParser tree (`CH93ShotCommand`, `Commands/`), `GlobalOptions`, `Output/` (renderer, human-readable text) |
 | `…/CH93ShotCLIDev/` | `ch93shot-dev`, development executable only |
-| `CH93ShotCLI/main.swift` | Xcode target `CH93ShotCLI` → product `ch93shot`, embedded at `CH93Shot.app/Contents/Helpers/ch93shot` |
+| `CH93ShotCLI/main.swift` | Xcode target `CH93ShotCLI` → product `ch93shot`, embedded at `CH93 Shot.app/Contents/Helpers/ch93shot` |
 | `CH93Shot/Services/CommandLine/` | App side: `CLIServer` (registers routes), `CLISocketListener`, `CLIConnection`, `CLIRequestRouter`, `CLIAuthorizationCoordinator`/`Store`, `CLIClientIdentityResolver`, `CLIToolInstaller`, `CLIActivityIndicator`, `Handlers/` |
 | `CH93Shot/Services/Capture/HeadlessCapture/` | `HeadlessCaptureService`, `HeadlessRecordingService` (`record.*`; shares `ScreenRecordingManager` with the toolbar flow), `CaptureTargetResolver`, staging, `AppNameMatcher` |
 | `CH93Shot/Features/CommandLine/` | Approval prompt UI |

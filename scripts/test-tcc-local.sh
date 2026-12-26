@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/test-tcc-local.sh build-v1    # Build, sign, install v1
-#   ./scripts/test-tcc-local.sh build-v2    # Build, sign, replace (simulates Sparkle update)
+#   ./scripts/test-tcc-local.sh build-v2    # Build, sign, replace (simulates local replacement)
 #   ./scripts/test-tcc-local.sh compare     # Build ad-hoc version for comparison
 #
 # Flow:
@@ -14,33 +14,10 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-TEST_DIR="/tmp/test-tcc-ch93shot"
+TEST_DIR="$PROJECT_DIR/build/permission-tests"
 CERT_NAME="CH93Shot Self-Signed"
 ENTITLEMENTS="$PROJECT_DIR/CH93Shot/CH93Shot.entitlements"
-INSTALL_PATH="/Applications/CH93Shot.app"
-
-sign_sparkle_framework() {
-  local app_path="$1"
-  local identity="$2"
-  local sparkle="$app_path/Contents/Frameworks/Sparkle.framework"
-
-  if [ ! -d "$sparkle" ]; then
-    echo "  ⚠️  Sparkle.framework not found, skipping framework signing"
-    return
-  fi
-
-  echo "  → Signing Sparkle components (inside-out)..."
-  [ -d "$sparkle/Versions/B/XPCServices/Installer.xpc" ] && \
-    codesign --force --sign "$identity" -o runtime --timestamp=none "$sparkle/Versions/B/XPCServices/Installer.xpc"
-  [ -d "$sparkle/Versions/B/XPCServices/Downloader.xpc" ] && \
-    codesign --force --sign "$identity" -o runtime --preserve-metadata=entitlements --timestamp=none "$sparkle/Versions/B/XPCServices/Downloader.xpc"
-  [ -f "$sparkle/Versions/B/Autoupdate" ] && \
-    codesign --force --sign "$identity" -o runtime --timestamp=none "$sparkle/Versions/B/Autoupdate"
-  [ -d "$sparkle/Versions/B/Updater.app" ] && \
-    codesign --force --sign "$identity" -o runtime --timestamp=none "$sparkle/Versions/B/Updater.app"
-  [ -d "$sparkle" ] && \
-    codesign --force --sign "$identity" -o runtime --timestamp=none "$sparkle"
-}
+INSTALL_PATH="/Applications/CH93 Shot.app"
 
 build_archive() {
   local version_label="$1"
@@ -82,38 +59,32 @@ sign_and_install() {
   local identity="$2"
   local archive_label="${3:-$version_label}"  # defaults to version_label if not specified
   local archive_path="$TEST_DIR/$archive_label/CH93Shot.xcarchive"
-  local app_path="$TEST_DIR/$version_label/CH93Shot.app"
+  local app_path="$TEST_DIR/$version_label/CH93 Shot.app"
 
   echo "=== Signing ($version_label) with identity: $identity ==="
 
   # Copy from archive
-  rm -rf "$app_path"
-  ditto "$archive_path/Products/Applications/CH93Shot.app" "$app_path"
+  mkdir -p "$TEST_DIR/$version_label"
+  if [[ -e "$app_path" ]]; then
+    echo "A test copy already exists. Move it aside or run the clean command." >&2
+    exit 1
+  fi
+  ditto "$archive_path/Products/Applications/CH93 Shot.app" "$app_path"
 
-  # Sign Sparkle framework
-  sign_sparkle_framework "$app_path" "$identity"
-
-  # Pre-process entitlements: codesign does NOT substitute Xcode variables
-  # like $(PRODUCT_BUNDLE_IDENTIFIER). We must do it manually or Sparkle's
-  # XPC mach-lookup ports won't match (causes error 4005).
-  local bundle_id
-  bundle_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app_path/Contents/Info.plist")
-  local processed="$TEST_DIR/processed-entitlements.plist"
-  sed "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$bundle_id/g" "$ENTITLEMENTS" > "$processed"
-  echo "  → Pre-processed entitlements with bundle ID: $bundle_id"
+  codesign --force --sign "$identity" -o runtime --timestamp=none "$app_path/Contents/Helpers/ch93shot"
 
   # Sign main app
   echo "  → Signing main app bundle..."
   codesign \
     --force \
-    --sign "$identity" \
-    --entitlements "$processed" \
+    --options runtime --sign "$identity" \
+    --entitlements "$ENTITLEMENTS" \
     --timestamp=none \
     "$app_path"
 
   # Verify
   echo "  → Verifying signature..."
-  codesign --verify --deep --strict "$app_path" 2>&1 && echo "  ✅ Signature valid" || echo "  ⚠️  Verification warning (may be ok for self-signed)"
+  codesign --verify --deep --strict "$app_path"
 
   # Show signing info
   echo "  → Signing identity:"
@@ -121,10 +92,10 @@ sign_and_install() {
 
   # Install
   echo "  → Installing to $INSTALL_PATH..."
-  # Kill app if running
-  killall CH93Shot 2>/dev/null || true
-  sleep 1
-  rm -rf "$INSTALL_PATH"
+  if [[ -e "$INSTALL_PATH" || -L "$INSTALL_PATH" ]]; then
+    echo "Move the installed copy out of Applications before testing." >&2
+    exit 1
+  fi
   ditto "$app_path" "$INSTALL_PATH"
 
   echo ""
@@ -158,7 +129,7 @@ case "$cmd" in
     sign_and_install "v1" "$CERT_NAME"
     echo ""
     echo "📋 Next steps:"
-    echo "   1. Open CH93Shot from /Applications"
+    echo "   1. Open CH93 Shot from /Applications"
     echo "   2. Grant Screen Recording permission in System Settings"
     echo "   3. Grant Microphone permission (if prompted)"
     echo "   4. Run: ./scripts/test-tcc-local.sh build-v2"
@@ -170,7 +141,7 @@ case "$cmd" in
     sign_and_install "v2" "$CERT_NAME" "v1"
     echo ""
     echo "📋 Check:"
-    echo "   1. Open CH93Shot from /Applications"
+    echo "   1. Open CH93 Shot from /Applications"
     echo "   2. Verify Screen Recording + Microphone permissions are STILL granted ✅"
     echo "   3. (Optional) Run: ./scripts/test-tcc-local.sh compare"
     ;;
@@ -181,7 +152,7 @@ case "$cmd" in
     sign_and_install "adhoc" "-" "v1"
     echo ""
     echo "📋 Check:"
-    echo "   1. Open CH93Shot from /Applications"
+    echo "   1. Open CH93 Shot from /Applications"
     echo "   2. Observe: permissions are LOST ❌ (expected with ad-hoc)"
     ;;
 
@@ -196,16 +167,16 @@ case "$cmd" in
     echo ""
     echo "Commands:"
     echo "  build-v1   Build, sign with self-signed cert, install as v1"
-    echo "  build-v2   Re-sign and replace (simulates Sparkle update)"
+    echo "  build-v2   Re-sign and replace (simulates local replacement)"
     echo "  compare    Build ad-hoc version to prove permissions are lost"
     echo "  clean      Remove test build artifacts"
     echo ""
     echo "Test flow:"
     echo "  1. ./scripts/test-tcc-local.sh build-v1"
     echo "     → Open app, grant permissions"
-    echo "  2. ./scripts/test-tcc-local.sh build-v2"
+    echo "  2. Quit the app, move it aside, then run ./scripts/test-tcc-local.sh build-v2"
     echo "     → Open app, verify permissions still granted ✅"
-    echo "  3. ./scripts/test-tcc-local.sh compare"
+    echo "  3. Quit the app, move it aside, then run ./scripts/test-tcc-local.sh compare"
     echo "     → Open app, verify permissions are LOST ❌"
     ;;
 esac

@@ -1,161 +1,36 @@
-# Manual Build Guide
+# Build CH93 Shot
 
-Build CH93Shot from source on your local machine.
+Use a current Xcode with the macOS SDK. The deployment target is macOS 13. Open `CH93Shot.xcodeproj`, select the `CH93Shot` scheme, and press ⌘R for a local debug run. Debug builds use `com.coreyhall.ch93shot.debug` and keep their preferences and CLI socket separate.
 
-> If you only need first-time local setup and a basic debug run, start with [DEVELOPMENT.md](DEVELOPMENT.md).
+## Local release build
 
-## Prerequisites
-
-- macOS 13.0+
-- Xcode 15.0+
-- Command Line Tools: `xcode-select --install`
-
-## Quick Build (Xcode)
+Run the following command from the repository root. Xcode resolves the pinned packages on the first build.
 
 ```bash
-open CH93Shot.xcodeproj
+xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Release -destination 'platform=macOS' -derivedDataPath build/Local CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+open 'build/Local/Build/Products/Release/CH93 Shot.app'
 ```
 
-Press ⌘R to build and run.
+An ad hoc build is for this Mac. macOS may ask for screen recording permission again after a rebuild. Quit any installed copy before launching another build with the same bundle ID.
 
-## Regenerate App Icon Assets
-
-After editing `CH93Shot/CH93ShotIcon.icon` in Icon Composer, regenerate the padded macOS asset catalog before building a release:
+## Universal build for signing
 
 ```bash
-brew install imagemagick # one-time dependency if magick is missing
-scripts/generate-app-icon-assets.sh
+xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build/Universal ONLY_ACTIVE_ARCH=NO ARCHS="arm64 x86_64" SWIFT_COMPILATION_MODE=incremental CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 ```
 
-The script renders the `.icon` package with Icon Composer's bundled `ictool`, then centers the rendered artwork in an 832 × 832 px box on a 1024 × 1024 px transparent canvas. This preserves the Icon Composer artwork while keeping Finder/Dock margins consistent with other macOS apps.
+The result is `build/Universal/Build/Products/Release/CH93 Shot.app`. Xcode embeds the `ch93shot` CLI at `Contents/Helpers/ch93shot`. Both executables need to be signed before distribution. Follow [the packaging guide](RELEASES.md).
 
-If you only have a manually exported Icon Composer PNG, use:
+## Checks
 
 ```bash
-scripts/generate-app-icon-assets.sh --source-png /path/to/IconComposerExport.png
+swift test --package-path Packages/CH93ShotCLIKit
+swift tools/localization/CatalogTool.swift verify
+xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot -destination 'platform=macOS' -derivedDataPath build/Local -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO test
 ```
 
-For other projects, copy `scripts/generate-icon-composer-appiconset.sh` and run it directly:
+Some UI and recording tests need an interactive Mac. See [the CI workflow](../.github/workflows/ci.yml) for the current exclusions. The catalog check compares source keys. Run `LocalizationUntranslatedKeyTests` to check the strings Xcode actually embeds.
 
-```bash
-./generate-icon-composer-appiconset.sh /path/to/MyIcon.icon
-```
+## App icon
 
-By default it writes `AppIcon.appiconset` next to the input `.icon` package. To target an existing asset catalog:
-
-```bash
-./generate-icon-composer-appiconset.sh /path/to/MyIcon.icon \
-  --appiconset /path/to/Assets.xcassets/AppIcon.appiconset
-```
-
-## Command Line Build
-
-### Development Build
-
-```bash
-xcodebuild -project CH93Shot.xcodeproj \
-  -scheme CH93Shot \
-  -configuration Debug \
-  -destination "platform=macOS,arch=$(uname -m)" \
-  build
-```
-
-Output: `~/Library/Developer/Xcode/DerivedData/CH93Shot-*/Build/Products/Debug/CH93Shot.app`
-
-### Release Build (Unsigned)
-
-```bash
-xcodebuild -project CH93Shot.xcodeproj \
-  -scheme CH93Shot \
-  -configuration Release \
-  CODE_SIGN_IDENTITY="" \
-  CODE_SIGNING_REQUIRED=NO \
-  CODE_SIGNING_ALLOWED=NO \
-  build
-```
-
-`CODE_SIGNING_ALLOWED=NO` is required: with an empty identity alone, Xcode refuses to sign the embedded `ch93shot` Command Line Tool target ("An empty code signing identity is not valid…").
-
-### Release Archive (Signed)
-
-Requires Apple Developer account.
-
-```bash
-# 1. Create archive
-xcodebuild -project CH93Shot.xcodeproj \
-  -scheme CH93Shot \
-  -configuration Release \
-  archive -archivePath CH93Shot.xcarchive
-
-# 2. Export app bundle
-xcodebuild -exportArchive \
-  -archivePath CH93Shot.xcarchive \
-  -exportPath ./exported_app \
-  -exportOptionsPlist ExportOptions.plist
-```
-
-### The `ch93shot` command line tool
-
-The app embeds the CLI built by the `CH93ShotCLI` target (Command Line Tool, product `ch93shot`, module `CH93ShotCLIMain`, sources in `CH93ShotCLI/` plus the local package `Packages/CH93ShotCLIKit`). The app target depends on it and its **Embed Command Line Tool** Copy Files phase places it at `CH93Shot.app/Contents/Helpers/ch93shot` (Code Sign On Copy). `SKIP_INSTALL = YES` keeps the archive a plain app archive; `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` match the app so `scripts/bump-version.sh` updates both.
-
-- Manual signing (release workflow, `scripts/dry-run-release.sh`, `scripts/test-update-local.sh`) is inside-out without `--deep`, so the helper is signed **after Sparkle and before the app**: `codesign --force --sign "$SIGN_IDENTITY" -o runtime $TIMESTAMP_FLAG "CH93Shot.app/Contents/Helpers/ch93shot"` (`test-update-local.sh` uses its self-signed identity and `--timestamp=none`). The release verify step checks the helper's Team ID and hardened runtime.
-- Package tests run without Xcode: `swift test --package-path Packages/CH93ShotCLIKit` (CI runs it before the Xcode tests).
-- Usage, packaging and PATH: [CLI.md](CLI.md).
-
-### Create DMG
-
-After exporting, create distributable DMG:
-
-```bash
-# Using create-dmg (brew install create-dmg)
-create-dmg \
-  --volname "CH93Shot" \
-  --background "assets/dmg-background.png" \
-  --window-size 660 400 \
-  --icon-size 120 \
-  --icon "CH93Shot.app" 180 170 \
-  --app-drop-link 480 170 \
-  --no-internet-enable \
-  "CH93Shot.dmg" \
-  "./exported_app/CH93Shot.app"
-```
-
-## Build Locations
-
-| Build Type | Location |
-|------------|----------|
-| Debug | `DerivedData/CH93Shot-*/Build/Products/Debug/` |
-| Release | `DerivedData/CH93Shot-*/Build/Products/Release/` |
-| Archive | `./CH93Shot.xcarchive` |
-| Export | `./exported_app/CH93Shot.app` |
-
-## Troubleshooting
-
-### "archive not found" Error
-
-You used `build` instead of `archive`. The `build` command outputs to DerivedData, not `.xcarchive`.
-
-```bash
-# Wrong
-xcodebuild ... build
-xcodebuild -exportArchive -archivePath CH93Shot.xcarchive ...  # Fails!
-
-# Correct
-xcodebuild ... archive -archivePath CH93Shot.xcarchive
-xcodebuild -exportArchive -archivePath CH93Shot.xcarchive ...  # Works!
-```
-
-### Code Signing Issues
-
-For local testing without signing:
-
-```bash
-xcodebuild ... CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO build
-```
-
-### Clean Build
-
-```bash
-xcodebuild -project CH93Shot.xcodeproj -scheme CH93Shot clean
-rm -rf ~/Library/Developer/Xcode/DerivedData/CH93Shot-*
-```
+Edit `artwork/CH93Shot.png` and run `scripts/generate-app-icon-assets.sh` with ImageMagick installed. The script writes ten sizes with the artwork centered inside an 832 × 832 area on a transparent 1024 × 1024 canvas. The menu bar uses a separate monochrome template.

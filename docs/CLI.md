@@ -1,15 +1,14 @@
 # ch93shot Command Line Tool
 
-`ch93shot` lets AI agents, scripts, and terminals capture or record a display, a window, or an area through CH93Shot — no overlay, no clicks — and get back a file path, JSON metadata, and an exit code. It can also run the user's [automations](#automations) (capture → copy / upload → link) and wait for the result. It ships inside the app at `CH93Shot.app/Contents/Helpers/ch93shot`.
+`ch93shot` lets AI agents, scripts, and terminals capture or record a display, a window, or an area through CH93Shot — no overlay, no clicks — and get back a file path, JSON metadata, and an exit code. It can also run the user's [automations](#automations) (capture → copy / upload → link) and wait for the result. It ships inside the app at `CH93 Shot.app/Contents/Helpers/ch93shot`.
 
-Current as of HEAD (`v2.3.2`, build 255.2, macOS 13.0+ deployment target).
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A["agent / terminal"] --> B["ch93shot (CLI)"]
-    B -->|"Unix socket, JSON frames"| C["CH93Shot.app CLIServer"]
+    B -->|"Unix socket, JSON frames"| C["CH93 Shot.app CLIServer"]
     C --> D["CLIAuthorizationCoordinator"]
     D -->|"approved"| E["CLIRequestRouter"]
     E --> F["HeadlessCaptureService"]
@@ -28,25 +27,15 @@ flowchart LR
 
 ## Install
 
-| Channel | How `ch93shot` gets on PATH |
-| --- | --- |
-| Homebrew | The cask links `binary "#{appdir}/CH93Shot.app/Contents/Helpers/ch93shot"`, added by the release workflow from the first stable release that ships the tool |
-| `install.sh` | Links `/usr/local/bin/ch93shot` when that directory is writable; otherwise prints the `sudo ln -sfn …` command. Never replaces a regular file or another tool's live link. Prints `brew reinstall --cask ch93shot` instead when the cask is installed |
-| Settings → Command Line | **Install** creates the link (administrator password only if `/usr/local/bin` is not writable); refused while CH93Shot runs from a DMG or AppTranslocation. **Uninstall** removes only a link to this app's helper. Homebrew-managed links are shown, not changed; a cask install without that link shows **Copy Command** (`brew reinstall --cask ch93shot`) instead of Install |
-| Direct | Agents can always call `/Applications/CH93Shot.app/Contents/Helpers/ch93shot` |
+Choose **Settings → Command Line → Install** to link the bundled helper as `/usr/local/bin/ch93shot`. The app must be in a stable location. Administrator access may be required to write the link. The same pane removes the link. Debug builds use `ch93shot-debug` and a separate socket.
 
-Debug builds (`com.coreyhall.ch93shot.debug`) link `/usr/local/bin/ch93shot-debug` instead (`CommandName`, keyed by bundle ID like the socket), so a development copy never takes the installed app's `ch93shot`. Settings → Command Line in a Debug build only replaces links into `CH93Shot Debug*.app`; a release build replaces any link into a `CH93Shot*.app`, which reclaims a `ch93shot` link made by a Debug build from before the split. `ch93shot doctor` from a Debug helper checks and hints `ch93shot-debug`.
+You can also run the helper directly.
 
-`uninstall.sh` removes `/usr/local/bin/ch93shot` only if it points into a `CH93Shot*.app`.
+```bash
+"/Applications/CH93 Shot.app/Contents/Helpers/ch93shot" --help
+```
 
-### Homebrew and Sparkle
-
-Sparkle replaces the whole bundle at the same path, so the helper updates with the app and every link keeps working. Homebrew only links the helper when it installs or upgrades the cask, so:
-
-- A cask installed before the tool shipped and then updated in-app has no link. `CLIToolInstaller` reports `homebrewLinkMissing` (`Caskroom/ch93shot` exists, the app is named `CH93Shot.app`, no link works) and refuses to link, and `ch93shot doctor` prints the same hint: `brew reinstall --cask ch93shot`. Until a stable release adds the `binary` stanza (Sparkle beta users), link by hand or call the helper's full path.
-- On Intel Macs the cask's link and CH93Shot's own link are both `/usr/local/bin/ch93shot`. The cask's `preflight_steps` removes `$(brew --prefix)/bin/ch93shot` when it is a symlink into an app's `Contents/Helpers/ch93shot`, so `brew install`/`upgrade` never stops at "already a Binary". Anything else there is left alone; on Apple Silicon that path is never CH93Shot's own link.
-- The cask keeps `auto_updates true`, as homebrew-cask requires for Sparkle apps. `brew upgrade` then reinstalls CH93Shot only when the installed bundle is older than the tap, so a user Sparkle already updated never gets the link from it; the hint is `brew reinstall`, which always reruns the cask.
-- `Casks/ch93shot.rb` mirrors [the official cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/s/ch93shot.rb). The release workflow only bumps the local copy and adds `binary`; Homebrew users get the link once a PR adds `binary` (and optionally `preflight_steps`) to homebrew-cask.
+Replacing the app at the same path updates the helper.
 
 ## Commands
 
@@ -257,7 +246,7 @@ Hidden (`shouldDisplay: false`) subcommand CH93Shot hands to Claude Code, Codex 
 | `~/Library/Application Support/CH93Shot/CLI/<bundleID>.sock` | Socket (dir 0700, socket 0600). Falls back to `$(getconf DARWIN_USER_TEMP_DIR)ch93shot-cli/` when the path exceeds 103 bytes |
 | `~/Library/Application Support/CH93Shot/CLI/Captures/` | Staging for headless captures and recordings (0700), outside the temp-capture sweep; files older than 24 h are removed on each capture and at server start |
 
-Debug (`com.coreyhall.ch93shot.debug`) and release builds use separate sockets. The embedded binary finds its own app by resolving its path (`…/CH93Shot.app/Contents/Helpers/ch93shot`, symlinks followed), so a shipped `ch93shot` always talks to the app it came with.
+Debug (`com.coreyhall.ch93shot.debug`) and release builds use separate sockets. The embedded binary finds its own app by resolving its path (`…/CH93 Shot.app/Contents/Helpers/ch93shot`, symlinks followed), so a shipped `ch93shot` always talks to the app it came with.
 
 ## Wire protocol
 
@@ -278,11 +267,11 @@ Debug (`com.coreyhall.ch93shot.debug`) and release builds use separate sockets. 
 
 ```bash
 swift test --package-path Packages/CH93ShotCLIKit
-CH93SHOT_APP_PATH="$PWD/.build/xcode-derived-data/Build/Products/Debug/CH93Shot Debug.app" \
+CH93SHOT_APP_PATH="$PWD/.build/xcode-derived-data/Build/Products/Debug/CH93 Shot Debug.app" \
   swift run --package-path Packages/CH93ShotCLIKit ch93shot-dev doctor
 ```
 
-Or call the helper embedded in a Debug build: `…/CH93Shot Debug.app/Contents/Helpers/ch93shot`, or link it as `ch93shot-debug` from the Debug app's Settings → Command Line → **Install**.
+Or call the helper embedded in a Debug build: `…/CH93 Shot Debug.app/Contents/Helpers/ch93shot`, or link it as `ch93shot-debug` from the Debug app's Settings → Command Line → **Install**.
 
 ## Troubleshooting
 

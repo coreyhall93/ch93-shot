@@ -25,7 +25,7 @@ Scrolling captures pass the routing into `saveProcessedImage(context:)`, so the 
 
 Since milestone 6 the after-capture matrix is stored as two editable **system automations** ("Default after screenshot" / "Default after recording", `AutomationStore.defaultAutomation(for:)`). `PostCaptureActionHandler` no longer decides what happens: its `.standard` branch (`handleScreenshotCapture`, `handleScreenshotCaptures`, `handleVideoCapture`) calls `runDefaultAutomation`, which runs the automation through `AutomationRunner.runDefault` with a `StandardCaptureRunEnvironment`. Model, store, mapping and UI: [`AUTOMATIONS.md`](AUTOMATIONS.md#default-automations-after-capture-milestone-6).
 
-- **Simple mode** (what the matrix can show): steps are exactly copy file → Show Quick Access → Open Annotate for the enabled cells; Save (`saveToExportDirectory`) and **Ask Where to Save** (`askSaveLocation`) are mutually exclusive flags on the source. The matrix UI edits it, one cell at a time. Anything else (other steps, order, disabled steps) is a **custom pipeline**, edited with Settings → Capture → After Capture → **Customize Pipeline…** or Settings → Automations → Default after capture; the matrix then keeps only its Save and Ask Where to Save rows editable for that type, and **Reset to Simple** rebuilds the matrix form while preserving `askSaveLocation`.
+- **Simple mode** applies Copy File and Show Quick Access first. Screenshots can then be pinned or opened in Annotate. Recordings can open in the video editor. The optional upload and copy-link pair requires a configured destination. Use **Customize Pipeline…** to edit a custom sequence. Save and Ask Where to Save are mutually exclusive and remain editable for custom sequences.
 - **Needs review**: an imported custom default pipeline flagged for review runs only its simple matrix form until it is reviewed in the editor.
 - **Runtime flags** (capture path, not settings): `pinToScreen` (inline annotate Pin) inserts a `pin` step before Open Annotate; `skipQuickAccess` (GIF flow, recording toolbars that already added a card) drops Show Quick Access. Both apply to simple and custom pipelines.
 - **Quiet runs**: while the default is simple, the run shows no progress HUD and writes an Activity-log row only on failure (it runs for every capture). A custom pipeline behaves like any automation run (HUD after 1.5 s, logged), invocation `afterCapture`.
@@ -33,25 +33,27 @@ Since milestone 6 the after-capture matrix is stored as two editable **system au
 
 ### Parity and dual-run diagnostics
 
-The default run must equal the legacy matrix handler. Locked by `AutomationSystemDefaultTests.testEveryMatrixCombinationRunsLegacyEffectsInOrder` (all 16 matrix combinations × screenshot / recording × `pinToScreen` × `skipQuickAccess`, against golden effects written out from the legacy handler; also asserts History, preset prepare and quiet run) and `PostCaptureActionHandlerTests` (the automation path next to the legacy executor, including recordings with `skipQuickAccess`). At runtime `PostCaptureActionHandler.logParity` computes what `executeActions` would have done (stored matrix + flags: `AutomationSystemDefault.legacyEffects`) and compares it with the effective automation steps (`runtimeSteps` → `effects(of:)`). A difference logs **"After-capture parity mismatch"** with `captureType`, `legacy`, `automation` and `custom` — `.warning` for a simple pipeline (a bug), `.debug` for a custom one (on purpose).
+`AutomationSystemDefaultTests.testEveryMatrixCombinationRunsLegacyEffectsInOrder` compares all 64 combinations of action flags for each capture type, with both values of `pinToScreen` and `skipQuickAccess`. `PostCaptureActionHandlerTests` also checks the automation path against the legacy executor. Separate tests cover the optional upload and copy-link steps.
 
 `executeActions` (below) is intentionally still in the tree: it is the fallback when no default automation is injected (unit tests) and the dual-run reference. Removing it, the diagnostics and the legacy matrix write-through is gated on one beta without parity-mismatch reports (M6 phase 06).
 
 ## After-Capture Action Matrix
 
-`AfterCaptureAction` (`CH93Shot/Features/Preferences/PreferencesManager.swift`) has 4 cases as of HEAD, each gated per `CaptureType` (`.screenshot`, `.recording`). They are the simple-mode view of the default automations:
+`AfterCaptureAction` in `PreferencesManager.swift` defines six actions. The available actions depend on the capture type.
 
 | Action | Screenshot default | Recording default | Effect |
 | --- | --- | --- | --- |
 | `save` | ON | ON | Chooses export directory vs temp capture directory |
 | `showQuickAccess` | ON | ON | Adds a card to the Quick Access stack |
 | `copyFile` | ON | ON | Copies file/image to the pasteboard |
-| `openAnnotate` | OFF (screenshot only) | n/a | Auto-opens the Annotate editor |
+| `openAnnotate` | OFF | n/a | Opens the Annotate editor |
+| `pin` | OFF | n/a | Pins the screenshot above other windows |
+| `openVideoEditor` | n/a | OFF | Opens the recording for editing |
 
-- **Ask Where to Save** (per capture type, default OFF) sits directly under **Save** in the matrix UI (`PreferencesAfterCaptureAskSaveLocationRow.swift`) but is intentionally **not** an `AfterCaptureAction` case: it is stored on the default automation's `AutomationCaptureSpec.askSaveLocation` (`AutomationStore.isAskSaveLocationEnabled(for:)` / `setAskSaveLocation(_:for:)`). Keeping it off `AfterCaptureAction` preserves backward-compatible `afterCaptureActions` JSON on downgrade and leaves `AutomationSystemDefault.project` and the 16-combination parity suite untouched.
+- **Ask Where to Save** is off by default. It is stored on `AutomationCaptureSpec.askSaveLocation` and shown directly below Save.
 - **Exclusivity invariant**: `askSaveLocation` and `saveToExportDirectory` are mutually exclusive per capture type (`askSaveLocation == true ⇒ saveToExportDirectory == false`), enforced in `AutomationCaptureSpec` (`init` prefers `askSaveLocation`; setting either to `true` clears the other; turning one off never turns the other on). While Ask is on, the mirrored `afterCaptureActions[.save]` is `false`, so `TempCaptureManager.resolveSaveDirectory` and `makeRecordingSavePlan` automatically write the capture to temp, and an older build on downgrade behaves as temp + Quick Access Save.
 - The matrix is stored as `[AfterCaptureAction: [CaptureType: Bool]]` JSON-encoded in `UserDefaults` under the `afterCaptureActions` key via `PreferencesManager`; unset entries fall back to the defaults above. Since M6 the default automations (`automations.systemDefaults`) are the source of truth and mirror into this key on every change (`adoptDefaultAutomationMatrix`); `PreferencesManager.setAction` writes through `AutomationStore.setDefaultMatrixAction`. See [`PREFERENCES.md`](PREFERENCES.md).
-- `AfterCaptureAction.uploadToCloud` was **removed** at commit `dd4ccd5` (with its TOML key `upload_to_cloud`). Cloud upload is now manual-only: Quick Access cards, Annotate, Video Editor, and History surfaces, gated on `CloudManager.isConfigured` plus the `uploadToCloud` Quick Access action configuration. Nothing in `PostCaptureActionHandler` auto-uploads (a custom default pipeline may add an Upload step on purpose). See [`CLOUD.md`](CLOUD.md) and [`CONFIGURATION.md`](CONFIGURATION.md).
+- Manual upload is available in Quick Access, Annotate, Video Editor, and History. The default automation can also upload and copy a link after explicit confirmation for each capture type. See [CLOUD.md](CLOUD.md).
 
 ```mermaid
 flowchart TD

@@ -1,5 +1,5 @@
 name: 🐛 Bug Report
-description: Report a bug or unexpected behavior in CH93Shot
+description: Report a bug or unexpected behavior in CH93 Shot
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -23,7 +23,7 @@ body:
       label: Steps to Reproduce
       description: Steps to reproduce the behavior.
       placeholder: |
-        1. Open CH93Shot
+        1. Open CH93 Shot
         2. Click on '...'
         3. See error
     validations:
@@ -51,15 +51,15 @@ body:
     id: screenshots
     attributes:
       label: Screenshots / Recordings
-      description: If applicable, add screenshots or screen recordings to help explain the issue.
+      description: Use a test capture. Remove private content, cloud links, and credentials before posting.
     validations:
       required: false
 
   - type: input
     id: ch93shot-version
     attributes:
-      label: CH93Shot Version
-      description: Which version of CH93Shot are you using?
+      label: CH93 Shot Version
+      description: Which version of CH93 Shot are you using?
       placeholder: e.g. 1.0.7
     validations:
       required: true
@@ -70,6 +70,8 @@ body:
       label: macOS Version
       description: Which macOS version are you running?
       options:
+        - macOS 27
+        - macOS 26
         - macOS 15 (Sequoia)
         - macOS 14 (Sonoma)
         - macOS 13 (Ventura)
@@ -81,10 +83,9 @@ body:
     id: install-method
     attributes:
       label: Installation Method
-      description: How did you install CH93Shot?
+      description: How did you install CH93 Shot?
       options:
-        - Homebrew
-        - DMG download
+        - ZIP download
         - Shell script
         - Built from source
     validations:

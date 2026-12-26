@@ -8,33 +8,17 @@
 
 set -euo pipefail
 
-APP_NAME="CH93Shot"
-APP_PATH="/Applications/CH93Shot.app"
-FALLBACK_BUNDLE_ID="com.coreyhall.ch93shot"
+APP_NAME="CH93 Shot"
+APP_PATH="/Applications/CH93 Shot.app"
+BUNDLE_ID="com.coreyhall.ch93shot"
 
-# ─── Auto-detect bundle ID from app name ─────────────────────────
-resolve_bundle_id() {
-  local detected=""
-
-  # Method 1: Ask LaunchServices via osascript
-  detected=$(osascript -e "id of app \"$APP_NAME\"" 2>/dev/null || true)
-  if [[ -n "$detected" ]]; then
-    echo "$detected"
-    return
+if [[ -e "$APP_PATH" ]]; then
+  installed_id="$(plutil -extract CFBundleIdentifier raw -o - "$APP_PATH/Contents/Info.plist")"
+  if [[ -L "$APP_PATH" || "$installed_id" != "$BUNDLE_ID" ]]; then
+    echo "Unexpected app at $APP_PATH. Stopping." >&2
+    exit 1
   fi
-
-  # Method 2: Read directly from the .app bundle's Info.plist
-  if [ -d "$APP_PATH" ]; then
-    detected=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Contents/Info.plist" 2>/dev/null || true)
-    if [[ -n "$detected" ]]; then
-      echo "$detected"
-      return
-    fi
-  fi
-
-  # Fallback: hardcoded
-  echo "$FALLBACK_BUNDLE_ID"
-}
+fi
 
 # ─── Resolve installed app version ───────────────────────────────
 resolve_app_version() {
@@ -62,7 +46,6 @@ resolve_app_version() {
   echo ""
 }
 
-BUNDLE_ID=$(resolve_bundle_id)
 APP_VERSION=$(resolve_app_version)
 VERSION_DISPLAY=""
 if [[ -n "$APP_VERSION" ]]; then
@@ -123,10 +106,10 @@ fi
 info "Detected bundle ID: ${BUNDLE_ID}"
 echo ""
 
-# ─── 1. Kill running app ────────────────────────────────────────
-info "Stopping $APP_NAME before resetting permissions..."
-killall "$APP_NAME" 2>/dev/null && success "App stopped" || info "App was not running"
-sleep 1
+if pgrep -x CH93Shot >/dev/null; then
+  echo "Quit CH93 Shot and any running debug build first so you can save your work." >&2
+  exit 1
+fi
 
 # ─── 2. Reset ALL TCC permissions ───────────────────────────────
 echo ""

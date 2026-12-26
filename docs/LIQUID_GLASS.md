@@ -216,13 +216,13 @@ automatic.
 pill and the pill is the app's soft, friendly action shape:
 
 - terminal actions (`Done`, `Save As`, `Apply`, `Cancel` in an action row) and ordinary labelled
-  actions — `Restore`, `Continue`, `Open All Links`, "Check for Updates", the language picker, the
+  actions — `Restore`, `Continue`, `Open All Links`, the language picker, the
   legacy VS button styles;
 - selects and menus that show text (the Annotate zoom picker, the pinned window's zoom menu);
 - selection tracks (the segmented control and its sliding indicator);
 - search fields;
 - filter and tag pills;
-- non-interactive status badges (BETA/STABLE, `Required`, duration chips).
+- non-interactive status badges (`Required`, duration chips).
 
 The last three are strong platform conventions, and a fully round badge cannot be mistaken for the
 button beside it.

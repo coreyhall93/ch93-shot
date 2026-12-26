@@ -5,14 +5,14 @@ Set up CH93Shot for local development and run it from source.
 ## Prerequisites
 
 - macOS 13.0+
-- Xcode 15.0+
+- A current Xcode
 - Command Line Tools: `xcode-select --install`
 
 ## Clone the repository
 
 ```bash
 git clone https://github.com/coreyhall93/ch93-shot.git
-cd CH93Shot
+cd ch93-shot
 ```
 
 ## Open in Xcode
@@ -33,7 +33,7 @@ xcodebuild -project CH93Shot.xcodeproj \
   build
 ```
 
-Output: `~/Library/Developer/Xcode/DerivedData/CH93Shot-*/Build/Products/Debug/CH93Shot.app`
+Output: `~/Library/Developer/Xcode/DerivedData/CH93Shot-*/Build/Products/Debug/CH93 Shot Debug.app`
 
 ## Run the local debug app
 
@@ -42,8 +42,8 @@ Output: `~/Library/Developer/Xcode/DerivedData/CH93Shot-*/Build/Products/Debug/C
 ```
 
 The script builds the Debug app at
-`.build/xcode-derived-data/Build/Products/Debug/CH93Shot Debug.app`. This local
-build uses app name `CH93Shot Debug` and bundle ID `com.coreyhall.ch93shot.debug`
+`.build/xcode-derived-data/Build/Products/Debug/CH93 Shot Debug.app`. This local
+build uses app name `CH93 Shot Debug` and bundle ID `com.coreyhall.ch93shot.debug`
 so macOS Privacy permissions stay separate from the published `CH93Shot` app.
 The helper targets the host architecture explicitly to avoid Xcode's multiple-
 destination warning; set `DESTINATION` to override it when needed.
@@ -57,7 +57,7 @@ tccutil reset Accessibility com.coreyhall.ch93shot.debug
 ```
 
 If System Settings still shows the old `CH93Shot` label for the debug bundle,
-quit System Settings, run the reset commands above, launch `CH93Shot Debug` again,
+quit System Settings, run the reset commands above, launch `CH93 Shot Debug` again,
 then grant permissions from the fresh prompt/list entry.
 
 ## Run tests
@@ -154,7 +154,7 @@ The summary reports, per phase:
 - From `top`: CH93Shot and WindowServer CPU.
 - From `sample`: the main-thread share in `NSHostingView.layout`, and the idle share.
 
-Timings depend on the machine, the display refresh rate and the Debug build. Compare runs on one machine with the same flags, and take the median of several runs. The counters do not depend on the device. The script stops any running `CH93Shot Debug` build; a release `CH93Shot.app` is left alone.
+Timings depend on the machine, the display refresh rate and the Debug build. Compare runs on one machine with the same flags, and take the median of several runs. The counters do not depend on the device. The script stops any running `CH93 Shot Debug` build; a release `CH93 Shot.app` is left alone.
 
 Xcode's build service can wedge on its toolchain probe: `clang -v -E -dM` blocks writing to a pipe that `SWBBuildService` never drains, and the build hangs with no output. The script kills just that probe once it outlives 10 seconds, and the build then continues. Do the same by hand for any other `xcodebuild` that stalls there:
 
@@ -165,4 +165,4 @@ pkill -f "clang -v -E -dM"
 ## Related docs
 
 - For archive, export, and DMG packaging commands, see [BUILD.md](BUILD.md).
-- For release and appcast workflow, see [RELEASES.md](RELEASES.md).
+- For signing and distribution, see [RELEASES.md](RELEASES.md).

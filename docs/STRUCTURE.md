@@ -19,7 +19,7 @@ Separated feature docs cover each runtime area in depth:
 - [`PREFERENCES.md`](PREFERENCES.md) — Settings tabs, preference storage, defaults
 - [`APP_LIFECYCLE.md`](APP_LIFECYCLE.md) — Launch sequence, onboarding, menu bar bootstrap
 - [`LIQUID_GLASS.md`](LIQUID_GLASS.md) — Liquid Glass architecture, 4-layer composite model, buttons, segments, custom views
-- [`UPDATES.md`](UPDATES.md) — Sparkle updater, channels, release flow
+- [`UPDATES.md`](UPDATES.md) — Manual updates and diagnostics
 - [`CLI.md`](CLI.md) — `ch93shot` command line tool: commands, JSON output, approval, socket, packaging
 
 ## Runtime Map
@@ -61,7 +61,6 @@ flowchart LR
         KS["KeyboardShortcutManager"]
         CL["CloudManager"]
         CFG["CH93ShotConfigurationService + AutoImporter + SyncCoordinator"]
-        UP["UpdaterManager"]
         DG["DiagnosticLogger + CrashSentinel"]
         DI["DesktopIconManager"]
         CLI["CLIServer + CLIAuthorizationCoordinator"]
@@ -84,7 +83,6 @@ flowchart LR
     D --> F
     D --> G
     D --> KS
-    D --> UP
     F --> CFG
     C --> DG
 
@@ -150,7 +148,7 @@ Packages/
     Tests/
 
 CH93ShotCLI/
-  main.swift                   # CH93ShotCLI tool target → CH93Shot.app/Contents/Helpers/ch93shot
+  main.swift                   # CH93ShotCLI tool target → CH93 Shot.app/Contents/Helpers/ch93shot
 
 CH93Shot/
   App/
@@ -172,7 +170,6 @@ CH93Shot/
     Recording/
     Shortcuts/
     Splash/
-    Updates/
     VideoEditor/
 
   Services/
@@ -209,7 +206,6 @@ CH93Shot/
       SystemNotificationService.swift
     Security/
     Shortcuts/
-    Updates/
     Wallpaper/
 
   Shared/
@@ -274,7 +270,6 @@ CH93ShotUITests/
 | `Features/Preferences/` | General, Capture, Quick Access, Shortcuts, Permissions, History storage/retention, Cloud, Advanced, About tabs |
 | `Features/Shortcuts/` | Keyboard shortcut cheat-sheet overlay |
 | `Features/Automations/` | Automation model, store, runner + step handlers, Settings → Automations (see [`AUTOMATIONS.md`](AUTOMATIONS.md)). Subfolders: `Models/` (incl. `AutomationSystemDefaults`, `AutomationAIConfigs`), `Engine/` (incl. `StandardCaptureRunEnvironment`), `Steps/` (incl. `AutomationAISteps`), `Services/`, `Settings/` (incl. `AutomationSystemDefaultViews`), `Sharing/` (`.ch93shotautomation` codec, gallery, import sheet), `Triggers/`, `UI/` |
-| `Features/Updates/` | Sparkle menu binding and update UI bridge |
 | `Features/CrashReport/` | Crash report prompt and diagnostics UX |
 | `Features/CommandLine/` | Approval prompt for apps using the `ch93shot` command |
 
@@ -295,7 +290,6 @@ CH93ShotUITests/
 | `Services/Security/` | Keychain storage for custom OCR endpoint API keys (`OCRKeychainStore`) |
 | `Services/Shortcuts/` | Global shortcuts, conflict detection, system shortcut checks |
 | `Services/Diagnostics/` | Crash sentinel, logs, toasts, cleanup |
-| `Services/Updates/` | Sparkle updater bootstrap |
 | `Services/Wallpaper/` | Desktop icon and wallpaper helpers used by capture/editor UX |
 | `Services/Appearance/` | Theme and appearance mode management |
 | `Shared/Localization/` | Shared localization helpers for AppKit, service copy, alerts, toasts, and display labels |
@@ -423,7 +417,6 @@ Directory structure mirrors the app: `CH93ShotTests/Services/Cloud/AWSV4SignerTe
 
 ### Key Constraints
 
-- Test target needs its own entitlements (copy `CH93Shot.entitlements`, drop Sparkle keys).
 - Use `UserDefaults(suiteName: "CH93ShotTests")` to isolate test state.
 - `@MainActor` singletons (`TempCaptureManager.shared`) require `@MainActor` test methods.
 - `SCShareableContent`/`SCStream` cannot be mocked — test capture logic through `CaptureOutputNaming` and `PostCaptureActionHandler` instead.
@@ -454,7 +447,7 @@ Directory structure mirrors the app: `CH93ShotTests/Services/Cloud/AWSV4SignerTe
 
 ## Current Behavior Clarifications
 
-- Cloud upload is manual-only. The `AfterCaptureAction.uploadToCloud` after-capture option was removed (commit `dd4ccd5`), so nothing auto-uploads inside `PostCaptureActionHandler`. Manual upload entry points live in Quick Access cards, Annotate, Video Editor, and History; they show when `CloudManager.isConfigured` is true, and Quick Access / editor surfaces additionally require the `uploadToCloud` action to be enabled in `QuickAccessActionConfigurationStore` (Preferences → Quick Access → Quick Actions).
+- Manual upload is available in Quick Access, Annotate, Video Editor, and History. The default automation can also upload and copy a link after explicit confirmation for each capture type. See [CLOUD.md](CLOUD.md).
 - Quick Access can outlive the original capture location: saved captures stay in the export folder, temp captures are deleted when dismissed unless the user explicitly saves them, a history record exists, or the pasteboard still references the file (reclaimed by launch-time orphan cleanup instead).
 - Two-finger swipe-to-dismiss is scoped to the Quick Access preview card and follows the same side-aware dismiss direction as mouse swipe: rightward on right-side panels, leftward on left-side panels.
 - Committed screenshot annotations are stored as sidecar packages in Application Support. History/Quick Access restore uses those packages to reopen editable annotations after the rendered screenshot has been saved, while delete, clear-history, retention sweep, and temp-to-export save paths remove or move sidecars with the source file.

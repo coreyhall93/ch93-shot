@@ -4,14 +4,11 @@ Bring-your-own-storage cloud uploads for captures: AWS S3, Cloudflare R2, Google
 
 Verified against `CH93Shot/Services/Cloud/`, `CH93Shot/Features/Preferences/Components/PreferencesCloud*.swift`, and upload call sites at HEAD (`v2.3.2`).
 
-## Current state (as of `dd4ccd5`)
+## Sharing a capture
 
-- The after-capture **auto-upload** preference (`AfterCaptureAction.uploadToCloud`) was removed at `dd4ccd5`.
-- Uploads are **manual-only**, from:
-  - **Quick Access card** — `.uploadToCloud` action, default `bottomTrailing` slot (`QuickAccessActionKind.defaultAssignments`).
-  - **Annotate** — bottom-bar button + ⌘U (`AnnotateShortcutManager.defaultCloudUpload`); re-upload on save/copy uploads the new render, then deletes the old cloud object in the background (`AnnotateWindowController`, `oldCloudKey` cleanup).
-  - **Video Editor** — bottom-bar button (label flips to "Re-upload" once a `cloudKey` exists; overwrite path) + post-export upload offer via `.videoEditorCloudUpload` notification (`VideoEditorWindowController` guards).
-  - **History** — context menu (`HistoryContextMenu`, gated on `CloudManager.shared.isConfigured`).
+- **Quick Access**, **History**, and **Video Editor** can upload the current file. Annotate (⌘U) prepares a rendered copy of the current edit. If rendering fails, the editor stays open and the original is never substituted. An older public link may remain accessible.
+- **Settings → Capture → General** and **Settings → Cloud** expose the same opt-in upload and copy-link steps. Confirm the destination separately for screenshots and recordings. The original is sent before editing or redaction. Saving the cloud configuration turns off automatic sharing. Manage custom steps in Automations.
+
 - **Automations** — the `upload` step ([AUTOMATIONS.md](AUTOMATIONS.md)) uploads the current file (the capture, or its transformed working copy) and a following `copyLink` step copies it as URL, Markdown, HTML, BBCode or a custom template. Failures fall back to copying the file and showing a Quick Access card; the failure notification has a Retry button. (Milestone 1's combined `uploadAndCopyLink` step migrates to the pair.)
 - `CloudShareService` (`CH93Shot/Services/Cloud/CloudShareService.swift`) is the shared upload-and-share path for the Quick Access card and automations: scoped file access, `CloudManager.upload`, background delete of a replaced key, link text, pasteboard write.
 - Editor/card entry points are gated on `CloudManager.shared.isConfigured` **and** `QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud)` (Quick Access action customization can hide the action).
@@ -41,7 +38,7 @@ flowchart LR
 - `S3CloudProvider`: pure-Foundation SigV4 signing (`AWSV4Signer`), path-style URLs, multipart above 50 MB (`S3MultipartUploader.multipartThreshold`, 10 MB parts), optional custom domain for public URLs. Objects live under the `ch93shot/` prefix, named by the share link style (`CloudShareLinkStyle`): `ch93shot/<timestamp>-<8 hex>-<name>.<ext>` for `descriptive` (default), `ch93shot/<12 random base62 characters>.<ext>` for `short`. Names and extensions are reduced to URL-safe ASCII, and a long name is cut so the key stays within the 1,024 bytes S3 and R2 accept. Lifecycle rule ID `ch93shot-auto-expire`.
 - `R2CloudProvider`: thin wrapper over S3 with `region = "auto"` and the account endpoint.
 - `GoogleDriveCloudProvider`: OAuth desktop flow via `GoogleDriveOAuthService` (NWListener loopback on `127.0.0.1`), uploads into a named folder (default `CH93Shot`, cached folder ID), multipart for ≤5 MB else resumable, sets anyone-with-link reader permission. Lifecycle/expiration **unsupported** (`setExpiration`/`removeExpiration` are no-ops) → expire time forced to permanent for this provider.
-- `CloudupCloudProvider`: uploads screenshots, GIFs, and screen recordings (up to 200 MB) to `cloudup.com` via `https://api.cloudup.com`. Supports Cloudup account sign-in (exchanging email/username + password once at `POST /app/login` for a 100-character app token + device fingerprint stored in Keychain; the password is never saved) as well as OAuth 2.0 Bearer tokens (`POST /items` -> presigned S3 `PUT` -> `PATCH /items/{id}`). Copies the user's preferred link style (`share_page` `cloudup.com/{uid}`, `direct_link` `cldup.com/{remote}`, or `stream_page` `cloudup.com/{streamUID}`).
+- `CloudupCloudProvider` supports screenshots, GIFs, and recordings up to 200 MB. Legacy account sign-in exchanges the password for a Keychain-backed device token. OAuth uses a bearer token, validates the account, and creates a stream before uploading an item. Choose a share page, direct file, or stream page as the clipboard link. Manage Cloudup items on the web.
 - `ImgbbCloudProvider`: one multipart `POST https://api.imgbb.com/1/upload` per image. The API key and optional `expiration` (seconds, from `CloudExpireTime`; omitted for permanent) go in the form body, never the URL. Images only (`image/*`) and at most 32 MB (`ImgbbCloudProvider.maxFileSize`); videos and larger files are rejected before any request with `CloudError.unsupportedFileType` / `.fileTooLarge`. The public URL is imgbb's direct link (`data.url`), the history key is `data.id`, and `data.delete_url` is stored as the record's `deleteURL`. imgbb can't overwrite, so `existingKey` is ignored and every re-upload is a new link. There is no delete API: `delete(key:)`, `setExpiration` and `removeExpiration` are no-ops. Save & Test posts the key with no image: error code 100 means a bad key, and the "empty upload source" error (code 130) means imgbb accepted the key, so validation never creates an image. Any other answer (rate limit, outage) fails the test. Cancelling the upload task cancels the request. Re-uploads from Annotate, Quick Access and Video Editor keep the old imgbb history row (`deleteByKey` skips imgbb), because it holds the only link to that image's delete page. `CloudProviderType.usesObjectStorage` is false for imgbb and Google Drive, which hides usage stats and share link style and skips lifecycle rules.
 - `CloudManager` (`CloudManager.swift`): facade — non-secret config in UserDefaults (`cloud.*` keys), secrets in Keychain, upload orchestration with `isUploading`/`uploadProgress`, history record insert, thumbnail generation (200 px max-dimension JPEG in `Application Support/CH93Shot/thumbnails/<recordUUID>.jpg`; video uploads get frame thumbnails).
 
@@ -73,8 +70,8 @@ flowchart LR
 - `CloudUploadHistoryWindowController` (`PreferencesCloudUploadHistoryView.swift`): 1040×680 floating panel (`panelSize`).
 - Open via: menu bar → Cloud Uploads (enabled only when `CloudManager.isConfigured`), ⇧⌘L, `ch93shot://open/cloud-uploads`.
 - Browse / search / filter (status active-expired, provider, expire time) / sort.
-- Per-card actions: copy link, open URL, delete (`CloudManager.deleteFromCloud` — verifies the upload destination fingerprint, deletes cloud object + history record + thumbnail), and context-menu **Remove from History** (`CloudManager.removeFromHistoryOnly` — removes a local record and its thumbnail without touching cloud storage, useful for legacy rows or uploads from another bucket/account). imgbb and custom uploader records have no delete API: delete opens the stored `deleteURL` page in the browser, where the user confirms, and removes the local record.
-- Clear-all: **Delete from cloud and clear** vs **Clear history only**. Bulk delete pins the active provider and destination for the whole run, removes only records whose remote delete succeeded, and keeps failures, foreign/legacy records, concurrent new uploads, and web-only (`imgbb` / `custom_http`) records (with a notice when web-only items remain so their delete links are not lost).
+- Each card lets you copy or open the link. Where the provider supports deletion, CH93 Shot checks the stored destination before deleting. For a web-only provider, opening its management page keeps the local record and link. **Remove from History** affects only the local record.
+- Clear-all: **Delete from cloud and clear** vs **Clear history only**. Bulk delete pins the active provider and destination for the whole run, removes only records whose remote delete succeeded, and keeps failures, foreign/legacy records, concurrent new uploads, and web-only records, including Cloudup (with a notice when web-only items remain so their delete links are not lost).
 - No upload button inside the window — uploads originate from capture surfaces only.
 
 ## Upload history storage
@@ -108,7 +105,7 @@ ShareX-style uploader to any HTTP endpoint (issue #600). Code in `CH93Shot/Servi
 
 ## Related docs
 
-- [PREFERENCES.md](PREFERENCES.md) — Cloud tab + after-capture matrix (auto-upload removal)
+- [PREFERENCES.md](PREFERENCES.md) — Cloud tab + after-capture matrix
 - [SHORTCUTS.md](SHORTCUTS.md) — ⇧⌘L and `ch93shot://open/cloud-uploads`
 - [QUICK_ACCESS.md](QUICK_ACCESS.md) — card action slots
 - [ANNOTATE.md](ANNOTATE.md) — ⌘U upload + re-upload flow

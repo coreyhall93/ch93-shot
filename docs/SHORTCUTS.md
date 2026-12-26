@@ -208,6 +208,7 @@ Dispatch: AppleEvent `kAEGetURL` → `AppDelegate` (queued pre-launch) → `AppC
 | `ch93shot://open/video-editor` | Open empty Video Editor |
 | `ch93shot://open/cloud-uploads` | Toggle Cloud Uploads window |
 | `ch93shot://open/history` | Toggle History panel |
+| `ch93shot://restore-recently-closed` | Reopen the last dismissed Quick Access card if the file still matches. No capture actions run again. |
 | `ch93shot://tools/pick-color` | Pick Color (aliases `pick-color`, `color-picker`) |
 | `ch93shot://tools/measure` | Measure Screen / Screen Ruler (aliases `tools/ruler`, `measure`, `ruler`, `screen-ruler`, `measure-screen`) |
 | `ch93shot://show/shortcuts` | Toggle shortcut cheat sheet |

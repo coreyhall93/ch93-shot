@@ -18,7 +18,7 @@ Flow-first entrypoint for humans and agents working in CH93Shot. Docs are separa
 | [`LIQUID_GLASS.md`](LIQUID_GLASS.md) | Liquid Glass architecture, 4-layer composite model, buttons, segments, and custom views |
 | [`PREFERENCES.md`](PREFERENCES.md) | Settings tabs reference, after-capture matrix, preferences storage pattern |
 | [`SHORTCUTS.md`](SHORTCUTS.md) | Global/overlay/annotate shortcuts, conflict detection, `ch93shot://` URL scheme |
-| [`UPDATES.md`](UPDATES.md) | Sparkle updates and channels, diagnostics logging, problem reporting |
+| [`UPDATES.md`](UPDATES.md) | Manual updates, diagnostics logging, problem reporting |
 | [`LOCALIZATION.md`](LOCALIZATION.md) | Localization architecture, catalog ownership, verification |
 | [`CONFIGURATION.md`](CONFIGURATION.md) | TOML export/import schema, sync, security boundaries |
 | [`CLI.md`](CLI.md) | `ch93shot` command line tool: commands, JSON output, exit codes, approval, socket, packaging |
@@ -50,8 +50,8 @@ Flow-first entrypoint for humans and agents working in CH93Shot. Docs are separa
 | Doc | Covers |
 | --- | --- |
 | [`BUILD.md`](BUILD.md) | Archive, export, and DMG packaging commands |
-| [`RELEASES.md`](RELEASES.md) | Release and appcast workflow |
-| [`UPDATE_TESTING.md`](UPDATE_TESTING.md) | Local Sparkle update test harness |
+| [`RELEASES.md`](RELEASES.md) | Signing and notarization |
+| [`UPDATE_TESTING.md`](UPDATE_TESTING.md) | Distribution checklist |
 | [`SELF_SIGNED_CERT.md`](SELF_SIGNED_CERT.md) | Local signing setup |
 
 ## Product Flow Map
@@ -67,7 +67,7 @@ flowchart TD
     E --> F["Status bar menu + global shortcuts"]
     F --> G["Screenshot / OCR / Cutout / Scrolling capture"]
     F --> H["Recording"]
-    F --> I["Tools: Annotate, Video Editor, Cloud Uploads, Preferences, Updates"]
+    F --> I["Tools: Annotate, Video Editor, Cloud Uploads, Preferences"]
 
     G --> J["ScreenCaptureViewModel"]
     H --> K["RecordingCoordinator"]
@@ -90,7 +90,7 @@ flowchart TD
     Q --> U["Video Editor"]
     Q --> V["Cloud upload"]
 
-    I --> W["PreferencesManager + Theme + Shortcuts + Cloud + Sparkle"]
+    I --> W["PreferencesManager + Theme + Shortcuts + Cloud"]
 ```
 
 ## Agent Reading Order
@@ -110,12 +110,12 @@ flowchart TD
 - Updates, diagnostics, problem reports: `UPDATES.md`
 - Tests: `STRUCTURE.md` → `DEVELOPMENT.md`
 - Localization or user-facing copy: `LOCALIZATION.md` → the feature doc for the affected flow
-- Build, release, updater: `DEVELOPMENT.md` → `BUILD.md` → `RELEASES.md` → `UPDATE_TESTING.md`
+- Build, release, verification: `DEVELOPMENT.md` → `BUILD.md` → `RELEASES.md` → `UPDATE_TESTING.md`
 
 ## Current Behavior Notes
 
 - `AfterCaptureAction.save` decides whether captures go straight to the export folder or into `~/Library/Application Support/CH93Shot/Captures/` as temp files; **Ask Where to Save** (`askSaveLocation`, mutually exclusive with Save per capture type) writes to temp and opens a Save panel to name and move each capture before post-capture steps run. Details in `POST_CAPTURE.md`.
-- Cloud upload is **manual-only** since commit `dd4ccd5` removed the after-capture auto-upload preference. Manual entry points: Quick Access card, Annotate (`⌘U`), Video Editor, History — enabled via the `uploadToCloud` Quick Access action (Preferences → Quick Access → Quick Actions) and gated on `CloudManager.isConfigured`. Details in `CLOUD.md`.
+- Share a capture from Quick Access, Annotate (⌘U), Video Editor, or History. Automatic uploads require a configured provider and confirmation for the capture type. See [CLOUD.md](CLOUD.md).
 - GIF recording flow first creates a video, inserts it into Quick Access, converts it, then swaps the card to the GIF output. Details in `RECORDING.md`.
 - Quick Access cards can be dismissed with the visible dismiss action, mouse swipe, or an optional two-finger horizontal swipe on the preview card. Details in `QUICK_ACCESS.md`.
 - Annotate and Video Editor temporarily elevate CH93Shot from accessory mode to regular app mode so the editor windows appear in Dock and Cmd+Tab.
@@ -124,7 +124,7 @@ flowchart TD
 - Full Annotate drag-to-app closes the editor by default. Settings → Annotate → `Close after drop` can be turned off to keep the editor session alive after sharing a rendered copy; `Reactivate after drop` controls whether that preserved editor is activated after drop.
 - During recording, the menu bar item stays menu-first instead of left-click-to-stop. It shows the live timer, keeps Preferences reachable, and temporarily excludes the Settings window from own-app recordings when needed. Details in `RECORDING.md`.
 - URL Scheme automation triggers via `ch93shot://` deep links can be disabled under Settings → Advanced → URL Scheme integration (enabled by default). When disabled, incoming automation requests are logged and ignored. Full route table in `SHORTCUTS.md`.
-- The `ch93shot` command (`CH93Shot.app/Contents/Helpers/ch93shot`) captures without interaction for agents and scripts. Command line access is on by default (Settings → Command Line); every command except `status` needs the calling app to be approved once, and headless captures never reach Quick Access, the clipboard, or history. Details in `CLI.md`.
+- The `ch93shot` command (`CH93 Shot.app/Contents/Helpers/ch93shot`) captures without interaction for agents and scripts. Command line access is on by default (Settings → Command Line); every command except `status` needs the calling app to be approved once, and headless captures never reach Quick Access, the clipboard, or history. Details in `CLI.md`.
 - Settings → Advanced exports and imports portable TOML preferences at `~/.config/ch93shot/config.toml`; folder access is granted once (onboarding config step or Settings → Advanced), background sync is debounced and signature-guarded, and valid direct edits apply on next launch. Details in `CONFIGURATION.md`.
 
 If one of these behaviors changes, update this file, the owning feature doc, [`STRUCTURE.md`](STRUCTURE.md), and the root [`README.md`](../README.md) in the same change.
