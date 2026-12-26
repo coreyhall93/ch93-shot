@@ -76,30 +76,32 @@ final class QuickAccessGestureCharacterizationTests: XCTestCase {
 
     XCTAssertEqual(
       resolver.resolveEnd(translation: 81, velocity: 0, isActionEnabled: allEnabled),
-      .perform(.dismiss, hidesCard: true)
+      .perform(.dismiss, direction: .right, hidesCard: true)
     )
     XCTAssertEqual(
       resolver.resolveEnd(translation: -81, velocity: 0, isActionEnabled: allEnabled),
-      .perform(.copy, hidesCard: false)
+      .perform(.copy, direction: .left, hidesCard: false)
     )
   }
 
-  func testResolveEnd_firesOnFlickVelocityAndUsesTranslationForDirection() {
+  func testResolveEnd_flickDirectionComesFromVelocity() {
     let resolver = resolver(left: .copy, right: .dismiss)
 
     XCTAssertEqual(
-      resolver.resolveEnd(translation: 10, velocity: 301, isActionEnabled: allEnabled),
-      .perform(.dismiss, hidesCard: true)
-    )
-    // Direction comes from the translation sign, not the velocity sign.
-    XCTAssertEqual(
       resolver.resolveEnd(translation: 10, velocity: -301, isActionEnabled: allEnabled),
-      .perform(.dismiss, hidesCard: true)
+      .perform(.copy, direction: .left, hidesCard: false)
     )
-    // Zero translation with a fast flick resolves to the left action.
+    XCTAssertEqual(
+      resolver.resolveEnd(translation: -10, velocity: 301, isActionEnabled: allEnabled),
+      .perform(.dismiss, direction: .right, hidesCard: true)
+    )
     XCTAssertEqual(
       resolver.resolveEnd(translation: 0, velocity: 400, isActionEnabled: allEnabled),
-      .perform(.copy, hidesCard: false)
+      .perform(.dismiss, direction: .right, hidesCard: true)
+    )
+    XCTAssertEqual(
+      resolver.resolveEnd(translation: 0, velocity: -400, isActionEnabled: allEnabled),
+      .perform(.copy, direction: .left, hidesCard: false)
     )
   }
 
@@ -118,7 +120,7 @@ final class QuickAccessGestureCharacterizationTests: XCTestCase {
     )
     XCTAssertEqual(
       resolver.resolveEnd(translation: -200, velocity: 0, isActionEnabled: { $0 != .uploadToCloud }),
-      .perform(.dismiss, hidesCard: true)
+      .perform(.dismiss, direction: .left, hidesCard: true)
     )
   }
 
@@ -153,14 +155,14 @@ final class QuickAccessGestureCharacterizationTests: XCTestCase {
       let hiding = resolver(left: nil, right: action, hideCardWhenWindowOpen: true)
       XCTAssertEqual(
         hiding.resolveEnd(translation: 120, velocity: 0, isActionEnabled: allEnabled),
-        .perform(action, hidesCard: expectedWhenHidingOpenWindows[action]!),
+        .perform(action, direction: .right, hidesCard: expectedWhenHidingOpenWindows[action]!),
         "\(action) with hideCardWhenWindowOpen"
       )
 
       let keeping = resolver(left: action, right: nil, hideCardWhenWindowOpen: false)
       XCTAssertEqual(
         keeping.resolveEnd(translation: -120, velocity: 0, isActionEnabled: allEnabled),
-        .perform(action, hidesCard: expectedWhenKeepingOpenWindows[action]!),
+        .perform(action, direction: .left, hidesCard: expectedWhenKeepingOpenWindows[action]!),
         "\(action) without hideCardWhenWindowOpen"
       )
     }

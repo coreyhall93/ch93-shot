@@ -50,7 +50,7 @@ final class QuickAccessEdgePeekTests: XCTestCase {
 
     XCTAssertEqual(
       resolver.resolveEnd(translation: 120, velocity: 0, isActionEnabled: allEnabled),
-      .perform(.dismiss, hidesCard: true)
+      .perform(.dismiss, direction: .right, hidesCard: true)
     )
   }
 
@@ -62,7 +62,7 @@ final class QuickAccessEdgePeekTests: XCTestCase {
     // Away from the edge still runs that side's action.
     XCTAssertEqual(
       resolver.resolveEnd(translation: -120, velocity: 0, isActionEnabled: allEnabled),
-      .perform(.copy, hidesCard: false)
+      .perform(.copy, direction: .left, hidesCard: false)
     )
   }
 
@@ -72,7 +72,7 @@ final class QuickAccessEdgePeekTests: XCTestCase {
     XCTAssertEqual(resolver.resolveEnd(translation: -120, velocity: 0, isActionEnabled: allEnabled), .collapse)
     XCTAssertEqual(
       resolver.resolveEnd(translation: 120, velocity: 0, isActionEnabled: allEnabled),
-      .perform(.copy, hidesCard: false)
+      .perform(.copy, direction: .right, hidesCard: false)
     )
   }
 

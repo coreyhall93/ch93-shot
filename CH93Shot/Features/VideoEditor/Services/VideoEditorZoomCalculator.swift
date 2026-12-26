@@ -214,12 +214,12 @@ nonisolated enum ZoomCalculator {
       return (scale: 1.0, offset: .zero)
     }
 
-    // Keep preview translation mathematically aligned with export crop+scale mapping.
-    // With scaleEffect applied before offset, translation must be proportional to zoomLevel.
-    let offsetX = (center.x - 0.5) * viewSize.width * zoomLevel
-    let offsetY = (center.y - 0.5) * viewSize.height * zoomLevel
-
-    return (scale: zoomLevel, offset: CGSize(width: -offsetX, height: -offsetY))
+    let crop = calculateCropRect(center: center, zoomLevel: zoomLevel, frameSize: viewSize)
+    let offset = CGSize(
+      width: (viewSize.width / 2 - crop.midX) * zoomLevel,
+      height: (crop.midY - viewSize.height / 2) * zoomLevel
+    )
+    return (scale: zoomLevel, offset: offset)
   }
 
   // MARK: - Segment Utilities

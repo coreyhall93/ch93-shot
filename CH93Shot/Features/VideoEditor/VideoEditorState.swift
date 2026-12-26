@@ -1915,7 +1915,7 @@ final class VideoEditorState: ObservableObject {
         timelineBookmarks = savedBookmarks.filter { $0.isFinite && $0 >= 0 }.sorted()
       }
       if let savedTextOverlays = sessionData.textOverlays {
-        textOverlays = savedTextOverlays.map { $0.clamped(to: max(structuralDuration, 0.2)) }
+        textOverlays = savedTextOverlays.map { $0.clamped(to: structuralDuration) }
       }
     } else {
       zoomSegments = []
@@ -3773,10 +3773,7 @@ final class VideoEditorState: ObservableObject {
       }
     }
 
-    let newDuration = max(
-      VideoEditorTextOverlay.minDuration,
-      max(TimelineSequence.duration(clips), maxAudioTimelineEnd)
-    )
+    let newDuration = max(TimelineSequence.duration(clips), maxAudioTimelineEnd)
 
     if !textOverlays.isEmpty {
       let oldText = textOverlays

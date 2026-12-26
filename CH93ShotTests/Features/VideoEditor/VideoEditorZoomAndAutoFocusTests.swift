@@ -105,6 +105,24 @@ final class VideoEditorZoomAndAutoFocusTests: XCTestCase {
     assertEqual(transform.offset.height, 300)
   }
 
+  func testCalculateTransform_nearEdge_matchesExportCrop() {
+    let left = ZoomCalculator.calculateTransform(
+      zoomLevel: 2,
+      center: CGPoint(x: 0.1, y: 0.5),
+      viewSize: CGSize(width: 800, height: 600)
+    )
+    XCTAssertEqual(left.offset.width, 400, accuracy: 0.001)
+    XCTAssertEqual(left.offset.height, 0, accuracy: 0.001)
+
+    let right = ZoomCalculator.calculateTransform(
+      zoomLevel: 2,
+      center: CGPoint(x: 0.9, y: 0.5),
+      viewSize: CGSize(width: 800, height: 600)
+    )
+    XCTAssertEqual(right.offset.width, -400, accuracy: 0.001)
+    XCTAssertEqual(right.offset.height, 0, accuracy: 0.001)
+  }
+
   func testAutoFocusBuildPath_returnsEmptyForManualOrInsufficientSamples() {
     let metadata = RecordingMetadata(
       captureSize: CGSize(width: 100, height: 100),

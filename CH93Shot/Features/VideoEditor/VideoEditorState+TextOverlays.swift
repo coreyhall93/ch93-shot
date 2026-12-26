@@ -43,17 +43,12 @@ extension VideoEditorState {
     preferredTrack: Int? = nil
   ) -> VideoEditorTextOverlay? {
     guard !isGIF else { return nil }
-    let axisDuration = max(0.2, CMTimeGetSeconds(timelineDuration))
+    let axisDuration = CMTimeGetSeconds(timelineDuration)
     let rawStart = startTime ?? CMTimeGetSeconds(currentTime)
     let clampedStart = max(0, min(rawStart, max(0, axisDuration - VideoEditorTextOverlay.minDuration)))
-    let clampedDuration = max(
-      VideoEditorTextOverlay.minDuration,
-      min(requestedDuration, max(VideoEditorTextOverlay.minDuration, axisDuration - clampedStart))
-    )
-
     guard let resolvedPlacement = TextTimelineLaneLayout.nonOverlappingPlacement(
       requestedStart: clampedStart,
-      duration: clampedDuration,
+      duration: requestedDuration,
       axisDuration: axisDuration,
       existing: textOverlays,
       preferredTrack: preferredTrack ?? selectedTextOverlay?.trackIndex ?? 0
@@ -67,7 +62,7 @@ extension VideoEditorState {
       startTime: resolvedPlacement.start,
       duration: resolvedPlacement.duration,
       trackIndex: resolvedPlacement.trackIndex
-    )
+    ).clamped(to: axisDuration)
     if let preset {
       overlay.applyPreset(preset)
     }
@@ -385,12 +380,9 @@ extension VideoEditorState {
     let before = textOverlays
     var edited = textOverlays[idx]
     mutate(&edited)
-    let axisDuration = max(0.2, CMTimeGetSeconds(timelineDuration))
+    let axisDuration = CMTimeGetSeconds(timelineDuration)
     edited.startTime = max(0, min(edited.startTime, max(0, axisDuration - VideoEditorTextOverlay.minDuration)))
-    edited.duration = max(
-      VideoEditorTextOverlay.minDuration,
-      min(edited.duration, max(VideoEditorTextOverlay.minDuration, axisDuration - edited.startTime))
-    )
+    edited.duration = min(max(VideoEditorTextOverlay.minDuration, edited.duration), axisDuration - edited.startTime)
     edited.normalizedX = VideoEditorTextOverlay.clampNormalizedX(edited.normalizedX)
     edited.normalizedY = VideoEditorTextOverlay.clampNormalizedY(edited.normalizedY)
     edited.style.maxWidthFraction = VideoEditorCaptionSettings.clampMaxWidthFraction(
@@ -437,17 +429,13 @@ extension VideoEditorState {
 
   func duplicateTextOverlay(id: UUID) {
     guard let source = textOverlays.first(where: { $0.id == id }) else { return }
-    let axisDuration = max(0.2, CMTimeGetSeconds(timelineDuration))
+    let axisDuration = CMTimeGetSeconds(timelineDuration)
     let proposedStart = source.endTime < axisDuration - VideoEditorTextOverlay.minDuration
       ? source.endTime
       : max(0, min(source.startTime + 0.5, axisDuration - VideoEditorTextOverlay.minDuration))
-    let clampedDuration = max(
-      VideoEditorTextOverlay.minDuration,
-      min(source.duration, max(VideoEditorTextOverlay.minDuration, axisDuration - proposedStart))
-    )
     guard let resolvedPlacement = TextTimelineLaneLayout.nonOverlappingPlacement(
       requestedStart: proposedStart,
-      duration: clampedDuration,
+      duration: source.duration,
       axisDuration: axisDuration,
       existing: textOverlays,
       preferredTrack: source.trackIndex
@@ -470,7 +458,7 @@ extension VideoEditorState {
       animation: source.animation,
       style: source.style,
       trackIndex: resolvedPlacement.trackIndex
-    )
+    ).clamped(to: axisDuration)
     let before = textOverlays
     textOverlays.append(copy)
     selectTextOverlay(id: copy.id)
@@ -736,7 +724,7 @@ extension VideoEditorState {
   }
 
   private func timelineSpan(forCaption segment: CaptionSegment) -> (start: TimeInterval, duration: TimeInterval)? {
-    let axisDuration = max(0.2, CMTimeGetSeconds(timelineDuration))
+    let axisDuration = CMTimeGetSeconds(timelineDuration)
     for placement in placements where placement.clip.isPrimary {
       let s = max(segment.start, placement.sourceAxisStart)
       let e = min(segment.end, placement.sourceAxisEnd)
@@ -746,7 +734,7 @@ extension VideoEditorState {
         seqStart + VideoEditorTextOverlay.minDuration,
         min(axisDuration, placement.sequenceTime(atSource: e))
       )
-      return (seqStart, seqEnd - seqStart)
+      return (seqStart, min(seqEnd, axisDuration) - seqStart)
     }
     return nil
   }

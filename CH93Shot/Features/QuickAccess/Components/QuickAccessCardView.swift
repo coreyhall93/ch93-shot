@@ -345,7 +345,7 @@ struct QuickAccessCardView: View {
       return
     }
 
-    guard case let .perform(configuredAction, willHideCard) = outcome else {
+    guard case let .perform(configuredAction, direction, willHideCard) = outcome else {
       withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
         swipeOffset = 0
       }
@@ -353,7 +353,7 @@ struct QuickAccessCardView: View {
     }
 
     if willHideCard {
-      let offScreenOffset: CGFloat = translation > 0 ? scaledWidth + 200 : -(scaledWidth + 200)
+      let offScreenOffset: CGFloat = direction == .right ? scaledWidth + 200 : -(scaledWidth + 200)
       withAnimation(.easeOut(duration: 0.2)) {
         swipeOffset = offScreenOffset
         if configuredAction == .dismiss || configuredAction == .delete {

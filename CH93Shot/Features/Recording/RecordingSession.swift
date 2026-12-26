@@ -155,14 +155,15 @@ nonisolated final class RecordingSession: @unchecked Sendable {
 
   /// Create a copy of the audio sample buffer with PTS adjusted for pause offset.
   /// Returns nil if the copy fails or if the adjustment is invalid.
-  private func adjustedAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer, offset: CMTime) -> CMSampleBuffer? {
+  private func adjustedAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer, presentationTime: CMTime) -> CMSampleBuffer? {
+    let offset = CMTimeSubtract(sampleBuffer.presentationTimeStamp, presentationTime)
     guard offset.isNumeric, offset > .zero else { return sampleBuffer }
 
     var timingInfo = CMSampleTimingInfo()
     let status = CMSampleBufferGetSampleTimingInfo(sampleBuffer, at: 0, timingInfoOut: &timingInfo)
     guard status == noErr else { return nil }
 
-    timingInfo.presentationTimeStamp = CMTimeSubtract(timingInfo.presentationTimeStamp, offset)
+    timingInfo.presentationTimeStamp = presentationTime
     if timingInfo.decodeTimeStamp.isValid {
       timingInfo.decodeTimeStamp = CMTimeSubtract(timingInfo.decodeTimeStamp, offset)
     }
@@ -299,11 +300,11 @@ nonisolated final class RecordingSession: @unchecked Sendable {
     guard timestamp.isValid else { return }
     logAudioSampleFormatIfNeeded(sampleBuffer, role: .systemAudio)
 
-    let (writer, audioInput, firstTs, adjustedTimestamp, offset): (AVAssetWriter?, AVAssetWriterInput?, CMTime?, CMTime?, CMTime) = lock.withLock {
+    let (writer, audioInput, firstTs, adjustedTimestamp): (AVAssetWriter?, AVAssetWriterInput?, CMTime?, CMTime?) = lock.withLock {
       guard _isCapturing, let writer = _assetWriter, writer.status == .writing else {
-        return (nil, nil, nil, nil, .zero)
+        return (nil, nil, nil, nil)
       }
-      return (writer, _audioInput, _firstTimestamp, _pauseTimeline.outputTime(for: timestamp), _pauseTimeline.accumulatedOffset)
+      return (writer, _audioInput, _firstTimestamp, _pauseTimeline.outputTime(for: timestamp))
     }
 
     guard let writer = writer, writer.status == .writing else { return }
@@ -318,7 +319,7 @@ nonisolated final class RecordingSession: @unchecked Sendable {
     guard CMTimeCompare(adjustedTimestamp, firstTs) >= 0 else { return }
 
     if audioInput.isReadyForMoreMediaData {
-      guard let bufferToAppend = adjustedAudioSampleBuffer(sampleBuffer, offset: offset) else { return }
+      guard let bufferToAppend = adjustedAudioSampleBuffer(sampleBuffer, presentationTime: adjustedTimestamp) else { return }
       let success = audioInput.append(bufferToAppend)
       if !success {
         let shouldLog = lock.withLock {
@@ -344,11 +345,11 @@ nonisolated final class RecordingSession: @unchecked Sendable {
     guard timestamp.isValid else { return }
     logAudioSampleFormatIfNeeded(sampleBuffer, role: .microphone)
 
-    let (writer, microphoneInput, firstTs, adjustedTimestamp, offset): (AVAssetWriter?, AVAssetWriterInput?, CMTime?, CMTime?, CMTime) = lock.withLock {
+    let (writer, microphoneInput, firstTs, adjustedTimestamp): (AVAssetWriter?, AVAssetWriterInput?, CMTime?, CMTime?) = lock.withLock {
       guard _isCapturing, let writer = _assetWriter, writer.status == .writing else {
-        return (nil, nil, nil, nil, .zero)
+        return (nil, nil, nil, nil)
       }
-      return (writer, _microphoneInput, _firstTimestamp, _pauseTimeline.outputTime(for: timestamp), _pauseTimeline.accumulatedOffset)
+      return (writer, _microphoneInput, _firstTimestamp, _pauseTimeline.outputTime(for: timestamp))
     }
 
     guard let writer = writer, writer.status == .writing else { return }
@@ -365,7 +366,7 @@ nonisolated final class RecordingSession: @unchecked Sendable {
     lock.withLock { _microphoneSamplesReceived += 1 }
 
     if microphoneInput.isReadyForMoreMediaData {
-      guard let bufferToAppend = adjustedAudioSampleBuffer(sampleBuffer, offset: offset) else { return }
+      guard let bufferToAppend = adjustedAudioSampleBuffer(sampleBuffer, presentationTime: adjustedTimestamp) else { return }
       let success = microphoneInput.append(bufferToAppend)
       if success {
         lock.withLock { _microphoneSamplesAppended += 1 }

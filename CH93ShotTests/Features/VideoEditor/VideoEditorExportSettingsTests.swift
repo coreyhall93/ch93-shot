@@ -305,6 +305,23 @@ final class VideoEditorExportSettingsTests: XCTestCase {
     XCTAssertEqual(clamped.duration, 1)
   }
 
+  func testSpeedSegmentClamped_staysInsideShortTimeline() {
+    let clamped = SpeedSegment(startTime: 0, duration: 3).clamped(to: 0.3)
+    XCTAssertEqual(clamped.startTime, 0, accuracy: 0.0001)
+    XCTAssertLessThanOrEqual(clamped.endTime, 0.3 + 0.0001)
+
+    XCTAssertEqual(clamped.clamped(to: 10).duration, 0.5, accuracy: 0.0001)
+    let normal = SpeedSegment(startTime: 9, duration: 5).clamped(to: 10)
+    XCTAssertEqual(normal.startTime, 9, accuracy: 0.0001)
+    XCTAssertEqual(normal.duration, 1, accuracy: 0.0001)
+  }
+
+  func testTextOverlayClamped_staysInsideShortTimeline() {
+    let clamped = VideoEditorTextOverlay(startTime: 0, duration: 3).clamped(to: 0.1)
+    XCTAssertEqual(clamped.startTime, 0, accuracy: 0.0001)
+    XCTAssertLessThanOrEqual(clamped.endTime, 0.1 + 0.0001)
+  }
+
   private func volume(at params: AVAudioMixInputParameters?) -> Float {
     guard let params else { return -1 }
     var startVolume: Float = -1

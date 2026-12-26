@@ -15,7 +15,7 @@ struct QuickAccessSwipeResolver: Equatable {
     case snapBack
     /// Run the configured action. `hidesCard` means the card leaves the stack
     /// as a result, so it should keep sliding off instead of springing back.
-    case perform(QuickAccessActionKind, hidesCard: Bool)
+    case perform(QuickAccessActionKind, direction: QuickAccessSwipeDirection, hidesCard: Bool)
     /// Tuck the card into the screen edge as a peek strip (#591).
     case collapse
   }
@@ -47,23 +47,19 @@ struct QuickAccessSwipeResolver: Equatable {
     velocity: CGFloat,
     isActionEnabled: (QuickAccessActionKind) -> Bool
   ) -> Outcome {
-    var translation = translation
-    var velocity = velocity
-    if !hasHandler(forTranslation: translation) {
-      translation = 0
-      velocity = 0
-    }
+    let flickFired = abs(velocity) > QuickAccessCardDragPolicy.dismissVelocityThreshold
+    let effective = flickFired ? velocity : translation
+    guard hasHandler(forTranslation: effective) else { return .snapBack }
 
     let passedThreshold =
-      abs(translation) > QuickAccessCardDragPolicy.dismissDistanceThreshold
-        || abs(velocity) > QuickAccessCardDragPolicy.dismissVelocityThreshold
+      abs(translation) > QuickAccessCardDragPolicy.dismissDistanceThreshold || flickFired
     guard passedThreshold else { return .snapBack }
 
-    if isTowardEdge(translation) {
+    if isTowardEdge(effective) {
       return .collapse
     }
 
-    let direction: QuickAccessSwipeDirection = translation > 0 ? .right : .left
+    let direction: QuickAccessSwipeDirection = effective > 0 ? .right : .left
     guard let action = action(for: direction), isActionEnabled(action) else {
       return .snapBack
     }
@@ -72,7 +68,7 @@ struct QuickAccessSwipeResolver: Equatable {
       return .collapse
     }
 
-    return .perform(action, hidesCard: hidesCard(after: action))
+    return .perform(action, direction: direction, hidesCard: hidesCard(after: action))
   }
 
   private func isTowardEdge(_ translation: CGFloat) -> Bool {

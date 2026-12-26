@@ -14,7 +14,7 @@ nonisolated struct RecordingPauseTimeline: Sendable {
   /// Total paused time removed from samples captured after the latest resume.
   private(set) var accumulatedOffset: CMTime = .zero
   private var pausedAt: CMTime?
-  private var resumedAt: CMTime?
+  private var closedPauses: [(start: CMTime, end: CMTime, offsetBefore: CMTime)] = []
   private(set) var lastVideoTime: CMTime?
 
   var isPaused: Bool { pausedAt != nil }
@@ -27,20 +27,27 @@ nonisolated struct RecordingPauseTimeline: Sendable {
   mutating func resume(at hostTime: CMTime) {
     guard let pausedAt, hostTime.isNumeric else { return }
     let pausedDuration = CMTimeSubtract(hostTime, pausedAt)
+    closedPauses.append((
+      start: CMTimeMinimum(hostTime, pausedAt),
+      end: CMTimeMaximum(hostTime, pausedAt),
+      offsetBefore: accumulatedOffset
+    ))
     if pausedDuration > .zero {
       accumulatedOffset = CMTimeAdd(accumulatedOffset, pausedDuration)
     }
     self.pausedAt = nil
-    resumedAt = CMTimeMaximum(hostTime, pausedAt)
   }
 
-  /// Output timestamp for a sample, or nil when it was captured while paused.
-  /// Samples captured before the latest resume but delivered after it are dropped too.
   func outputTime(for sourceTime: CMTime) -> CMTime? {
     guard sourceTime.isNumeric else { return nil }
     if let pausedAt, sourceTime >= pausedAt { return nil }
-    if let resumedAt, sourceTime < resumedAt { return nil }
-    return accumulatedOffset > .zero ? CMTimeSubtract(sourceTime, accumulatedOffset) : sourceTime
+    var offset = accumulatedOffset
+    for pause in closedPauses.reversed() {
+      if sourceTime >= pause.end { break }
+      if sourceTime >= pause.start { return nil }
+      offset = pause.offsetBefore
+    }
+    return offset > .zero ? CMTimeSubtract(sourceTime, offset) : sourceTime
   }
 
   /// Like `outputTime(for:)`, but also rejects frames that would not advance the video track:

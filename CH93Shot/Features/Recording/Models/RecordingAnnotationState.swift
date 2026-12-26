@@ -146,7 +146,7 @@ final class RecordingAnnotationState: ObservableObject {
     let now = Date()
     var changed = false
 
-    annotations = annotations.compactMap { entry in
+    let filtered = annotations.compactMap { entry in
       let mode = clearMode(for: entry.createdByTool)
       guard case .timeBased(let seconds) = mode else { return entry }
 
@@ -166,7 +166,7 @@ final class RecordingAnnotationState: ObservableObject {
     }
 
     if changed {
-      objectWillChange.send()
+      annotations = filtered
     }
   }
 

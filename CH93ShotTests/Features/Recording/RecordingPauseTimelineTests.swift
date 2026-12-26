@@ -95,6 +95,27 @@ final class RecordingPauseTimelineTests: XCTestCase {
     XCTAssertEqual(timeline.lastVideoTime, t(10))
   }
 
+  func testOutputTime_afterResume_keepsPrePauseSampleDeliveredLate() {
+    var timeline = RecordingPauseTimeline()
+    timeline.pause(at: t(10))
+    timeline.resume(at: t(14))
+
+    XCTAssertEqual(timeline.outputTime(for: t(9.9)), t(9.9))
+    XCTAssertNil(timeline.outputTime(for: t(12)))
+    XCTAssertEqual(timeline.outputTime(for: t(14.5)), t(10.5))
+  }
+
+  func testOutputTime_betweenPauses_subtractsOnlyEarlierPauses() {
+    var timeline = RecordingPauseTimeline()
+    timeline.pause(at: t(10))
+    timeline.resume(at: t(12))
+    timeline.pause(at: t(20))
+    timeline.resume(at: t(23))
+
+    XCTAssertEqual(timeline.outputTime(for: t(15)), t(13))
+    XCTAssertEqual(timeline.outputTime(for: t(24)), t(19))
+  }
+
   func testOutputTime_rejectsInvalidTimestamp() {
     var timeline = RecordingPauseTimeline()
     XCTAssertNil(timeline.outputTime(for: .invalid))

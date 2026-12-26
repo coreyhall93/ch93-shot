@@ -207,7 +207,7 @@ nonisolated struct VideoEditorTextOverlay: Identifiable, Equatable, Hashable, Co
   var safeTimeRange: ClosedRange<TimeInterval> {
     let safeStart = startTime.isFinite ? min(max(0, startTime), 864_000) : 0
     let safeDuration = duration.isFinite && duration > 0
-      ? min(max(Self.minDuration, duration), 864_000)
+      ? min(duration, 864_000)
       : Self.minDuration
     return safeStart ... (safeStart + safeDuration)
   }
@@ -250,7 +250,7 @@ nonisolated struct VideoEditorTextOverlay: Identifiable, Equatable, Hashable, Co
     var copy = self
     let rawDur = copy.duration.isFinite ? copy.duration : Self.defaultDuration
     let rawStart = copy.startTime.isFinite ? copy.startTime : 0
-    let clampedDuration = max(Self.minDuration, min(rawDur, timelineDuration))
+    let clampedDuration = min(max(Self.minDuration, rawDur), timelineDuration)
     let clampedStart = max(0, min(rawStart, max(0, timelineDuration - clampedDuration)))
     copy.startTime = clampedStart
     copy.duration = clampedDuration
@@ -424,6 +424,7 @@ nonisolated enum TextTimelineLaneLayout {
     excluding ignoredId: UUID? = nil,
     preferredTrack: Int = 0
   ) -> (start: TimeInterval, duration: TimeInterval, trackIndex: Int)? {
+    guard axisDuration.isFinite, axisDuration > 0 else { return nil }
     let safeDuration = max(VideoEditorTextOverlay.minDuration, duration)
     let clampedPref = max(0, min(maxLanes - 1, preferredTrack))
     let candidateOrder = [clampedPref] + (0 ..< maxLanes).filter { $0 != clampedPref }
@@ -436,10 +437,7 @@ nonisolated enum TextTimelineLaneLayout {
         break
       }
       let clampedStart = min(candidateStart, maxAllowedStart)
-      let fittedDuration = max(
-        VideoEditorTextOverlay.minDuration,
-        min(safeDuration, max(VideoEditorTextOverlay.minDuration, axisDuration - clampedStart))
-      )
+      let fittedDuration = min(safeDuration, axisDuration - clampedStart)
       for lane in candidateOrder {
         if isLaneFree(lane, start: clampedStart, duration: fittedDuration, existing: others) {
           return (clampedStart, fittedDuration, lane)

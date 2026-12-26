@@ -456,6 +456,24 @@ final class VideoEditorProNLEUpgradeTests: XCTestCase {
   /// Build a real H.264 + AAC `.mov` fixture cleanly without dual-input `AVAssetWriter`
   /// backpressure stalls: writes video via single-input `AVAssetWriter`, writes audio via
   /// `AVAudioFile`, and muxes them with `AVMutableComposition` + `AVAssetExportSession`.
+  func testShortMovieKeepsTitlesInsideItsTimeline() async throws {
+    let url = try await makeTestMovieWithAudio(name: "short.mov", durationSeconds: 0.1)
+    let state = VideoEditorState(url: url)
+    defer { state.cancelPendingPerformanceWork() }
+    await state.loadMetadata()
+    let length = state.timelineDuration.seconds
+    XCTAssertGreaterThan(length, 0)
+    XCTAssertLessThan(length, 0.2)
+    let title = try XCTUnwrap(state.addTextOverlay(text: "Title", at: 0))
+    XCTAssertEqual(title.endTime, length, accuracy: 0.001)
+    state.updateTextOverlay(id: title.id) { $0.duration = 2 }
+    state.duplicateTextOverlay(id: title.id)
+    XCTAssertEqual(state.textOverlays.count, 2)
+    for overlay in state.textOverlays {
+      XCTAssertEqual(overlay.safeTimeRange.upperBound, length, accuracy: 0.001)
+    }
+  }
+
   private func makeTestMovieWithAudio(name: String, durationSeconds: Double) async throws -> URL {
     let videoOnlyURL = tempDir.appendingPathComponent("vid_\(UUID().uuidString).mov")
     let audioOnlyURL = try await makeTestAudioFile(

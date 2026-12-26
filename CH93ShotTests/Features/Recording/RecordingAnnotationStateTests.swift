@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Combine
 import CoreGraphics
 import XCTest
 @testable import CH93Shot
@@ -92,6 +93,22 @@ final class RecordingAnnotationStateTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 2.0)
     XCTAssertTrue(state.annotations.isEmpty)
+  }
+
+  func testCleanupTimer_withoutChanges_doesNotRepublishAnnotations() {
+    var emissions = 0
+    let cancellable = state.$annotations.dropFirst().sink { _ in emissions += 1 }
+
+    state.startCleanupTimer()
+    let expectation = self.expectation(description: "cleanup ticks")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+      expectation.fulfill()
+    }
+    wait(for: [expectation], timeout: 3.0)
+    state.stopCleanupTimer()
+    cancellable.cancel()
+
+    XCTAssertEqual(emissions, 0)
   }
 
   func testStartStopCleanupTimer_noCrash() {

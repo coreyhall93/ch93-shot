@@ -97,9 +97,10 @@ nonisolated struct SpeedSegment: Identifiable, Codable, Equatable, Hashable {
 
   /// Clamp segment to the video duration.
   func clamped(to videoDuration: TimeInterval) -> SpeedSegment {
+    guard videoDuration.isFinite, videoDuration > 0 else { return self }
     var clamped = self
     clamped.startTime = max(0, min(startTime, videoDuration - Self.minDuration))
-    clamped.duration = max(Self.minDuration, min(duration, videoDuration - clamped.startTime))
+    clamped.duration = min(max(Self.minDuration, duration), videoDuration - clamped.startTime)
     return clamped
   }
 }
