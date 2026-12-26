@@ -22,6 +22,72 @@
             "state": "translated",
             "value": "Automatically upload every capture?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch hochladen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Subir cada captura automáticamente?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer automatiquement chaque capture ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להעלות אוטומטית כל צילום?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎回自動でアップロードしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 캡처를 자동으로 업로드할까요?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar cada captura automaticamente?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматически загружать каждый снимок или запись?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động tải lên mọi bản chụp?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动上传每次截屏或录屏？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動上傳每次截圖或錄影？"
+          }
         }
       }
     },
@@ -93,6 +159,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Each original goes to %@ before you can edit or redact it. Its link replaces the capture on your clipboard. Saving new Cloud settings turns this off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Original wird an %@ gesendet, bevor du es bearbeiten oder schwärzen kannst. Der Link ersetzt die Aufnahme in der Zwischenablage. Beim Speichern neuer Cloud-Einstellungen wird der automatische Upload deaktiviert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada original se envía a %@ antes de que puedas editarlo u ocultar información. El enlace sustituye a la captura en el portapapeles. Guardar nuevos ajustes de la nube desactiva la subida automática."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque original est envoyé à %@ avant que vous puissiez le modifier ou masquer des informations. Le lien remplace la capture dans le presse-papiers. Enregistrer de nouveaux réglages cloud désactive l’envoi automatique."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל מקור נשלח אל %@ לפני שניתן לערוך או להשחיר מידע. הקישור מחליף את הצילום בלוח. שמירת הגדרות ענן חדשות מכבה את ההעלאה האוטומטית."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集や情報のマスキングを行う前に、毎回オリジナルが%@に送信されます。クリップボードのキャプチャはリンクに置き換わります。クラウド設定を保存すると自動アップロードはオフになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집하거나 민감한 정보를 가리기 전에 원본을 매번 %@에 보냅니다. 클립보드의 캡처가 링크로 바뀝니다. 새 클라우드 설정을 저장하면 자동 업로드가 꺼집니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada original é enviado para %@ antes de você editar ou ocultar informações. O link substitui a captura na área de transferência. Salvar novas configurações da nuvem desativa o envio automático."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждый оригинал отправляется в %@ до редактирования и скрытия данных. Ссылка заменит снимок или запись в буфере обмена. При сохранении новых настроек облака автозагрузка отключится."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi bản gốc được gửi đến %@ trước khi bạn có thể chỉnh sửa hoặc che thông tin. Liên kết sẽ thay thế bản chụp trong bảng nhớ tạm. Khi bạn lưu cài đặt đám mây mới, tính năng tự động tải lên sẽ tắt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每份原件都会在你编辑或遮盖敏感信息之前发送到%@。链接将替换剪贴板中的截屏或录屏。保存新的云端设置后，自动上传将关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每份原始檔都會在你編輯或遮蓋敏感資訊之前傳送至%@。連結將取代剪貼板中的截圖或錄影。儲存新的雲端設定後，自動上傳會關閉。"
           }
         }
       }
@@ -346,6 +478,72 @@
             "state": "translated",
             "value": "Enable for %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ aktivieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar para %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer pour %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלה עבור %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@で有効にする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 사용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar para %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить для %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật cho %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为%@启用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為%@啟用"
+          }
         }
       }
     },
@@ -357,6 +555,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manage on %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %@ verwalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérer sur %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניהול ב־%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@で管理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 관리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerenciar em %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управлять на %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quản lý trên %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在%@中管理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在%@中管理"
           }
         }
       }
@@ -382,6 +646,72 @@
             "state": "translated",
             "value": "Sends the original to %@ before you can redact it."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Original wird vor dem Schwärzen an %@ gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía el original a %@ antes de que puedas ocultar información."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie l’original à %@ avant que vous puissiez masquer des informations."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המקור נשלח אל %@ לפני שניתן להשחיר מידע."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "情報を隠す前にオリジナルが%@に送信されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "민감한 정보를 가리기 전에 원본을 %@에 보냅니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia o original para %@ antes de você ocultar informações."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригинал отправляется в %@ до того, как вы сможете скрыть данные."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi bản gốc đến %@ trước khi bạn có thể che thông tin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原件会在你遮盖敏感信息之前发送到%@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始檔會在你遮蓋敏感資訊之前傳送至%@。"
+          }
         }
       }
     },
@@ -394,6 +724,72 @@
             "state": "translated",
             "value": "Set up Cloud"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud einrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar la nube"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer le cloud"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגדרת הענן"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドを設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 설정"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar nuvem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить облако"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết lập đám mây"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置云端服务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定雲端服務"
+          }
         }
       }
     },
@@ -405,6 +801,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upload & Copy Link"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hochladen und Link kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir y copiar enlace"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer et copier le lien"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העלאה והעתקת קישור"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップロードしてリンクをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업로드 및 링크 복사"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar e copiar link"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить и скопировать ссылку"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lên và sao chép liên kết"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传并复制链接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳並拷貝連結"
           }
         }
       }
@@ -1471,6 +1933,12 @@
             "state": "translated",
             "value": "此檔案超出 %1$@ 的限制，最大支援 %2$@。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo é grande demais para %1$@, que aceita arquivos de até %2$@."
+          }
         }
       }
     },
@@ -2464,6 +2932,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 只接受圖片，無法上傳影片。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ só aceita imagens. Não é possível enviar vídeos."
           }
         }
       }
@@ -5516,6 +5990,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected as: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado como %@"
           }
         }
       }
@@ -13681,6 +14161,12 @@
             "state": "translated",
             "value": "刪除「%@」？"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir “%@”?"
+          }
         }
       }
     },
@@ -13822,6 +14308,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cópia de %@"
           }
         }
       }
@@ -16095,6 +16587,12 @@
             "state": "translated",
             "value": "無效的 JSON 路徑：%@"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminho JSON inválido: %@"
+          }
         }
       }
     },
@@ -16165,6 +16663,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無效的正規表示式：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expressão regular inválida: %@"
           }
         }
       }
@@ -16308,6 +16812,12 @@
             "state": "translated",
             "value": "回應中的 %@ 不是 http 或 https 連結。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O valor de %@ na resposta não é um link HTTP ou HTTPS."
+          }
         }
       }
     },
@@ -16378,6 +16888,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "最多可以有 %lld 個自訂上傳器。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode ter até %lld serviços de envio personalizados."
           }
         }
       }
@@ -16521,6 +17037,12 @@
             "state": "translated",
             "value": "找不到密鑰「%@」。請先在設定中加入再上傳。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O segredo “%@” não foi encontrado. Adicione-o nos Ajustes antes de enviar."
+          }
         }
       }
     },
@@ -16591,6 +17113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "不支援的範本標記：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador de modelo incompatível: %@"
           }
         }
       }
@@ -16733,6 +17261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "回應中沒有 %@ 的值。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A resposta não contém um valor para %@."
           }
         }
       }
@@ -17159,6 +17693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已匯入「%@」"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” importado"
           }
         }
       }
@@ -18012,6 +18552,12 @@
             "state": "translated",
             "value": "已儲存為 %@"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo como %@"
+          }
         }
       }
     },
@@ -18580,6 +19126,12 @@
             "state": "translated",
             "value": "HTTP %lld"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP %lld"
+          }
         }
       }
     },
@@ -18651,6 +19203,12 @@
             "state": "translated",
             "value": "本文類型「%@」只傳送表單欄位，不傳送檔案。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O corpo do tipo “%@” envia apenas os campos do formulário, sem o arquivo."
+          }
         }
       }
     },
@@ -18721,6 +19279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已忽略「%@」欄位。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O campo “%@” será ignorado."
           }
         }
       }
@@ -18794,6 +19358,12 @@
             "state": "translated",
             "value": "已移除 %2$@ 中的 %1$@：匯入的檔案不能使用你儲存的密鑰。請用「儲存為密鑰」或在編輯器中加入你自己的密鑰。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O valor %1$@ em %2$@ foi removido porque um arquivo importado não pode usar seus segredos salvos. Adicione sua própria chave com a opção Salvar como segredo ou no editor."
+          }
         }
       }
     },
@@ -18864,6 +19434,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "不支援本文類型「%@」，將改用 multipart 表單資料。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tipo de corpo “%@” é incompatível. Os dados serão enviados como multipart/form-data."
           }
         }
       }
@@ -18936,6 +19512,12 @@
             "state": "translated",
             "value": "不支援方法「%@」，將改用 POST。"
           }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O método “%@” é incompatível. O método POST será usado."
+          }
         }
       }
     },
@@ -19006,6 +19588,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$@ 中的 %1$@ 不受支援，上傳時會失敗。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O marcador %1$@ em %2$@ é incompatível e causará uma falha no envio."
           }
         }
       }
@@ -21065,6 +21653,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在歷史記錄中保留 %d 個僅支援網頁刪除的上傳項目，以保留其刪除連結。使用「僅清除歷史記錄」可將它們移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantivemos %d envio(s) no histórico para preservar os links de exclusão. Você só pode excluí-los pelo site. Use Limpar apenas o histórico para remover os registros."
           }
         }
       }

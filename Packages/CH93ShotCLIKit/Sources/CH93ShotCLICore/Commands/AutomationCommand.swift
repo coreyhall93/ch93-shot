@@ -138,7 +138,7 @@ struct AutomationCommand: AsyncParsableCommand {
     return CLIError(
       .unknownMethod,
       "Update CH93Shot to use automations",
-      hint: "\(running) does not support `ch93shot automation`; use Check for Updates in CH93Shot"
+      hint: "\(running) does not support `ch93shot automation`. Install a newer version of CH93 Shot and try again."
     )
   }
 

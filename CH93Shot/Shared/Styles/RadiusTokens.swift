@@ -29,7 +29,7 @@ import SwiftUI
 /// **1. `Capsule` — the pill family.** Every button that carries a label, because a label reads
 /// as a pill and the pill is the app's soft, friendly action shape:
 /// - terminal actions (`Done`, `Save As`, `Apply`, `Cancel` in an action row) and ordinary
-///   labelled actions — `Restore`, `Continue`, `Open All Links`, `Check for Updates`, the
+///   labelled actions — `Restore`, `Continue`, `Open All Links`, the
 ///   language picker, the legacy VS button styles;
 /// - selects and menus that show text (the zoom picker, the pinned window's zoom menu);
 /// - selection tracks (the segmented control and its sliding indicator);

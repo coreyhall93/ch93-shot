@@ -835,11 +835,6 @@ nonisolated enum L10n {
       defaultValue: "Grant Permission...",
       comment: "Status bar menu item title to request missing permissions"
     )
-    static let checkForUpdates = string(
-      "menu.check-for-updates",
-      defaultValue: "Check for Updates...",
-      comment: "Status bar menu item title for update checking"
-    )
     static let preferences = string(
       "menu.preferences",
       defaultValue: "Preferences...",
@@ -2800,11 +2795,6 @@ nonisolated enum L10n {
       defaultValue: "Storage",
       comment: "General preferences section title"
     )
-    static let updatesSection = string(
-      "preferences-general.section-updates",
-      defaultValue: "Software Updates",
-      comment: "General preferences section title"
-    )
     static let diagnosticsSection = string(
       "preferences-general.section-diagnostics",
       defaultValue: "Diagnostics",
@@ -2914,31 +2904,6 @@ nonisolated enum L10n {
       "preferences-general.choose-button",
       defaultValue: "Choose...",
       comment: "General preferences button title"
-    )
-    static let checkAutomaticallyTitle = string(
-      "preferences-general.check-automatically-title",
-      defaultValue: "Check automatically",
-      comment: "General preferences setting title"
-    )
-    static let checkAutomaticallyDescription = string(
-      "preferences-general.check-automatically-description",
-      defaultValue: "Look for updates on launch",
-      comment: "General preferences setting description"
-    )
-    static let downloadAutomaticallyTitle = string(
-      "preferences-general.download-automatically-title",
-      defaultValue: "Download automatically",
-      comment: "General preferences setting title"
-    )
-    static let downloadAutomaticallyDescription = string(
-      "preferences-general.download-automatically-description",
-      defaultValue: "Download updates in background",
-      comment: "General preferences setting description"
-    )
-    static let lastCheckedTitle = string(
-      "preferences-general.last-checked-title",
-      defaultValue: "Last checked",
-      comment: "General preferences setting title"
     )
     static let never = string(
       "preferences-general.never",
@@ -4856,16 +4821,6 @@ nonisolated enum L10n {
       defaultValue: "App version",
       comment: "About screen app version header"
     )
-    static let checkedLabel = string(
-      "preferences-about.checked-label",
-      defaultValue: "Checked",
-      comment: "About screen label before relative update check time"
-    )
-    static let checkForUpdates = string(
-      "preferences-about.check-for-updates",
-      defaultValue: "Check for Updates",
-      comment: "Button title on the about screen"
-    )
     static let website = string(
       "preferences-about.website",
       defaultValue: "Website",
@@ -4885,41 +4840,6 @@ nonisolated enum L10n {
       "preferences-about.support",
       defaultValue: "Support",
       comment: "About screen support section header"
-    )
-    static let discordCommunity = string(
-      "preferences-about.discord-community",
-      defaultValue: "Discord Community",
-      comment: "Label for Discord community link"
-    )
-    static let supportTitle = string(
-      "preferences-about.support-title",
-      defaultValue: "Support CH93 Shot",
-      comment: "About screen sponsor card title"
-    )
-    static let updateChannelTitle = string(
-      "preferences-about.update-channel-title",
-      defaultValue: "Update Channel",
-      comment: "About screen update channel row title"
-    )
-    static let updateChannelDescription = string(
-      "preferences-about.update-channel-description",
-      defaultValue: "Choose which releases you receive",
-      comment: "About screen update channel row description"
-    )
-    static let updateChannelStable = string(
-      "preferences-about.update-channel-stable",
-      defaultValue: "Stable",
-      comment: "Update channel picker option for stable releases"
-    )
-    static let updateChannelBeta = string(
-      "preferences-about.update-channel-beta",
-      defaultValue: "Beta",
-      comment: "Update channel picker option for beta releases"
-    )
-    static let updateChannelBetaWarning = string(
-      "preferences-about.update-channel-beta-warning",
-      defaultValue: "Beta builds are early previews and may contain bugs or unfinished features. If you switch back to Stable, this beta stays installed until the next stable release is newer than it.",
-      comment: "Warning shown when the beta update channel is selected"
     )
   }
 

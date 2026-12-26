@@ -47,9 +47,6 @@ enum PreferencesKeys {
   static let appearanceMode = "appearanceMode"
   static let useLiquidGlass = "appearance.useLiquidGlass"
 
-  /// Updates
-  static let updateChannel = "updates.channel"
-
   // Shortcuts
   static let shortcutsEnabled = "shortcutsEnabled"
   static let fullscreenShortcut = "fullscreenShortcut"
