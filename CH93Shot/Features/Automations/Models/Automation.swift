@@ -280,6 +280,7 @@ enum AutomationStepAction: Equatable {
   case copyImage
   case showQuickAccess
   case openAnnotate
+  case openVideoEditor
   case notify
   /// Milestone 1 combined step; migrated to `upload` + `copyLink` on load.
   case uploadAndCopyLink(AutomationLinkFormat)
@@ -319,6 +320,7 @@ enum AutomationStepAction: Equatable {
     case .copyImage: .copyImage
     case .showQuickAccess: .showQuickAccess
     case .openAnnotate: .openAnnotate
+    case .openVideoEditor: .openVideoEditor
     case .notify: .notify
     case .uploadAndCopyLink: .uploadAndCopyLink
     case .applyCanvasPreset: .applyCanvasPreset
@@ -364,6 +366,7 @@ enum AutomationStepKind: String, Codable, CaseIterable, Identifiable, Sendable {
   case uploadAndCopyLink
   case showQuickAccess
   case openAnnotate
+  case openVideoEditor
   case notify
   case applyCanvasPreset
   case resize
@@ -408,6 +411,7 @@ enum AutomationStepKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case .uploadAndCopyLink: .uploadAndCopyLink(.url)
     case .showQuickAccess: .showQuickAccess
     case .openAnnotate: .openAnnotate
+    case .openVideoEditor: .openVideoEditor
     case .notify: .notify
     case .applyCanvasPreset: .applyCanvasPreset(AutomationCanvasPresetConfig())
     case .resize: .resize(AutomationResizeConfig())
@@ -519,6 +523,7 @@ extension AutomationStep: Codable {
     case .copyImage: .copyImage
     case .showQuickAccess: .showQuickAccess
     case .openAnnotate: .openAnnotate
+    case .openVideoEditor: .openVideoEditor
     case .notify: .notify
     case .uploadAndCopyLink: .uploadAndCopyLink(container.value(.format, default: .url))
     case .applyCanvasPreset: .applyCanvasPreset(config(AutomationCanvasPresetConfig()))
@@ -582,7 +587,7 @@ extension AutomationStep: Codable {
     case .ask(let config): try container.encode(config, forKey: .config)
     case .redact(let config): try container.encode(config, forKey: .config)
     case .aiAnnotate(let config): try container.encode(config, forKey: .config)
-    case .copyImage, .showQuickAccess, .openAnnotate, .notify, .stripMetadata,
+    case .copyImage, .showQuickAccess, .openAnnotate, .openVideoEditor, .notify, .stripMetadata,
          .copyFile, .reveal, .pin, .stop:
       break
     }

@@ -401,8 +401,8 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
     sourceFileAccess = fileAccessManager.beginAccessingURL(url)
   }
 
-  private var requiresCloudOverwriteConfirmation: Bool {
-    state.cloudURL != nil && (state.requiresRenderedOutputForSharing || state.isCloudStale)
+  private var requiresCloudUploadConfirmation: Bool {
+    (state.cloudURL != nil || state.cloudKey != nil) && (state.requiresRenderedOutputForSharing || state.isCloudStale)
   }
 
   private var shouldCloseAfterDrag: Bool {
@@ -581,6 +581,7 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
   }
 
   private func performSaveAndClose() {
+    guard !state.isCloudUploading else { return }
     // Combine coherence: if a ⌘S would show the "Save Combined Image" dialog (pref OFF or
     // manual session), the close-save path must show it too instead of silently overwriting.
     if combineSaveNeedsDialog {
@@ -588,11 +589,8 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
       return
     }
 
-    // Cloud gate: if the rendered output differs from the uploaded file, require overwrite confirmation.
-    if requiresCloudOverwriteConfirmation {
-      showCloudOverwriteAlert { [weak self] in
-        self?.performCloudReUploadAndClose()
-      }
+    if requiresCloudUploadConfirmation {
+      confirmCloudUpload()
       return
     }
     executeSaveAndClose()
@@ -749,6 +747,10 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
         self?.performCopy()
       }
     }
+
+    NotificationCenter.default.publisher(for: .annotateCloudUpload, object: window)
+      .sink { [weak self] _ in self?.requestCloudUpload() }
+      .store(in: &cancellables)
 
     NotificationCenter.default.addObserver(
       forName: .annotateTogglePin,
@@ -1036,8 +1038,9 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
   }
 
   /// Silent save — renders once, updates thumbnail instantly, closes window, saves in background
-  /// If previously uploaded to cloud, gate behind overwrite confirmation.
+  /// If previously uploaded to cloud, confirm the new upload.
   private func performSave() {
+    guard !state.isCloudUploading else { return }
     guard state.hasImage else { return }
 
     if combineSaveNeedsDialog {
@@ -1047,11 +1050,8 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
     // Otherwise (pref ON + capture-origin combine session, or not combine at all): fall
     // through and save silently, exactly like a normal annotation edit.
 
-    // Cloud gate: if the rendered output differs from the uploaded file, require overwrite confirmation.
-    if requiresCloudOverwriteConfirmation {
-      showCloudOverwriteAlert { [weak self] in
-        self?.performCloudReUploadAndClose()
-      }
+    if requiresCloudUploadConfirmation {
+      confirmCloudUpload()
       return
     }
     executeSave()
@@ -1174,275 +1174,159 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
       case .alertFirstButtonReturn:
         self.performSaveAs()
       case .alertSecondButtonReturn:
-        // "Copy to Clipboard" must copy only — the user declined "Save to File", so never
-        // write over the source. (Previously this silently overwrote the file via executeCopy.)
-        if let rendered = AnnotateExporter.renderFinalImage(state: self.state) {
-          ClipboardHelper.copyImage(rendered)
-          SoundManager.play("Pop")
-        }
-        self.forceClose()
+        self.copyRenderedImageAndClose()
       default:
         break
       }
     }
   }
 
-  /// Copy = render once, copy to clipboard, update thumbnail, close, save in background.
-  /// If previously uploaded to cloud and output changed, gate behind overwrite confirmation.
   private func performCopy() {
-    guard state.hasImage else { return }
-
-    // Manual combine session: copy only. Skip the cloud-overwrite gate — its re-upload
-    // path writes the stitched render to sourceURL (the user's picked file). executeCopy()
-    // enforces the same protection (clipboard + close, no write).
+    guard state.hasImage, !state.isCloudUploading else { return }
     if protectsSourceFromImplicitCombineWrite {
-      executeCopy()
+      copyRenderedImageAndClose()
+      return
+    }
+    if requiresCloudUploadConfirmation {
+      confirmCloudUpload()
+      return
+    }
+    guard let sourceURL = state.sourceURL else {
+      copyRenderedImageAndClose()
       return
     }
 
-    // Cloud gate: if the rendered output differs from the uploaded file, require overwrite confirmation.
-    if requiresCloudOverwriteConfirmation {
-      showCloudOverwriteAlert { [weak self] in
-        self?.performCloudReUploadCopyAndClose()
-      }
-      return
-    }
-    executeCopy()
-  }
-
-  private func executeCopy() {
-    guard state.hasImage else { return }
-
-    // Render once, use for everything
-    let renderedImage = AnnotateExporter.renderFinalImage(state: state)
-
-    // Manual combine sessions upload a temporary render, so any existing cloud URL may
-    // point at an older stitch. Copy the current render and close without touching source.
-    if protectsSourceFromImplicitCombineWrite {
-      if let renderedImage = renderedImage {
-        ClipboardHelper.copyImage(renderedImage)
-        SoundManager.play("Pop")
-      }
-      forceClose()
-      return
-    }
-
-    // Copy to clipboard — cloud link (text) if available, otherwise image
-    if let cloudURL = state.cloudURL {
-      ClipboardHelper.copyText(cloudURL.absoluteString)
-      SoundManager.play("Pop")
-    } else if let renderedImage = renderedImage {
-      ClipboardHelper.copyImage(renderedImage)
-      SoundManager.play("Pop")
-    }
-
-    // Update QA thumbnail instantly + cache
     let sessionSnapshot = makeSessionSnapshot()
-    if let _ = state.sourceURL {
-      state.markAsSaved()
-      saveSessionCache(sessionSnapshot)
+    guard let image = AnnotateExporter.renderFinalImage(state: state),
+          AnnotateExporter.saveToFile(image: image, state: state) else {
+      showSaveErrorAlert()
+      return
     }
-    if let renderedImage = renderedImage, let itemId = quickAccessItemId {
-      QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: renderedImage)
+    Self.persistCommittedSession(sessionSnapshot, for: sourceURL)
+    saveSessionCache(sessionSnapshot)
+    if let itemId = quickAccessItemId {
+      QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: image)
       QuickAccessManager.shared.markCloudStale(id: itemId)
     }
-
-    // Close instantly, save in background
-    let capturedState = state
-    let sourceURL = state.sourceURL
-    forceClose()
-    Task.detached(priority: .userInitiated) {
-      guard await AnnotateExporter.saveToFile(image: renderedImage, state: capturedState),
-            let sourceURL else { return }
-      await Self.persistCommittedSessionOffMain(sessionSnapshot, for: sourceURL)
+    if let cloudURL = state.cloudURL {
+      ClipboardHelper.copyText(cloudURL.absoluteString)
+    } else {
+      ClipboardHelper.copyImage(image)
     }
+    SoundManager.play("Pop")
+    forceClose()
   }
 
-  // MARK: - Cloud Overwrite
-
-  /// Show alert asking user to confirm overwrite of cloud file.
-  /// "Overwrite" → executes onOverwrite closure. "Cancel" → does nothing (window stays open).
-  private func showCloudOverwriteAlert(onOverwrite: @escaping () -> Void) {
-    guard let window = self.window else {
-      onOverwrite()
+  private func copyRenderedImageAndClose() {
+    guard let image = AnnotateExporter.renderFinalImage(state: state) else {
+      showSaveErrorAlert()
       return
     }
+    ClipboardHelper.copyImage(image)
+    SoundManager.play("Pop")
+    forceClose()
+  }
 
+  // MARK: - Cloud Upload
+
+  private func requestCloudUpload() {
+    guard !state.isCloudUploading,
+          CloudManager.shared.isConfigured,
+          QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud) else { return }
+    if requiresCloudUploadConfirmation {
+      confirmCloudUpload()
+    } else if state.cloudURL == nil {
+      uploadAndClose()
+    }
+  }
+
+  private func confirmCloudUpload() {
+    guard let window, window.attachedSheet == nil else { return }
     let alert = NSAlert()
-    alert.messageText = L10n.AnnotateUI.overwriteCloudFileTitle
-    alert.informativeText = L10n.AnnotateUI.overwriteCloudFileOnSaveMessage
+    alert.messageText = L10n.string(
+      "annotate.upload-new-link-title",
+      defaultValue: "Upload and Copy a New Link?",
+      comment: "Confirmation before uploading changes to an image already shared"
+    )
+    if state.cloudKey != nil && CloudManager.shared.providerType?.supportsRemoteDelete == true {
+      alert.informativeText = L10n.string(
+        "annotate.upload-new-link-cleanup",
+        defaultValue: "CH93 Shot will try to delete the previous upload. If deletion fails, the old link can still show the original image.",
+        comment: "Re-upload creates a new link and tries to delete the old object"
+      )
+    } else {
+      alert.informativeText = L10n.string(
+        "annotate.upload-new-link-keep",
+        defaultValue: "The old link will still show the previous image without these edits.",
+        comment: "The previous cloud upload cannot be deleted automatically"
+      )
+    }
     alert.alertStyle = .warning
-    alert.addButton(withTitle: L10n.Common.overwrite)
+    alert.addButton(withTitle: L10n.AnnotateUI.reuploadToCloud)
     alert.addButton(withTitle: L10n.Common.cancel)
-
-    alert.beginSheetModal(for: window) { response in
+    alert.beginSheetModal(for: window) { [weak self] response in
       if response == .alertFirstButtonReturn {
-        onOverwrite()
-      }
-      // Cancel: do nothing — window stays open, changes preserved but not committed
-    }
-  }
-
-  /// Save locally + re-upload to cloud + update QA card + close window.
-  /// Used when user confirms overwrite on Save or Close-Save.
-  private func performCloudReUploadAndClose() {
-    guard let sourceURL = state.sourceURL else { return }
-
-    // Render once
-    let sessionSnapshot = makeSessionSnapshot()
-    let renderedImage = AnnotateExporter.renderFinalImage(state: state)
-
-    // Save to disk first (so cloud upload reads the updated file)
-    if let renderedImage = renderedImage {
-      let didSaveRenderedImage = AnnotateExporter.saveToFile(image: renderedImage, state: state)
-      if didSaveRenderedImage {
-        Self.persistCommittedSession(sessionSnapshot, for: sourceURL)
-      }
-    }
-
-    let oldCloudKey = state.cloudKey
-    let capturedState = state
-    let itemId = quickAccessItemId
-
-    // Re-upload to cloud
-    Task {
-      do {
-        let fileAccess = SandboxFileAccessManager.shared.beginAccessingURL(sourceURL)
-        defer { fileAccess.stop() }
-        DiagnosticLogger.shared.log(
-          .info,
-          .cloud,
-          "Annotate cloud re-upload started",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "save"]
-        )
-
-        // One upload path (milestone 6): the replaced object is deleted in the background.
-        let result = try await CloudShareService.shared.upload(fileURL: sourceURL, replacingKey: oldCloudKey)
-
-        // Update state
-        capturedState.cloudURL = result.publicURL
-        capturedState.cloudKey = result.key
-        capturedState.markAsSaved()
-        capturedState.isCloudStale = false
-
-        // Update QuickAccess item: thumbnail first, then setCloudURL to reset stale
-        if let itemId = itemId {
-          if let renderedImage = renderedImage {
-            QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: renderedImage)
-          }
-          QuickAccessManager.shared.setCloudURL(id: itemId, url: result.publicURL, key: result.key)
-        }
-
-        // Auto-copy cloud link
-        ClipboardHelper.copyText(result.publicURL.absoluteString)
-
-        SoundManager.play("Pop")
-        DiagnosticLogger.shared.log(
-          .info,
-          .cloud,
-          "Annotate cloud re-upload completed",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "save"]
-        )
-        self.forceClose()
-      } catch {
-        DiagnosticLogger.shared.logError(
-          .cloud,
-          error,
-          "Annotate cloud re-upload failed; falling back to local save",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "save"]
-        )
-        // Fall back to local save only
-        capturedState.markAsSaved()
-        if let renderedImage = renderedImage, let itemId = itemId {
-          QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: renderedImage)
-        }
-        PostCaptureActionHandler.shared.copyEditedCaptureToClipboardIfEnabled(
-          for: .screenshot,
-          url: sourceURL
-        )
-        self.forceClose()
+        self?.uploadAndClose()
       }
     }
   }
 
-  /// Save locally + re-upload to cloud + copy cloud URL + close window.
-  /// Used when user confirms overwrite on Copy (⌘⇧C).
-  private func performCloudReUploadCopyAndClose() {
-    guard let sourceURL = state.sourceURL else { return }
-
-    // Render once
-    let sessionSnapshot = makeSessionSnapshot()
-    let renderedImage = AnnotateExporter.renderFinalImage(state: state)
-
-    // Save to disk first
-    if let renderedImage = renderedImage {
-      let didSaveRenderedImage = AnnotateExporter.saveToFile(image: renderedImage, state: state)
-      if didSaveRenderedImage {
-        Self.persistCommittedSession(sessionSnapshot, for: sourceURL)
-      }
-    }
-
-    let oldCloudKey = state.cloudKey
-    let capturedState = state
-    let itemId = quickAccessItemId
-
-    // Re-upload to cloud
+  private func uploadAndClose() {
+    guard !state.isCloudUploading else { return }
+    state.isCloudUploading = true
     Task {
+      defer { state.isCloudUploading = false }
+      let sourceURL = state.sourceURL
+      let sessionSnapshot = makeSessionSnapshot()
+      let undoGeneration = state.undoGeneration
+      var editedDuringUpload = false
+      let changes = state.$hasUnsavedChanges.dropFirst().sink { dirty in
+        if dirty { editedDuringUpload = true }
+      }
+      defer { changes.cancel() }
       do {
-        let fileAccess = SandboxFileAccessManager.shared.beginAccessingURL(sourceURL)
-        defer { fileAccess.stop() }
-        DiagnosticLogger.shared.log(
-          .info,
-          .cloud,
-          "Annotate cloud re-upload started",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "copy"]
-        )
-
-        // One upload path (milestone 6): the replaced object is deleted in the background.
-        let result = try await CloudShareService.shared.upload(fileURL: sourceURL, replacingKey: oldCloudKey)
-
-        // Update state
-        capturedState.cloudURL = result.publicURL
-        capturedState.cloudKey = result.key
-        capturedState.markAsSaved()
-        capturedState.isCloudStale = false
-
-        // Update QuickAccess item: thumbnail first, then setCloudURL to reset stale
-        if let itemId = itemId {
-          if let renderedImage = renderedImage {
-            QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: renderedImage)
+        let result = try await AnnotateExporter.uploadRenderedImage(state: state, onSaved: { image, url in
+          Self.persistCommittedSession(sessionSnapshot, for: url)
+          self.saveSessionCache(sessionSnapshot)
+          self.state.markAsSaved()
+          self.state.isCloudStale = self.state.cloudURL != nil
+          if let itemId = self.quickAccessItemId {
+            QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: image)
+            QuickAccessManager.shared.markCloudStale(id: itemId)
           }
+        }) { file, oldKey in
+          try await CloudShareService.shared.upload(fileURL: file, replacingKey: oldKey)
+        }
+
+        guard state.sourceURL == sourceURL, window?.isVisible == true else { return }
+        state.cloudURL = result.publicURL
+        state.cloudKey = result.key
+        if let itemId = quickAccessItemId {
           QuickAccessManager.shared.setCloudURL(id: itemId, url: result.publicURL, key: result.key)
         }
 
-        // Copy cloud link to clipboard
+        // A later edit still belongs to the open editor. Don't copy an older link over it.
+        state.isCloudStale = editedDuringUpload || state.undoGeneration != undoGeneration
+        guard !state.isCloudStale else { return }
+        state.markAsSaved()
         ClipboardHelper.copyText(result.publicURL.absoluteString)
-
         SoundManager.play("Pop")
-        DiagnosticLogger.shared.log(
-          .info,
-          .cloud,
-          "Annotate cloud re-upload completed",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "copy"]
-        )
-        self.forceClose()
+        forceClose()
+      } catch AnnotateExporter.CloudExportError.preparationFailed {
+        showSaveErrorAlert()
       } catch {
-        DiagnosticLogger.shared.logError(
-          .cloud,
-          error,
-          "Annotate cloud re-upload failed; falling back to image clipboard",
-          context: ["fileName": sourceURL.lastPathComponent, "mode": "copy"]
+        DiagnosticLogger.shared.logError(.cloud, error, "Annotate cloud upload failed")
+        guard let window, window.isVisible else { return }
+        let alert = NSAlert()
+        alert.messageText = L10n.string(
+          "annotate.upload-failed",
+          defaultValue: "Couldn't Upload the Image",
+          comment: "Cloud upload failed and the editor remains open"
         )
-        // Fall back: copy image to clipboard, close
-        if let renderedImage = renderedImage {
-          ClipboardHelper.copyImage(renderedImage)
-        }
-        capturedState.markAsSaved()
-        if let renderedImage = renderedImage, let itemId = itemId {
-          QuickAccessManager.shared.updateItemThumbnail(id: itemId, image: renderedImage)
-        }
-        SoundManager.play("Pop")
-        self.forceClose()
+        alert.informativeText = error.localizedDescription
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: L10n.Common.ok)
+        _ = await alert.beginSheetModal(for: window)
       }
     }
   }

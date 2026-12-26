@@ -49,9 +49,8 @@ enum AutomationTrust {
 
   /// Steps an import must not be able to slip in unnoticed: anything that runs
   /// code, or sends data to a destination the imported file itself chooses.
-  /// A plain upload to the user's own cloud provider and Translate (the user's
-  /// own engine) are network steps but don't pick a destination, so they don't
-  /// need a review.
+  /// The after-capture defaults also check uploads to the user's own provider
+  /// in reviewSubject, since they run on every capture.
   static func needsReviewWhenImported(_ action: AutomationStepAction) -> Bool {
     switch action {
     case .webhook, .runScript, .runShortcut:
@@ -86,23 +85,30 @@ extension Automation {
   /// with their settings and enabled state) plus the external opt-in. Compared
   /// with `==`, which ignores row ids (headers, fields) and step ids.
   struct ReviewSubject: Equatable {
+    let captureType: CaptureType?
     let externalInvocation: Bool
     let steps: [AutomationStep]
   }
 
   var reviewSubject: ReviewSubject {
-    let sensitive = steps.compactMap { step -> AutomationStep? in
-      guard let action = step.action, AutomationTrust.needsReviewWhenImported(action) else { return nil }
-      var copy = step
-      copy.id = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-      copy.onFailure = .stop
-      return copy
+    // A file could remove a redaction or change a stop condition without
+    // changing the upload step itself. Compare the entire automatic workflow.
+    let automaticUpload = isSystemDefault && steps.contains {
+      $0.action?.kind == .upload || $0.action?.kind == .uploadAndCopyLink ||
+        $0.action?.kind == .runAutomation || $0.action?.kind == .ask
     }
-    return ReviewSubject(externalInvocation: externalInvocation, steps: sensitive)
+    return reviewSubject(includingAllSteps: automaticUpload)
   }
 
-  var hasReviewSensitiveSteps: Bool {
-    steps.contains { $0.action.map(AutomationTrust.needsReviewWhenImported) ?? false }
+  func reviewSubject(includingAllSteps: Bool) -> ReviewSubject {
+    let sensitive = steps.compactMap { step -> AutomationStep? in
+      guard includingAllSteps || step.action.map(AutomationTrust.needsReviewWhenImported) == true else { return nil }
+      var copy = step
+      copy.id = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+      if !includingAllSteps { copy.onFailure = .stop }
+      return copy
+    }
+    return ReviewSubject(captureType: systemCaptureType, externalInvocation: externalInvocation, steps: sensitive)
   }
 
   /// Review rule for an imported automation: flag it when it has sensitive steps
@@ -112,11 +118,12 @@ extension Automation {
     var copy = self
     // The second external opt-in is never taken from a file.
     copy.allowExternalCode = existing?.allowExternalCode ?? false
-    guard hasReviewSensitiveSteps else {
+    let subject = reviewSubject
+    guard !subject.steps.isEmpty else {
       copy.needsReview = false
       return copy
     }
-    if let existing, !existing.needsReview, existing.reviewSubject == reviewSubject {
+    if let existing, !existing.needsReview, existing.reviewSubject == subject {
       copy.needsReview = false
     } else {
       copy.needsReview = true

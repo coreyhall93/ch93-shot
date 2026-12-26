@@ -35,7 +35,15 @@ enum CH93ShotConfigurationImporter {
       return CH93ShotConfigurationImportResult(appliedChangeCount: 0, issues: preparedImport.issues)
     }
 
+    let destinationKeys = [
+      PreferencesKeys.cloudProviderType, PreferencesKeys.cloudBucket, PreferencesKeys.cloudEndpoint,
+      PreferencesKeys.cloudRegion, PreferencesKeys.cloudCustomUploaderID,
+    ]
+    let previousDestination = destinationKeys.map { defaults.string(forKey: $0) }
     preparedImport.mutations.forEach { $0() }
+    if defaults == UserDefaults.standard, previousDestination != destinationKeys.map({ defaults.string(forKey: $0) }) {
+      AutomationStore.shared.disarmAutoUploads()
+    }
     KeyboardShortcutManager.shared.refreshShortcutRegistration()
     CloudManager.shared.reloadStateFromDefaults()
     // Guard mirrors the AppStatusBarController pattern: shared stores track
@@ -874,6 +882,8 @@ enum CH93ShotConfigurationImporter {
       ("quick_access", .showQuickAccess),
       ("copy_file", .copyFile),
       ("open_annotate", .openAnnotate),
+      ("pin", .pin),
+      ("open_video_editor", .openVideoEditor),
     ]
 
     for (key, action) in mapping {

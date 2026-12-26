@@ -136,3 +136,12 @@ extension CloudConfiguration {
     return trimmed.lowercased()
   }
 }
+
+extension CloudUploadRecord {
+  var managementURL: URL? {
+    guard !providerType.supportsRemoteDelete, let deleteURL,
+          let scheme = deleteURL.scheme?.lowercased(), ["https", "http"].contains(scheme),
+          deleteURL.host?.isEmpty == false else { return nil }
+    return deleteURL
+  }
+}

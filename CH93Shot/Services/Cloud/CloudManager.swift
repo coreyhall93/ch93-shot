@@ -101,6 +101,7 @@ final class CloudManager: ObservableObject {
     let usesObjectStorage = config.providerType.usesObjectStorage
     let hasNoBucket = config.providerType == .imgbb || config.providerType == .cloudup || config.providerType == .customHTTP
     let defaults = UserDefaults.standard
+    AutomationStore.shared.disarmAutoUploads()
     defaults.set(config.providerType.rawValue, forKey: PreferencesKeys.cloudProviderType)
     // Google Drive, Cloudup, and custom uploaders have no expiration.
     let finalExpireTime = isGoogle || isCloudup || config.providerType == .customHTTP ? CloudExpireTime.permanent : config.expireTime
@@ -471,6 +472,7 @@ final class CloudManager: ObservableObject {
 
   /// Clear all cloud configuration and credentials
   func clearConfiguration() {
+    AutomationStore.shared.disarmAutoUploads()
     deleteFromKeychain(item: .accessKey)
     deleteFromKeychain(item: .secretKey)
     deleteFromKeychain(item: .googleClientId)
@@ -905,7 +907,9 @@ final class CloudManager: ObservableObject {
   /// Delete a single object from cloud storage and remove local record.
   func deleteFromCloud(record: CloudUploadRecord) async throws {
     if !record.providerType.supportsRemoteDelete {
-      removeRecordWithDeletePage(record)
+      guard let page = record.managementURL, NSWorkspace.shared.open(page) else {
+        throw CloudError.invalidResponse
+      }
       return
     }
 
@@ -1192,25 +1196,6 @@ final class CloudManager: ObservableObject {
 
     if let lastError { throw lastError }
     return BulkDeleteResult(deletedCount: deletedCount, keptWebOnlyCount: keptWebOnlyCount)
-  }
-
-  /// imgbb and custom uploaders can only delete through the web page returned at upload.
-  /// Open that page (if any) so the user can confirm there, and drop the local record.
-  private func removeRecordWithDeletePage(_ record: CloudUploadRecord) {
-    if let deleteURL = record.deleteURL {
-      NSWorkspace.shared.open(deleteURL)
-    }
-    CloudUploadHistoryStore.shared.remove(id: record.id)
-    cleanupThumbnail(recordId: record.id)
-    DiagnosticLogger.shared.log(
-      .info,
-      .cloud,
-      "Cloud record removed; delete page opened in browser",
-      context: [
-        "provider": record.providerType.rawValue,
-        "hasDeleteURL": record.deleteURL == nil ? "false" : "true",
-      ]
-    )
   }
 
   // MARK: - MIME Type

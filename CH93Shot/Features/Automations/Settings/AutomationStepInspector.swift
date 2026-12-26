@@ -151,7 +151,7 @@ extension AutomationStepKind {
     case .ask: L10n.Automations.describeAsk
     case .redact: L10n.Automations.describeRedact
     case .aiAnnotate: L10n.Automations.describeAIAnnotate
-    case .showQuickAccess, .openAnnotate, .uploadAndCopyLink: nil
+    case .showQuickAccess, .openAnnotate, .openVideoEditor, .uploadAndCopyLink: nil
     }
   }
 }

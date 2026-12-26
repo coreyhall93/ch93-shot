@@ -37,7 +37,6 @@ private struct ImportArchiveSelection: Identifiable {
 struct CloudSettingsView: View {
   @ObservedObject private var cloudManager = CloudManager.shared
   @ObservedObject private var usageService = CloudUsageService.shared
-  @ObservedObject private var automationStore = AutomationStore.shared
   @AppStorage(PreferencesKeys.cloudUploadsFloatingPosition)
   private var uploadsWindowPosition: CloudUploadFloatingPosition = .defaultPosition
   @AppStorage(PreferencesKeys.cloudShareLinkStyle)
@@ -363,28 +362,14 @@ struct CloudSettingsView: View {
         title: L10n.CloudSettings.autoUploadScreenshotsTitle,
         description: L10n.CloudSettings.autoUploadScreenshotsDescription
       ) {
-        Toggle(
-          "",
-          isOn: Binding(
-            get: { automationStore.isAutoUploadEnabled(for: .screenshot) },
-            set: { automationStore.setAutoUpload($0, for: .screenshot) }
-          )
-        )
-        .labelsHidden()
+        AutoUploadToggle(type: .screenshot)
       }
 
       SettingRow(
         title: L10n.CloudSettings.autoUploadRecordingsTitle,
         description: L10n.CloudSettings.autoUploadRecordingsDescription
       ) {
-        Toggle(
-          "",
-          isOn: Binding(
-            get: { automationStore.isAutoUploadEnabled(for: .recording) },
-            set: { automationStore.setAutoUpload($0, for: .recording) }
-          )
-        )
-        .labelsHidden()
+        AutoUploadToggle(type: .recording)
       }
     }
   }

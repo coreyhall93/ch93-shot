@@ -44,8 +44,7 @@ nonisolated enum CloudProviderType: String, Codable, CaseIterable {
     self != .customHTTP
   }
 
-  /// False for hosts with no delete API. Deleting their history row opens the delete page
-  /// returned at upload (if any) instead, and replaced uploads are left online.
+  /// Management pages cannot confirm deletion. Preserve the history entry and its link.
   var supportsRemoteDelete: Bool {
     switch self {
     case .awsS3, .cloudflareR2, .googleDrive: return true

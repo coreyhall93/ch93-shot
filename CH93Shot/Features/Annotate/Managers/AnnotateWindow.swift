@@ -45,6 +45,11 @@ final class AnnotateWindowEventRouter {
     self.window = window
   }
 
+  func post(_ name: Notification.Name) {
+    guard let window else { return }
+    NotificationCenter.default.post(name: name, object: window)
+  }
+
   func publisher(for name: Notification.Name) -> AnyPublisher<Notification, Never> {
     NotificationCenter.default.publisher(for: name)
       .filter { [weak self] notification in

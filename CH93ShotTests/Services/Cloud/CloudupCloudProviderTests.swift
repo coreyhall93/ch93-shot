@@ -35,6 +35,7 @@ final class CloudupCloudProviderTests: XCTestCase {
       XCTAssertEqual(request.httpMethod, "POST")
       XCTAssertEqual(request.url?.path, "/app/login")
       XCTAssertEqual(request.value(forHTTPHeaderField: "X-Cloudup-Fingerprint"), "device-fp-123")
+      XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
       let bodyData = CloudupStubURLProtocol.bodyData(from: request)
       let json = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
       XCTAssertEqual(json?["login"] as? String, "user@example.com")
@@ -100,12 +101,18 @@ final class CloudupCloudProviderTests: XCTestCase {
       if host == "s3.cloudup.test" {
         observedSteps.append("PUT_S3")
         XCTAssertEqual(method, "PUT")
+        XCTAssertEqual(path, "/cldup/u1/iItem456/abcXYZ123.png")
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Cloudup-Token"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Cloudup-Fingerprint"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
         XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "image/png")
         return CloudupStubURLProtocol.textResponse(url: request.url!, status: 200, body: "")
       }
 
       XCTAssertEqual(request.value(forHTTPHeaderField: "X-Cloudup-Token"), "tok100")
       XCTAssertEqual(request.value(forHTTPHeaderField: "X-Cloudup-Fingerprint"), "fp-1")
+      XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+      XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
 
       switch (method, path) {
       case ("POST", "/legacy/collections"):
@@ -117,17 +124,22 @@ final class CloudupCloudProviderTests: XCTestCase {
         )
       case ("POST", "/legacy/files/data/cStream123"):
         observedSteps.append("CREATE_ITEM")
+        let body = try JSONSerialization.jsonObject(with: CloudupStubURLProtocol.bodyData(from: request)) as? [String: Any]
+        XCTAssertEqual(body?["filename"] as? String, "shot.png")
         return CloudupStubURLProtocol.jsonResponse(
           url: request.url!,
           status: 200,
-          body: #"{"uid":"iItem456","remote":"abcXYZ123.png"}"#
+          body: #"{"uid":"iItem456","remote":"u1/iItem456/abcXYZ123.png"}"#
         )
       case ("GET", "/legacy/sign/iItem456"):
         observedSteps.append("SIGN_S3")
+        let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(query?.first { $0.name == "name" }?.value, "abcXYZ123.png")
+        XCTAssertEqual(query?.first { $0.name == "mime" }?.value, "image/png")
         return CloudupStubURLProtocol.textResponse(
           url: request.url!,
           status: 200,
-          body: "https://s3.cloudup.test/cldup/abcXYZ123.png?sig=1"
+          body: "https://s3.cloudup.test/cldup/u1/iItem456/abcXYZ123.png?sig=1"
         )
       case ("PATCH", "/legacy/files/iItem456"):
         observedSteps.append("COMPLETE")
@@ -168,7 +180,7 @@ final class CloudupCloudProviderTests: XCTestCase {
       existingKey: nil,
       progress: { _ in }
     )
-    XCTAssertEqual(directResult.publicURL.absoluteString, "https://cldup.test/abcXYZ123.png")
+    XCTAssertEqual(directResult.publicURL.absoluteString, "https://cldup.test/u1/iItem456/abcXYZ123.png")
 
     // Verify stream page style produces stream URL
     let streamProvider = makeProvider(token: "tok100", fingerprint: "fp-1", linkStyle: .streamPage)
@@ -180,6 +192,28 @@ final class CloudupCloudProviderTests: XCTestCase {
       progress: { _ in }
     )
     XCTAssertEqual(streamResult.publicURL.absoluteString, "https://cloudup.test/cStream123")
+  }
+
+  func testUpload_legacyMissingRemoteStopsBeforeSigning() async throws {
+    CloudupStubURLProtocol.handler = { request in
+      switch request.url?.path {
+      case "/legacy/collections":
+        return CloudupStubURLProtocol.jsonResponse(url: request.url!, status: 200, body: #"{"uid":"c1"}"#)
+      case "/legacy/files/data/c1":
+        return CloudupStubURLProtocol.jsonResponse(url: request.url!, status: 200, body: #"{"uid":"i1"}"#)
+      default:
+        XCTFail("Cannot sign a file without a remote name")
+        throw URLError(.badURL)
+      }
+    }
+
+    let file = try makeFile(named: "local.png", bytes: 16)
+    do {
+      _ = try await makeProvider(token: "tok", fingerprint: "fp").upload(
+        fileURL: file, contentType: "image/png", expireTime: .permanent, existingKey: nil, progress: { _ in }
+      )
+      XCTFail("Expected invalid item response")
+    } catch CloudError.invalidResponse {}
   }
 
   func testUpload_supportsVideoFiles() async throws {
@@ -223,25 +257,49 @@ final class CloudupCloudProviderTests: XCTestCase {
     CloudupStubURLProtocol.handler = { request in
       if request.url?.host == "s3.cloudup.test" {
         observedSteps.append("PUT_S3")
+        XCTAssertEqual(request.httpMethod, "PUT")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "image/gif")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
         return CloudupStubURLProtocol.textResponse(url: request.url!, status: 200, body: "")
       }
 
       XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer jwt-token-xyz")
       XCTAssertNil(request.value(forHTTPHeaderField: "X-Cloudup-Token"))
+      XCTAssertNil(request.value(forHTTPHeaderField: "X-Cloudup-Fingerprint"))
+      XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
 
+      let bodyData = CloudupStubURLProtocol.bodyData(from: request)
+      let body = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
       switch (request.httpMethod ?? "", request.url?.path ?? "") {
-      case ("POST", "/items"):
-        observedSteps.append("CREATE_ITEM")
+      case ("POST", "/streams"):
+        observedSteps.append("CREATE_STREAM")
+        XCTAssertEqual(body?["title"] as? String, "anim")
         return CloudupStubURLProtocol.jsonResponse(
           url: request.url!,
           status: 200,
-          body: """
-            {"id":"iOAuth1","stream_id":"cOAuthStream","url":"https://cloudup.test/iOAuth1","direct_url":"https://cldup.test/direct.gif","s3_url":"https://s3.cloudup.test/upload/direct.gif"}
-            """
+          body: #"{"id":"cOAuthStream","url":"https://cloudup.test/cOAuthStream"}"#
+        )
+      case ("POST", "/items"):
+        observedSteps.append("CREATE_ITEM")
+        XCTAssertEqual(body?["stream_id"] as? String, "cOAuthStream")
+        XCTAssertEqual(body?["filename"] as? String, "anim.gif")
+        XCTAssertEqual(body?["mime"] as? String, "image/gif")
+        XCTAssertEqual(body?["size"] as? Int, 64)
+        return CloudupStubURLProtocol.jsonResponse(
+          url: request.url!,
+          status: 200,
+          body: #"{"id":"iOAuth1","url":"https://cloudup.test/draft","direct_url":"","s3_url":"https://s3.cloudup.test/upload/direct.gif"}"#
         )
       case ("PATCH", "/items/iOAuth1"):
         observedSteps.append("COMPLETE")
-        return CloudupStubURLProtocol.jsonResponse(url: request.url!, status: 200, body: #"{}"#)
+        XCTAssertEqual(body?["complete"] as? Bool, true)
+        XCTAssertEqual(body?["progress"] as? Int, 100)
+        return CloudupStubURLProtocol.jsonResponse(
+          url: request.url!,
+          status: 200,
+          body: #"{"id":"iOAuth1","url":"https://cloudup.test/iOAuth1","direct_url":"https://cldup.test/direct.gif"}"#
+        )
       default:
         XCTFail("Unexpected request: \(request.httpMethod ?? "") \(request.url?.path ?? "")")
         return CloudupStubURLProtocol.jsonResponse(url: request.url!, status: 500, body: "{}")
@@ -249,19 +307,26 @@ final class CloudupCloudProviderTests: XCTestCase {
     }
 
     let file = try makeFile(named: "anim.gif", bytes: 64)
-    let provider = makeProvider(token: "jwt-token-xyz", fingerprint: "", linkStyle: .directLink)
-
-    let result = try await provider.upload(
-      fileURL: file,
-      contentType: "image/gif",
-      expireTime: .permanent,
-      existingKey: nil,
-      progress: { _ in }
-    )
-
-    XCTAssertEqual(observedSteps, ["CREATE_ITEM", "PUT_S3", "COMPLETE"])
-    XCTAssertEqual(result.publicURL.absoluteString, "https://cldup.test/direct.gif")
-    XCTAssertEqual(result.key, "iOAuth1")
+    let styles: [(CloudupLinkStyle, String)] = [
+      (.directLink, "https://cldup.test/direct.gif"),
+      (.sharePage, "https://cloudup.test/iOAuth1"),
+      (.streamPage, "https://cloudup.test/cOAuthStream"),
+    ]
+    for (style, url) in styles {
+      observedSteps.removeAll()
+      let provider = makeProvider(token: "jwt-token-xyz", fingerprint: "", linkStyle: style)
+      let result = try await provider.upload(
+        fileURL: file,
+        contentType: "image/gif",
+        expireTime: .permanent,
+        existingKey: nil,
+        progress: { _ in }
+      )
+      XCTAssertEqual(observedSteps, ["CREATE_STREAM", "CREATE_ITEM", "PUT_S3", "COMPLETE"])
+      XCTAssertEqual(result.publicURL.absoluteString, url)
+      XCTAssertEqual(result.deleteURL?.absoluteString, "https://cloudup.test/iOAuth1")
+      XCTAssertEqual(result.key, "iOAuth1")
+    }
   }
 
   // MARK: - Validation & Provider Metadata
@@ -269,6 +334,8 @@ final class CloudupCloudProviderTests: XCTestCase {
   func testValidate_legacyAppTokenResolvesAccount() async throws {
     CloudupStubURLProtocol.handler = { request in
       XCTAssertEqual(request.url?.path, "/legacy/users/me")
+      XCTAssertEqual(request.httpMethod, "GET")
+      XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
       XCTAssertEqual(request.value(forHTTPHeaderField: "X-Cloudup-Token"), "tok100")
       XCTAssertEqual(request.value(forHTTPHeaderField: "X-Cloudup-Fingerprint"), "fp-1")
       return CloudupStubURLProtocol.jsonResponse(
@@ -285,7 +352,9 @@ final class CloudupCloudProviderTests: XCTestCase {
 
   func testValidate_oauthBearerUsesModernEndpoint() async throws {
     CloudupStubURLProtocol.handler = { request in
-      XCTAssertEqual(request.url?.path, "/users/me")
+      XCTAssertEqual(request.url?.path, "/users")
+      XCTAssertEqual(request.httpMethod, "GET")
+      XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
       XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer jwt-123")
       return CloudupStubURLProtocol.jsonResponse(
         url: request.url!,
@@ -297,6 +366,33 @@ final class CloudupCloudProviderTests: XCTestCase {
     let provider = makeProvider(token: "jwt-123", fingerprint: "")
     try await provider.validate()
     XCTAssertEqual(provider.resolvedAccountDisplay, "testuser")
+  }
+
+  func testValidate_rejectsSuccessResponseWithoutAProfile() async throws {
+    CloudupStubURLProtocol.handler = { request in
+      CloudupStubURLProtocol.jsonResponse(url: request.url!, status: 200, body: #"{"error":"not a profile"}"#)
+    }
+    for fingerprint in ["", "fp"] {
+      do {
+        try await makeProvider(token: "tok", fingerprint: fingerprint).validate()
+        XCTFail("Expected invalid profile response")
+      } catch CloudError.invalidResponse {}
+    }
+  }
+
+  func testCredentialTransfer_roundTripsCloudupBearerAndDeviceTokens() throws {
+    let configuration = CloudConfiguration(
+      providerType: .cloudup, bucket: "", region: "", endpoint: nil, customDomain: nil, expireTime: .permanent
+    )
+    let passphrase = "test archive passphrase"
+    for fingerprint in ["", "device-fingerprint"] {
+      let payload = CloudCredentialTransferPayload(
+        configuration: configuration, accessKey: "test-token", secretKey: fingerprint
+      )
+      let archive = try CloudCredentialTransferService.exportArchive(payload: payload, passphrase: passphrase)
+      let imported = try CloudCredentialTransferService.importArchive(from: archive, passphrase: passphrase)
+      XCTAssertEqual(imported, payload)
+    }
   }
 
   func testUpload_rejectsOversizedFileWithoutNetwork() async throws {
@@ -360,6 +456,11 @@ final class CloudupCloudProviderTests: XCTestCase {
   private func makeSessionConfig() -> URLSessionConfiguration {
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [CloudupStubURLProtocol.self]
+    // Simulate a session belonging to a different account without touching the shared cookie store.
+    let cookie = HTTPCookie(properties: [
+      .domain: ".cloudup.test", .path: "/", .name: "session", .value: "unrelated-account",
+    ])!
+    config.httpCookieStorage?.setCookie(cookie)
     return config
   }
 

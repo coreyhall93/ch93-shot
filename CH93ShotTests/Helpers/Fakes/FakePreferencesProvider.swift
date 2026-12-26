@@ -27,7 +27,7 @@ final class FakePreferencesProvider: PreferencesProviding {
     switch action {
     case .showQuickAccess, .save, .copyFile:
       return true
-    case .openAnnotate:
+    case .openAnnotate, .pin, .openVideoEditor:
       return false
     }
   }

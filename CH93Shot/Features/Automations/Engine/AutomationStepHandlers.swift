@@ -207,6 +207,7 @@ enum AutomationStepRegistry {
     case .uploadAndCopyLink: LegacyUploadAndCopyLinkStepHandler()
     case .showQuickAccess: ShowQuickAccessStepHandler()
     case .openAnnotate: OpenAnnotateStepHandler()
+    case .openVideoEditor: OpenVideoEditorStepHandler()
     case .notify: NotifyStepHandler()
     case .applyCanvasPreset: ApplyCanvasPresetStepHandler()
     case .resize: ResizeStepHandler()
@@ -315,6 +316,21 @@ struct OpenAnnotateStepHandler: AutomationStepHandler {
     guard let file = files.first else { throw AutomationStepError.noFile }
     state.retain([file])
     environment.openAnnotate(file, quickAccessItemID: state.quickAccessItemIDs[file], sessionData: state.sessionData[file])
+  }
+}
+
+struct OpenVideoEditorStepHandler: AutomationStepHandler {
+  func accepts(_: AutomationStepAction) -> Set<AutomationPayloadKind> { [.video, .gif] }
+
+  func run(
+    _: AutomationStepAction,
+    files: [URL],
+    state: inout AutomationRunState,
+    environment: AutomationRunEnvironment
+  ) async throws {
+    guard let file = files.first else { throw AutomationStepError.noFile }
+    state.retain([file])
+    environment.openVideoEditor(file, quickAccessItemID: state.quickAccessItemIDs[file])
   }
 }
 

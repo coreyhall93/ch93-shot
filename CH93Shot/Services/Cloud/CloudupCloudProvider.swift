@@ -101,7 +101,7 @@ final class CloudupCloudProvider: CloudProvider {
     apiBaseURL: URL = CloudupCloudProvider.defaultAPIBaseURL,
     webBaseURL: URL = CloudupCloudProvider.defaultWebBaseURL,
     directBaseURL: URL = CloudupCloudProvider.defaultDirectBaseURL,
-    sessionConfiguration: URLSessionConfiguration = .default
+    sessionConfiguration: URLSessionConfiguration = .ephemeral
   ) {
     self.token = token.trimmingCharacters(in: .whitespacesAndNewlines)
     self.fingerprint = fingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -109,7 +109,7 @@ final class CloudupCloudProvider: CloudProvider {
     self.apiBaseURL = apiBaseURL
     self.webBaseURL = webBaseURL
     self.directBaseURL = directBaseURL
-    self.sessionConfiguration = sessionConfiguration
+    self.sessionConfiguration = Self.isolatedConfiguration(sessionConfiguration)
   }
 
   // MARK: - Account Login
@@ -121,7 +121,7 @@ final class CloudupCloudProvider: CloudProvider {
     password: String,
     fingerprint: String = UUID().uuidString.lowercased(),
     apiBaseURL: URL = CloudupCloudProvider.defaultAPIBaseURL,
-    sessionConfiguration: URLSessionConfiguration = .default
+    sessionConfiguration: URLSessionConfiguration = .ephemeral
   ) async throws -> CloudupLoginResult {
     let trimmedLogin = login.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmedLogin.isEmpty, !password.isEmpty else {
@@ -143,7 +143,7 @@ final class CloudupCloudProvider: CloudProvider {
     ]
     request.httpBody = try JSONSerialization.data(withJSONObject: payload)
 
-    let session = URLSession(configuration: sessionConfiguration)
+    let session = URLSession(configuration: isolatedConfiguration(sessionConfiguration))
     defer { session.finishTasksAndInvalidate() }
 
     let (data, response) = try await performRequest(request, session: session)
@@ -273,7 +273,7 @@ final class CloudupCloudProvider: CloudProvider {
       throw CloudError.invalidCredentials
     }
 
-    let path = usesLegacyAppToken ? "legacy/users/me" : "users/me"
+    let path = usesLegacyAppToken ? "legacy/users/me" : "users"
     let request = makeAuthorizedRequest(path: path, method: "GET")
 
     let session = URLSession(configuration: sessionConfiguration)
@@ -282,15 +282,7 @@ final class CloudupCloudProvider: CloudProvider {
     let (data, response) = try await Self.performRequest(request, session: session)
     let http = try Self.requireHTTPResponse(response)
 
-    if http.statusCode == 401 || http.statusCode == 403 {
-      throw CloudError.invalidCredentials
-    }
-    guard (200..<300).contains(http.statusCode) else {
-      throw CloudError.uploadFailed(
-        statusCode: http.statusCode,
-        message: Self.extractErrorMessage(from: data, statusCode: http.statusCode)
-      )
-    }
+    try Self.validateHTTPStatus(http, data: data)
 
     struct UserProfile: Decodable {
       let username: String?
@@ -298,12 +290,37 @@ final class CloudupCloudProvider: CloudProvider {
       let name: String?
     }
 
-    if let profile = try? JSONDecoder().decode(UserProfile.self, from: data) {
-      let email = profile.email?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      let username = profile.username?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      let name = profile.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      resolvedAccountDisplay = !email.isEmpty ? email : (!username.isEmpty ? username : (!name.isEmpty ? name : nil))
+    guard let profile = try? JSONDecoder().decode(UserProfile.self, from: data),
+      let account = [profile.email, profile.username, profile.name]
+        .compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) })
+        .first(where: { !$0.isEmpty })
+    else {
+      throw CloudError.invalidResponse
     }
+    resolvedAccountDisplay = account
+  }
+
+  private func createStream(title: String, session: URLSession) async throws -> (id: String, url: URL) {
+    let path = usesLegacyAppToken ? "legacy/collections" : "streams"
+    var request = makeAuthorizedRequest(path: path, method: "POST")
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try JSONSerialization.data(withJSONObject: ["title": title])
+
+    let (data, response) = try await Self.performRequest(request, session: session)
+    try Self.validateHTTPStatus(Self.requireHTTPResponse(response), data: data)
+
+    struct StreamResponse: Decodable {
+      let uid: String?
+      let id: String?
+      let url: String?
+    }
+
+    guard let stream = try? JSONDecoder().decode(StreamResponse.self, from: data),
+      let id = usesLegacyAppToken ? stream.uid : stream.id, !id.isEmpty
+    else {
+      throw CloudError.invalidResponse
+    }
+    return (id, Self.httpsURL(stream.url) ?? webBaseURL.appendingPathComponent(id))
   }
 
   // MARK: - App Token Upload Flow
@@ -323,12 +340,12 @@ final class CloudupCloudProvider: CloudProvider {
 
     // 1. Create a stream/collection
     progress(0.05)
-    let collectionUID = try await createLegacyCollection(title: title, session: session)
+    let stream = try await createStream(title: title, session: session)
 
     // 2. Register the file item inside the collection
     progress(0.10)
     let createdItem = try await createLegacyFileItem(
-      collectionUID: collectionUID,
+      collectionUID: stream.id,
       fileName: fileName,
       fileSize: fileSize,
       contentType: contentType,
@@ -337,11 +354,14 @@ final class CloudupCloudProvider: CloudProvider {
       session: session
     )
 
-    // 3. Request a presigned S3 PUT URL
+    // The signer rebuilds the object key from the basename Cloudup assigned to this item.
+    guard let directURL = Self.buildDirectURL(remote: createdItem.remote, directBaseURL: directBaseURL) else {
+      throw CloudError.invalidResponse
+    }
     progress(0.15)
     let signedS3URL = try await fetchLegacySignedUploadURL(
       itemUID: createdItem.uid,
-      fileName: fileName,
+      fileName: directURL.lastPathComponent,
       contentType: contentType,
       session: session
     )
@@ -362,13 +382,10 @@ final class CloudupCloudProvider: CloudProvider {
     progress(1.0)
 
     let shareURL = webBaseURL.appendingPathComponent(createdItem.uid)
-    let streamURL = webBaseURL.appendingPathComponent(collectionUID)
-    let directURL = Self.buildDirectURL(remote: createdItem.remote, directBaseURL: directBaseURL)
-
     let publicURL = Self.resolvePublicURL(
       linkStyle: linkStyle,
       shareURL: shareURL,
-      streamURL: streamURL,
+      streamURL: stream.url,
       directURL: directURL
     )
 
@@ -379,27 +396,6 @@ final class CloudupCloudProvider: CloudProvider {
       uploadedAt: Date(),
       deleteURL: shareURL
     )
-  }
-
-  private func createLegacyCollection(title: String, session: URLSession) async throws -> String {
-    var request = makeAuthorizedRequest(path: "legacy/collections", method: "POST")
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.httpBody = try JSONSerialization.data(withJSONObject: ["title": title])
-
-    let (data, response) = try await Self.performRequest(request, session: session)
-    let http = try Self.requireHTTPResponse(response)
-    try Self.validateHTTPStatus(http, data: data)
-
-    struct CollectionResponse: Decodable {
-      let uid: String
-    }
-
-    guard let decoded = try? JSONDecoder().decode(CollectionResponse.self, from: data),
-      !decoded.uid.isEmpty
-    else {
-      throw CloudError.invalidResponse
-    }
-    return decoded.uid
   }
 
   private struct LegacyItemResponse: Decodable {
@@ -474,11 +470,7 @@ final class CloudupCloudProvider: CloudProvider {
     let http = try Self.requireHTTPResponse(response)
     try Self.validateHTTPStatus(http, data: data)
 
-    guard let raw = String(data: data, encoding: .utf8)?
-      .trimmingCharacters(in: .whitespacesAndNewlines),
-      !raw.isEmpty,
-      let signedURL = URL(string: raw)
-    else {
+    guard let signedURL = Self.httpsURL(String(data: data, encoding: .utf8)) else {
       throw CloudError.invalidResponse
     }
     return signedURL
@@ -513,11 +505,14 @@ final class CloudupCloudProvider: CloudProvider {
     let title = Self.displayTitle(for: fileURL)
     let isScreenshot = contentType.hasPrefix("image/")
 
-    // 1. Create item (Cloudup creates a stream automatically when stream_id is omitted)
+    progress(0.05)
+    let stream = try await createStream(title: title, session: session)
+
     progress(0.10)
     var createRequest = makeAuthorizedRequest(path: "items", method: "POST")
     createRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
     let createPayload: [String: Any] = [
+      "stream_id": stream.id,
       "filename": fileName,
       "size": fileSize,
       "mime": contentType,
@@ -530,29 +525,26 @@ final class CloudupCloudProvider: CloudProvider {
     let createHTTP = try Self.requireHTTPResponse(createResponse)
     try Self.validateHTTPStatus(createHTTP, data: createData)
 
-    struct CreateItemResponse: Decodable {
-      let id: String
-      let streamID: String?
+    struct ItemResponse: Decodable {
+      let id: String?
       let url: String?
       let directURL: String?
-      let s3URL: String
+      let s3URL: String?
 
       enum CodingKeys: String, CodingKey {
         case id, url
-        case streamID = "stream_id"
         case directURL = "direct_url"
         case s3URL = "s3_url"
       }
     }
 
-    guard let created = try? JSONDecoder().decode(CreateItemResponse.self, from: createData),
-      !created.id.isEmpty,
-      let signedS3URL = URL(string: created.s3URL)
+    guard let created = try? JSONDecoder().decode(ItemResponse.self, from: createData),
+      let itemID = created.id, !itemID.isEmpty,
+      let signedS3URL = Self.httpsURL(created.s3URL)
     else {
       throw CloudError.invalidResponse
     }
 
-    // 2. Upload file bytes directly to S3
     try await uploadFileToS3(
       fileURL: fileURL,
       signedURL: signedS3URL,
@@ -562,9 +554,8 @@ final class CloudupCloudProvider: CloudProvider {
       }
     )
 
-    // 3. Mark item complete
     progress(0.97)
-    var patchRequest = makeAuthorizedRequest(path: "items/\(created.id)", method: "PATCH")
+    var patchRequest = makeAuthorizedRequest(path: "items/\(itemID)", method: "PATCH")
     patchRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
     patchRequest.httpBody = try JSONSerialization.data(withJSONObject: [
       "complete": true,
@@ -575,20 +566,21 @@ final class CloudupCloudProvider: CloudProvider {
     try Self.validateHTTPStatus(patchHTTP, data: patchData)
     progress(1.0)
 
-    let shareURL = created.url.flatMap(URL.init(string:)) ?? webBaseURL.appendingPathComponent(created.id)
-    let streamURL = created.streamID.flatMap { $0.isEmpty ? nil : webBaseURL.appendingPathComponent($0) } ?? shareURL
-    let directURL = created.directURL.flatMap { $0.isEmpty ? nil : URL(string: $0) }
+    // Cloudup may first return the published links when the upload is marked complete.
+    let completed = try? JSONDecoder().decode(ItemResponse.self, from: patchData)
+    let shareURL = Self.httpsURL(completed?.url) ?? Self.httpsURL(created.url) ?? webBaseURL.appendingPathComponent(itemID)
+    let directURL = Self.httpsURL(completed?.directURL) ?? Self.httpsURL(created.directURL)
 
     let publicURL = Self.resolvePublicURL(
       linkStyle: linkStyle,
       shareURL: shareURL,
-      streamURL: streamURL,
+      streamURL: stream.url,
       directURL: directURL
     )
 
     return CloudUploadResult(
       publicURL: publicURL,
-      key: created.id,
+      key: itemID,
       fileSize: fileSize,
       uploadedAt: Date(),
       deleteURL: shareURL
@@ -634,6 +626,23 @@ final class CloudupCloudProvider: CloudProvider {
   }
 
   // MARK: - Request & URL Helpers
+
+  private static func isolatedConfiguration(_ configuration: URLSessionConfiguration) -> URLSessionConfiguration {
+    let config = configuration.copy() as? URLSessionConfiguration ?? .ephemeral
+    config.httpCookieStorage = nil
+    config.httpShouldSetCookies = false
+    config.urlCredentialStorage = nil
+    config.urlCache = nil
+    config.requestCachePolicy = .reloadIgnoringLocalCacheData
+    return config
+  }
+
+  private static func httpsURL(_ raw: String?) -> URL? {
+    guard let raw, let url = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+      url.scheme?.lowercased() == "https", url.host != nil
+    else { return nil }
+    return url
+  }
 
   private func makeAuthorizedRequest(path: String, method: String) -> URLRequest {
     var request = URLRequest(url: apiBaseURL.appendingPathComponent(path))

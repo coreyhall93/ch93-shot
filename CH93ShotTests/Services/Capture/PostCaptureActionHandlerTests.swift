@@ -70,7 +70,7 @@ final class PostCaptureActionHandlerTests: XCTestCase {
     switch action {
     case .showQuickAccess, .save, .copyFile:
       return true
-    case .openAnnotate:
+    case .openAnnotate, .pin, .openVideoEditor:
       return false
     }
   }
@@ -426,7 +426,9 @@ final class PostCaptureActionHandlerTests: XCTestCase {
 
   func testAfterCaptureAction_allCases() {
     let allCases = AfterCaptureAction.allCases
-    XCTAssertEqual(allCases.count, 4)
+    XCTAssertEqual(allCases.count, 6)
+    XCTAssertTrue(allCases.contains(.pin))
+    XCTAssertTrue(allCases.contains(.openVideoEditor))
     XCTAssertTrue(allCases.contains(.showQuickAccess))
     XCTAssertTrue(allCases.contains(.copyFile))
     XCTAssertTrue(allCases.contains(.save))

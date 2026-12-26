@@ -36,21 +36,21 @@ final class AutomationSystemDefaultTests: XCTestCase {
     try super.tearDownWithError()
   }
 
-  /// All 16 combinations of the four matrix cells.
+  /// All combinations, including unsupported actions for each capture type.
   private static var allMatrices: [[AfterCaptureAction: Bool]] {
-    (0..<16).map { bits in
+    (0..<64).map { bits in
       [
         .save: bits & 1 != 0,
         .copyFile: bits & 2 != 0,
         .showQuickAccess: bits & 4 != 0,
         .openAnnotate: bits & 8 != 0,
+        .pin: bits & 16 != 0,
+        .openVideoEditor: bits & 32 != 0,
       ]
     }
   }
 
-  /// What the legacy handler did, written out from `executeActions` before the
-  /// switch: copy → Quick Access (unless skipped) → pin (screenshots, flag) →
-  /// Annotate (screenshots only).
+  /// Expected delivery order, independent of the automation builder.
   private static func golden(
     _ type: CaptureType,
     _ matrix: [AfterCaptureAction: Bool],
@@ -60,8 +60,9 @@ final class AutomationSystemDefaultTests: XCTestCase {
     var effects: [AutomationStepKind] = []
     if matrix[.copyFile]! { effects.append(.copyFile) }
     if matrix[.showQuickAccess]!, !skipQuickAccess { effects.append(.showQuickAccess) }
-    if type == .screenshot, pin { effects.append(.pin) }
+    if type == .screenshot, pin || matrix[.pin] == true { effects.append(.pin) }
     if type == .screenshot, matrix[.openAnnotate]! { effects.append(.openAnnotate) }
+    if type == .recording, matrix[.openVideoEditor] == true { effects.append(.openVideoEditor) }
     return effects
   }
 
@@ -156,13 +157,169 @@ final class AutomationSystemDefaultTests: XCTestCase {
     XCTAssertTrue(environment.sentRequests.isEmpty, "Unreviewed webhook never runs")
   }
 
+  // MARK: - Automatic sharing
+
+  func testAutoUploadRecognizesExistingOptInAndRoundTripsWithoutDuplicates() {
+    let store = AutomationStore(defaults: defaults)
+    let previous = store.defaultAutomation(for: .screenshot)
+    XCTAssertEqual(store.autoUploadState(for: .screenshot), .off)
+    var optedIn = previous
+    optedIn.steps += [AutomationStep(.upload(.init())), AutomationStep(.copyLink(.init()))]
+    store.update(optedIn)
+
+    let reloaded = AutomationStore(defaults: defaults)
+    XCTAssertEqual(reloaded.autoUploadState(for: .screenshot), .on)
+    reloaded.setAutoUpload(true, for: .screenshot)
+    XCTAssertEqual(reloaded.defaultAutomation(for: .screenshot), optedIn)
+    reloaded.setAutoUpload(false, for: .screenshot)
+    XCTAssertEqual(reloaded.defaultAutomation(for: .screenshot), previous)
+    XCTAssertEqual(reloaded.autoUploadState(for: .recording), .off)
+  }
+
+  func testMatrixEditsKeepManagedUploadsLastAndPreserveStepIDs() {
+    let store = AutomationStore(defaults: defaults)
+    for type in CaptureType.allCases {
+      XCTAssertEqual(store.defaultAutomation(for: type).activeActions.map(\.kind), [.copyFile, .showQuickAccess])
+      store.setAutoUpload(true, for: type)
+      let pair = store.defaultAutomation(for: type).steps.suffix(2)
+      XCTAssertTrue(store.canEditDefaultMatrix(for: type))
+      store.setDefaultMatrixAction(.showQuickAccess, for: type, enabled: false)
+      store.setDefaultMatrixAction(.openAnnotate, for: type, enabled: true)
+      store.setDefaultMatrixAction(.openVideoEditor, for: type, enabled: true)
+      store.setDefaultMatrixAction(.pin, for: type, enabled: true)
+      let expected: [AutomationStepKind] = type == .screenshot ? [.copyFile, .pin, .openAnnotate] : [.copyFile, .openVideoEditor]
+      let updated = store.defaultAutomation(for: type)
+      XCTAssertEqual(updated.activeActions.map(\.kind), expected + [.upload, .copyLink])
+      XCTAssertEqual(updated.steps.suffix(2), pair)
+      store.setAutoUpload(false, for: type)
+      XCTAssertEqual(store.defaultAutomation(for: type).activeActions.map(\.kind), expected)
+    }
+  }
+
+  func testAutoUploadLeavesCustomAndDisabledStepsIntact() {
+    let store = AutomationStore(defaults: defaults)
+    let upload = AutomationStep(.upload(.init()))
+    let link = AutomationStep(.copyLink(.init()))
+    let customSteps: [[AutomationStep]] = [
+      [AutomationStep(.upload(.init(destination: .customUploader(UUID())))), link],
+      [upload, AutomationStep(.copyLink(.init(style: .markdown)))],
+      [AutomationStep(.upload(.init()), isEnabled: false), link],
+      [upload, AutomationStep(.copyLink(.init()), isEnabled: false)],
+      [AutomationStep(.upload(.init()), onFailure: .continue), link],
+      [link], [upload], [link, upload], [upload, link, .init(.notify)], [upload, upload, link],
+    ]
+    for steps in customSteps {
+      var custom = store.defaultAutomation(for: .recording)
+      custom.steps = steps
+      store.update(custom)
+      XCTAssertEqual(store.autoUploadState(for: .recording), .custom)
+      store.setAutoUpload(true, for: .recording)
+      XCTAssertEqual(store.defaultAutomation(for: .recording), custom)
+      store.setAutoUpload(false, for: .recording)
+      XCTAssertEqual(store.defaultAutomation(for: .recording), custom)
+    }
+  }
+
+  func testAutoUploadCannotEvictDetachedCanvasSteps() {
+    let store = AutomationStore(defaults: defaults)
+    var custom = store.defaultAutomation(for: .recording)
+    let count = Automation.maxSteps - custom.steps.count - 1
+    custom.canvas = AutomationCanvasLayout(detached: [(0..<count).map { _ in AutomationStep(.notify) }])
+    store.update(custom)
+    store.setAutoUpload(true, for: .recording)
+    XCTAssertEqual(store.defaultAutomation(for: .recording), custom)
+  }
+
+  func testDisconnectDisarmsBothDefaultsAndPreservesCustomStepsAcrossRelaunch() async {
+    let store = AutomationStore(defaults: defaults)
+    let original = store.defaultAutomation(for: .recording)
+    store.setAutoUpload(true, for: .recording)
+    var custom = store.defaultAutomation(for: .screenshot)
+    custom.steps += [AutomationStep(.upload(.init())), AutomationStep(.copyLink(.init(style: .markdown)))]
+    store.update(custom)
+    XCTAssertTrue(store.isAutoUploadEnabled(for: .screenshot))
+    store.disarmAutoUploads()
+    store.disarmAutoUploads()
+
+    let reloaded = AutomationStore(defaults: defaults)
+    XCTAssertEqual(reloaded.defaultAutomation(for: .recording), original)
+    let paused = reloaded.defaultAutomation(for: .screenshot)
+    XCTAssertEqual(paused.steps, custom.steps)
+    XCTAssertTrue(paused.needsReview)
+    XCTAssertFalse(reloaded.isAutoUploadEnabled(for: .screenshot))
+    let environment = FakeAutomationEnvironment()
+    let runner = AutomationRunner(environment: environment)
+    await runner.runDefault(paused, type: .screenshot, files: [screenshot])
+    XCTAssertTrue(environment.uploaded.isEmpty)
+    XCTAssertEqual(environment.events, [.copyFile, .showQuickAccess])
+    await runner.runDefault(custom, type: .screenshot, files: [screenshot])
+    XCTAssertEqual(environment.uploaded, [screenshot])
+  }
+
+  func testDisconnectFollowsDefaultProviderReferencesAndLeavesExplicitDestinationsAlone() {
+    let store = AutomationStore(defaults: defaults)
+    let child = Automation(name: "Send", source: .input, steps: [AutomationStep(.upload(.init()))])
+    XCTAssertTrue(store.add(child))
+    var parent = store.defaultAutomation(for: .screenshot)
+    parent.steps.append(AutomationStep(.runAutomation(.init(automationID: child.id))))
+    store.update(parent)
+    var custom = store.defaultAutomation(for: .recording)
+    custom.steps.append(AutomationStep(.upload(.init(destination: .customUploader(UUID())))))
+    store.update(custom)
+
+    store.disarmAutoUploads()
+
+    XCTAssertTrue(store.defaultAutomation(for: .screenshot).needsReview)
+    XCTAssertEqual(store.defaultAutomation(for: .recording), custom)
+    XCTAssertEqual(store.automation(id: child.id), child.normalized())
+  }
+
+  func testImportCannotArmAnUploadThroughAnExistingAfterCaptureReference() {
+    let store = AutomationStore(defaults: defaults)
+    var child = Automation(name: "Process", source: .input, steps: [AutomationStep(.notify)])
+    XCTAssertTrue(store.add(child))
+    var caller = store.defaultAutomation(for: .recording)
+    caller.steps.append(AutomationStep(.runAutomation(.init(automationID: child.id))))
+    store.update(caller)
+
+    child.steps.append(AutomationStep(.upload(.init())))
+    store.replaceAll([child])
+
+    XCTAssertTrue(store.defaultAutomation(for: .recording).needsReview)
+    XCTAssertFalse(store.isAutoUploadEnabled(for: .recording))
+    XCTAssertEqual(store.automation(id: child.id), child.normalized())
+  }
+
+  func testImportedPairCannotBeArmedByCloudOrMatrixEdits() async {
+    let store = AutomationStore(defaults: defaults)
+    var incoming = store.defaultAutomation(for: .screenshot)
+    incoming.steps += [AutomationStep(.upload(.init())), AutomationStep(.copyLink(.init()))]
+    store.replaceSystemDefaults([incoming])
+    store.setAutoUpload(false, for: .screenshot)
+    store.setAutoUpload(true, for: .screenshot)
+    store.setDefaultMatrixAction(.save, for: .screenshot, enabled: false)
+
+    let pending = store.defaultAutomation(for: .screenshot)
+    XCTAssertTrue(pending.needsReview)
+    XCTAssertEqual(pending.steps, incoming.steps)
+    XCTAssertEqual(store.autoUploadState(for: .screenshot), .custom)
+    let environment = FakeAutomationEnvironment()
+    await AutomationRunner(environment: environment).runDefault(pending, type: .screenshot, files: [screenshot])
+    XCTAssertTrue(environment.uploaded.isEmpty)
+  }
+
   // MARK: - Projection
 
   func testProjectionRoundTripsEveryMatrix() {
     for type in CaptureType.allCases {
       for matrix in Self.allMatrices {
         var expected = matrix
-        if type == .recording { expected[.openAnnotate] = false }
+        if type == .recording {
+          expected[.openAnnotate] = false
+          expected[.pin] = false
+        } else {
+          expected[.openVideoEditor] = false
+        }
         let automation = AutomationSystemDefault.make(for: type, matrix: matrix)
         XCTAssertEqual(AutomationSystemDefault.project(automation, type: type), expected)
         XCTAssertFalse(automation.isCustomizedSystemDefault)
@@ -252,7 +409,9 @@ final class AutomationSystemDefaultTests: XCTestCase {
   // MARK: - Store migration
 
   func testFirstLaunchMigratesTheStoredMatrix() throws {
-    let screenshotMatrix: [AfterCaptureAction: Bool] = [.save: false, .copyFile: true, .showQuickAccess: false, .openAnnotate: true]
+    let screenshotMatrix: [AfterCaptureAction: Bool] = [
+      .save: false, .copyFile: true, .showQuickAccess: false, .openAnnotate: true, .pin: false, .openVideoEditor: false,
+    ]
     let store = AutomationStore(defaults: defaults, matrix: { type in
       type == .screenshot ? screenshotMatrix : AutomationSystemDefault.defaultMatrix(for: type)
     })

@@ -23,6 +23,7 @@ enum CH93ShotConfigurationAutomationStepCodec {
     case .uploadAndCopyLink: "upload_copy_link"
     case .showQuickAccess: "show_quick_access"
     case .openAnnotate: "open_annotate"
+    case .openVideoEditor: "open_video_editor"
     case .notify: "notify"
     case .applyCanvasPreset: "apply_canvas_preset"
     case .resize: "resize"
@@ -200,7 +201,7 @@ enum CH93ShotConfigurationAutomationStepCodec {
     case .aiAnnotate(let config):
       writer.value("prompt", config.prompt)
       writer.value("provider", config.provider.persistedValue)
-    case .copyImage, .showQuickAccess, .openAnnotate, .notify, .stripMetadata,
+    case .copyImage, .showQuickAccess, .openAnnotate, .openVideoEditor, .notify, .stripMetadata,
          .copyFile, .reveal, .pin, .stop:
       break
     }
@@ -409,6 +410,7 @@ enum CH93ShotConfigurationAutomationStepCodec {
     case .copyImage: action = .copyImage
     case .showQuickAccess: action = .showQuickAccess
     case .openAnnotate: action = .openAnnotate
+    case .openVideoEditor: action = .openVideoEditor
     case .notify: action = .notify
     case .stripMetadata: action = .stripMetadata
     case .upload:

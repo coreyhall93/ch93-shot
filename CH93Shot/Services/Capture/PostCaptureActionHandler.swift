@@ -169,6 +169,10 @@ final class PostCaptureActionHandler {
       }
     }
 
+    if preferences.isActionEnabled(.pin, for: .screenshot) {
+      for url in validURLs { _ = await quickAccess.pinScreenshot(url: url) }
+    }
+
     if preferences.isActionEnabled(.openAnnotate, for: .screenshot), let firstURL = validURLs.first {
       AnnotateManager.shared.openAnnotation(url: firstURL, sessionData: sessionDataByURL[firstURL])
       DiagnosticLogger.shared.log(
@@ -528,7 +532,7 @@ final class PostCaptureActionHandler {
       )
     }
 
-    if captureType == .screenshot && pinToScreen {
+    if captureType == .screenshot && (pinToScreen || preferences.isActionEnabled(.pin, for: .screenshot)) {
       if let quickAccessItem {
         quickAccess.pinScreenshot(id: quickAccessItem.id)
       } else {
@@ -540,6 +544,14 @@ final class PostCaptureActionHandler {
         "Post-capture pin action executed",
         context: ["fileName": url.lastPathComponent]
       )
+    }
+
+    if captureType == .recording && preferences.isActionEnabled(.openVideoEditor, for: .recording) {
+      if let quickAccessItem {
+        VideoEditorManager.shared.openEditor(for: quickAccessItem)
+      } else {
+        VideoEditorManager.shared.openEditor(for: url)
+      }
     }
 
     // Open Annotate Editor (screenshots only)

@@ -173,6 +173,101 @@ final class AnnotateExportSaveTests: XCTestCase {
     XCTAssertFalse(AnnotateExporter.saveToFile(image: rendered, state: state))
   }
 
+  // MARK: - Cloud uploads
+
+  func testCloudUploadDoesNotSendOriginalWhenRenderFails() async throws {
+    let state = makeAnnotateState()
+    let source = tempDir.appendingPathComponent("capture.png")
+    let original = try XCTUnwrap(AnnotateExporter.imageData(from: makeImage(width: 40, height: 40), for: "png"))
+    try original.write(to: source)
+    state.sourceURL = source
+    state.hasUnsavedChanges = true
+
+    try await assertUploadPreparationFails(state)
+    XCTAssertEqual(try Data(contentsOf: source), original)
+  }
+
+  func testCloudReuploadDoesNotSendOrCommitWhenSourceWriteFails() async throws {
+    let state = makeAnnotateState()
+    let source = tempDir.appendingPathComponent("directory.png", isDirectory: true)
+    try FileManager.default.createDirectory(at: source, withIntermediateDirectories: false)
+    try Data([1]).write(to: source.appendingPathComponent("child"))
+    state.loadImage(try makeImage(width: 40, height: 40), url: source)
+    state.cloudKey = "previous"
+    state.hasUnsavedChanges = true
+
+    try await assertUploadPreparationFails(state)
+    XCTAssertEqual(state.cloudKey, "previous")
+  }
+
+  private func assertUploadPreparationFails(_ state: AnnotateState) async throws {
+    do {
+      _ = try await AnnotateExporter.uploadRenderedImage(state: state, onSaved: { _, _ in
+        XCTFail("A failed export must not commit the session")
+      }) { _, _ in
+        XCTFail("A failed export must never reach the provider")
+        throw CloudError.notConfigured
+      }
+      XCTFail("No share link should be returned")
+    } catch AnnotateExporter.CloudExportError.preparationFailed {
+      XCTAssertTrue(state.hasUnsavedChanges)
+    }
+  }
+
+  func testCloudReuploadUsesSavedRenderEvenIfSourceIsReplaced() async throws {
+    let state = makeAnnotateState()
+    let source = tempDir.appendingPathComponent("capture.png")
+    let original = try XCTUnwrap(AnnotateExporter.imageData(from: makeImage(width: 40, height: 40), for: "png"))
+    try original.write(to: source)
+    state.loadImage(try makeImage(width: 40, height: 40), url: source)
+    state.cropRect = CGRect(x: 0, y: 0, width: 20, height: 20)
+    state.cloudKey = "previous"
+    var staged: URL?
+    var didSave = false
+    let link = try XCTUnwrap(URL(string: "https://example.invalid/new"))
+    let result = try await AnnotateExporter.uploadRenderedImage(state: state, onSaved: { _, url in
+      XCTAssertEqual(url, source)
+      didSave = true
+    }) { url, oldKey in
+      XCTAssertTrue(didSave)
+      XCTAssertEqual(oldKey, "previous")
+      XCTAssertEqual(url.lastPathComponent, source.lastPathComponent)
+      staged = url
+      let saved = try Data(contentsOf: source)
+      XCTAssertNotEqual(saved, original)
+      try original.write(to: source, options: .atomic)
+      await Task.yield()
+      XCTAssertEqual(try Data(contentsOf: url), saved)
+      return CloudUploadResult(publicURL: link, key: "new", fileSize: Int64(saved.count), uploadedAt: Date())
+    }
+    XCTAssertEqual(result.publicURL, link)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(staged).path))
+  }
+
+  func testManualCombinePreservesSourceAndCleansUpOnUploadFailure() async throws {
+    let state = makeAnnotateState()
+    let source = tempDir.appendingPathComponent("picked.png")
+    let original = Data([1, 2, 3])
+    try original.write(to: source)
+    state.loadImage(try makeImage(width: 40, height: 40), url: source)
+    state.isManualImportSession = true
+    state.importImage(try makeImage(width: 40, height: 40))
+    var staged: URL?
+    do {
+      _ = try await AnnotateExporter.uploadRenderedImage(state: state, onSaved: { _, _ in
+        XCTFail("Manual combine must not commit to the picked file")
+      }) { url, _ in
+        staged = url
+        XCTAssertNotNil(NSImage(contentsOf: url))
+        throw CloudError.notConfigured
+      }
+      XCTFail("Expected provider error")
+    } catch CloudError.notConfigured {
+      XCTAssertEqual(try Data(contentsOf: source), original)
+      XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(staged).path))
+    }
+  }
+
   // MARK: - CI-SKIP (NSPasteboard / NSSavePanel)
 
   // copyToClipboard mutates the shared NSPasteboard (process-global, nondeterministic

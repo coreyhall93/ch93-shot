@@ -306,8 +306,9 @@ final class AnnotateState: ObservableObject {
 
   /// Cloud URL if file was already uploaded (passed from QuickAccessItem)
   @Published var cloudURL: URL?
-  /// Cloud object key for overwrite re-uploads
+  /// Cloud object key for cleanup after a successful re-upload
   @Published var cloudKey: String?
+  @Published var isCloudUploading = false
   /// True when image has changed since last cloud upload (synced from QuickAccessItem)
   @Published var isCloudStale: Bool = false
 

@@ -13,7 +13,9 @@
 //                        with Save, kept across matrix edits)
 //    Copy file       → `copyFile`
 //    Quick Access    → `showQuickAccess`
-//    Open Annotate   → `openAnnotate` (screenshots only; the recording cell is disabled)
+//    Pin             → `pin` (screenshots only)
+//    Open Annotate   → `openAnnotate` (screenshots only)
+//    Open Video Editor → `openVideoEditor` (recordings only)
 //
 //  A default automation is "simple" while its steps are exactly what the
 //  matrix would build (`project`); anything else is a custom pipeline.
@@ -56,32 +58,29 @@ enum AutomationSystemDefault {
     }
   }
 
-  /// Matrix actions a capture type can use (Open Annotate is screenshot-only).
+  /// Only offer actions supported by this capture type.
   static func actions(for type: CaptureType) -> [AfterCaptureAction] {
     switch type {
-    case .screenshot: [.save, .copyFile, .showQuickAccess, .openAnnotate]
-    case .recording: [.save, .copyFile, .showQuickAccess]
+    case .screenshot: [.save, .copyFile, .showQuickAccess, .pin, .openAnnotate]
+    case .recording: [.save, .copyFile, .showQuickAccess, .openVideoEditor]
     }
   }
 
   /// Defaults the matrix used before any setting was stored.
-  static func defaultMatrix(for type: CaptureType) -> [AfterCaptureAction: Bool] {
-    var matrix: [AfterCaptureAction: Bool] = [:]
-    for action in AfterCaptureAction.allCases {
-      matrix[action] = action != .openAnnotate
-    }
-    if type == .recording { matrix[.openAnnotate] = false }
-    return matrix
+  static func defaultMatrix(for _: CaptureType) -> [AfterCaptureAction: Bool] {
+    [.save: true, .copyFile: true, .showQuickAccess: true, .pin: false, .openAnnotate: false, .openVideoEditor: false]
   }
 
   // MARK: - Matrix → automation
 
-  /// Step kinds in the order the legacy handler ran them: copy, Quick Access, Annotate.
+  /// Copy and show Quick Access before pinning or opening the editor.
   static func stepKinds(for type: CaptureType, matrix: [AfterCaptureAction: Bool]) -> [AutomationStepKind] {
     var kinds: [AutomationStepKind] = []
     if matrix[.copyFile] == true { kinds.append(.copyFile) }
     if matrix[.showQuickAccess] == true { kinds.append(.showQuickAccess) }
+    if type == .screenshot, matrix[.pin] == true { kinds.append(.pin) }
     if type == .screenshot, matrix[.openAnnotate] == true { kinds.append(.openAnnotate) }
+    if type == .recording, matrix[.openVideoEditor] == true { kinds.append(.openVideoEditor) }
     return kinds
   }
 
@@ -130,6 +129,21 @@ enum AutomationSystemDefault {
 
   // MARK: - Automation → matrix
 
+  static let autoUploadActions: [AutomationStepAction] = [.upload(.init()), .copyLink(.init())]
+
+  /// The Cloud toggle appends this exact pair to a simple matrix. Keep it
+  /// separate from project(), since the matrix alone cannot export it.
+  static func hasManagedAutoUpload(_ automation: Automation, type: CaptureType) -> Bool {
+    let tail = automation.steps.suffix(autoUploadActions.count)
+    guard !automation.needsReview,
+          tail.allSatisfy({ $0.isEnabled && $0.onFailure == .stop }),
+          tail.compactMap(\.action) == autoUploadActions
+    else { return false }
+    var base = automation
+    base.steps.removeLast(autoUploadActions.count)
+    return project(base, type: type) != nil
+  }
+
   /// The matrix this automation is exactly equal to, or `nil` for a custom
   /// pipeline (other step kinds, other order, disabled or repeated steps).
   static func project(_ automation: Automation, type: CaptureType) -> [AfterCaptureAction: Bool]? {
@@ -157,7 +171,9 @@ enum AutomationSystemDefault {
       .save: automation.captureSpec?.saveToExportDirectory ?? true,
       .copyFile: kinds.contains(.copyFile) || kinds.contains(.copyImage),
       .showQuickAccess: kinds.contains(.showQuickAccess),
+      .pin: type == .screenshot && kinds.contains(.pin),
       .openAnnotate: type == .screenshot && kinds.contains(.openAnnotate),
+      .openVideoEditor: type == .recording && kinds.contains(.openVideoEditor),
     ]
   }
 
@@ -169,9 +185,14 @@ enum AutomationSystemDefault {
     in automation: Automation,
     type: CaptureType
   ) -> Automation {
-    if var matrix = project(automation, type: type) {
+    guard actions(for: type).contains(action) else { return automation }
+    let managed = hasManagedAutoUpload(automation, type: type)
+    if managed || project(automation, type: type) != nil {
+      var matrix = lenientMatrix(automation, type: type)
       matrix[action] = enabled
-      return make(for: type, matrix: matrix, reusing: automation)
+      var result = make(for: type, matrix: matrix, reusing: automation)
+      if managed { result.steps += automation.steps.suffix(autoUploadActions.count) }
+      return result
     }
     var copy = automation
     switch action {
@@ -180,11 +201,12 @@ enum AutomationSystemDefault {
         spec.saveToExportDirectory = enabled
         copy.source = .capture(spec)
       }
-    case .copyFile, .showQuickAccess, .openAnnotate:
-      guard action != .openAnnotate || type == .screenshot else { return copy }
+    case .copyFile, .showQuickAccess, .pin, .openAnnotate, .openVideoEditor:
       let kind: AutomationStepKind = switch action {
       case .copyFile: .copyFile
       case .showQuickAccess: .showQuickAccess
+      case .pin: .pin
+      case .openVideoEditor: .openVideoEditor
       default: .openAnnotate
       }
       let matches: (AutomationStep) -> Bool = {
@@ -194,10 +216,13 @@ enum AutomationSystemDefault {
         if let index = copy.steps.firstIndex(where: matches) {
           copy.steps[index].isEnabled = true
         } else {
-          // Copy first, Annotate last, Quick Access before Annotate.
           let position: Int = switch kind {
           case .copyFile: 0
-          case .showQuickAccess: copy.steps.firstIndex { $0.action?.kind == .openAnnotate } ?? copy.steps.count
+          case .showQuickAccess:
+            copy.steps.firstIndex {
+              $0.action?.kind == .pin || $0.action?.kind == .openAnnotate || $0.action?.kind == .openVideoEditor
+            } ?? copy.steps.count
+          case .pin: copy.steps.firstIndex { $0.action?.kind == .openAnnotate } ?? copy.steps.count
           default: copy.steps.count
           }
           copy.steps.insert(AutomationStep(kind.defaultAction), at: position)
@@ -235,7 +260,7 @@ enum AutomationSystemDefault {
     if skipQuickAccess {
       result.removeAll { $0.action?.kind == .showQuickAccess }
     }
-    if pinToScreen, type == .screenshot {
+    if pinToScreen, type == .screenshot, !result.contains(where: { $0.isEnabled && $0.action?.kind == .pin }) {
       let index = result.firstIndex { $0.isEnabled && $0.action?.kind == .openAnnotate } ?? result.count
       result.insert(AutomationStep(.pin), at: index)
     }
@@ -253,8 +278,9 @@ enum AutomationSystemDefault {
     var effects: [AutomationStepKind] = []
     if matrix[.copyFile] == true { effects.append(.copyFile) }
     if !skipQuickAccess, matrix[.showQuickAccess] == true { effects.append(.showQuickAccess) }
-    if type == .screenshot, pinToScreen { effects.append(.pin) }
+    if type == .screenshot, pinToScreen || matrix[.pin] == true { effects.append(.pin) }
     if type == .screenshot, matrix[.openAnnotate] == true { effects.append(.openAnnotate) }
+    if type == .recording, matrix[.openVideoEditor] == true { effects.append(.openVideoEditor) }
     return effects
   }
 

@@ -172,6 +172,10 @@ final class FakeAutomationEnvironment: AutomationRunEnvironment {
     cloudLinks[quickAccessItemID] = result.publicURL
   }
 
+  func openVideoEditor(_ url: URL, quickAccessItemID: UUID?) {
+    events.append(.openVideoEditor)
+  }
+
   func openAnnotate(_ url: URL, quickAccessItemID: UUID?, sessionData _: AnnotationSessionData?) {
     events.append(.openAnnotate)
     annotated.append((url, quickAccessItemID))

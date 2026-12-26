@@ -14,6 +14,8 @@ enum AfterCaptureAction: String, CaseIterable, Codable {
   case copyFile = "copyFile"
   case save = "save"
   case openAnnotate = "openAnnotate"
+  case pin
+  case openVideoEditor
 
   var displayName: String {
     switch self {
@@ -21,6 +23,8 @@ enum AfterCaptureAction: String, CaseIterable, Codable {
     case .copyFile: return L10n.AfterCapture.copyFileAction
     case .save: return L10n.AfterCapture.saveAction
     case .openAnnotate: return L10n.AfterCapture.openAnnotateAction
+    case .pin: return L10n.PreferencesQuickAccess.pinToScreenAction
+    case .openVideoEditor: return L10n.Actions.openVideoEditor
     }
   }
 }
@@ -224,8 +228,7 @@ final class PreferencesManager: ObservableObject {
     switch action {
     case .showQuickAccess, .save, .copyFile:
       return true
-    case .openAnnotate:
-      // Opt-in: disabled by default, only for screenshots
+    case .openAnnotate, .pin, .openVideoEditor:
       return false
     }
   }

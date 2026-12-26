@@ -65,6 +65,48 @@ final class CH93ShotConfigurationAutomationsTests: XCTestCase {
     XCTAssertEqual(system.activeActions.map(\.kind), [.copyFile, .showQuickAccess, .notify])
   }
 
+  func testImportedAutomaticUploadsRequireReviewUnlessAlreadyApprovedForThisCaptureType() throws {
+    for type in CaptureType.allCases {
+      let base = AutomationSystemDefault.make(for: type, matrix: AutomationSystemDefault.defaultMatrix(for: type))
+      var incoming = base
+      incoming.steps += [AutomationStep(.upload(.init())), AutomationStep(.copyLink(.init()))]
+      var writer = SimpleTOMLWriter()
+      CH93ShotConfigurationAutomationsCodec.write([incoming], to: &writer)
+      let document = try SimpleTOMLParser.parse(writer.output)
+      let result = CH93ShotConfigurationAutomationsCodec.parse(document, storedAutomation: { _ in base })
+      let pending = try XCTUnwrap(result.automations?.first)
+      XCTAssertTrue(pending.needsReview)
+      XCTAssertFalse(result.warnings.isEmpty)
+
+      let repeated = CH93ShotConfigurationAutomationsCodec.parse(document, storedAutomation: { _ in pending })
+      XCTAssertEqual(repeated.automations?.first?.needsReview, true)
+      let unchanged = CH93ShotConfigurationAutomationsCodec.parse(document, storedAutomation: { _ in incoming })
+      XCTAssertEqual(unchanged.automations?.first?.needsReview, false)
+      XCTAssertTrue(unchanged.warnings.isEmpty)
+
+      var differentType = incoming
+      differentType.presetID = AutomationSystemDefault.presetID(for: type == .screenshot ? .recording : .screenshot)
+      XCTAssertTrue(incoming.flaggedForReview(comparedTo: differentType).needsReview)
+      var redacted = incoming
+      redacted.steps.insert(AutomationStep(.redact(.init())), at: 0)
+      XCTAssertTrue(incoming.flaggedForReview(comparedTo: redacted).needsReview)
+    }
+  }
+
+  func testLegacyAutomaticUploadRequiresReview() throws {
+    let source = """
+    [automations.after_capture]
+    preset = "system-default-screenshot"
+    capture = "area"
+    steps = ["copy_image", "upload_copy_link:url"]
+    """
+    let document = try SimpleTOMLParser.parse(source)
+    let result = CH93ShotConfigurationAutomationsCodec.parse(document, storedAutomation: { _ in nil })
+    let pending = try XCTUnwrap(result.automations?.first)
+    XCTAssertTrue(pending.needsReview)
+    XCTAssertEqual(pending.activeActions.map(\.kind), [.copyImage, .upload, .copyLink])
+  }
+
   func testMissingSectionLeavesAutomationsUntouched() throws {
     let document = try SimpleTOMLParser.parse("schema_version = 1\n")
     XCTAssertNil(CH93ShotConfigurationAutomationsCodec.parse(document).automations)

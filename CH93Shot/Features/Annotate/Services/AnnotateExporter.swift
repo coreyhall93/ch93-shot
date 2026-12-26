@@ -77,7 +77,10 @@ final class AnnotateExporter {
     DiagnosticLogger.shared.log(.info, .annotate, "Background save", context: ["file": sourceURL.lastPathComponent])
 
     guard let data = imageData(from: image, for: sourceURL.pathExtension) else { return false }
+    return saveToFile(data: data, sourceURL: sourceURL)
+  }
 
+  private static func saveToFile(data: Data, sourceURL: URL) -> Bool {
     do {
       try SandboxFileAccessManager.shared.withScopedAccess(to: sourceURL.deletingLastPathComponent()) {
         try ScreenshotMarker.writeImage(data, to: sourceURL, preservingMarkerFrom: sourceURL)
@@ -88,6 +91,46 @@ final class AnnotateExporter {
       DiagnosticLogger.shared.logError(.annotate, error, "Background save failed")
       return false
     }
+  }
+
+  enum CloudExportError: Error {
+    case preparationFailed
+  }
+
+  /// Upload the encoded render, never the mutable file at the original path.
+  static func uploadRenderedImage(
+    state: AnnotateState,
+    onSaved: (NSImage, URL) -> Void,
+    upload: (URL, String?) async throws -> CloudUploadResult
+  ) async throws -> CloudUploadResult {
+    guard let sourceURL = state.sourceURL, let image = renderFinalImage(state: state) else {
+      throw CloudExportError.preparationFailed
+    }
+    let oldKey = state.cloudKey
+    let manualCombine = state.isCombineMode && state.isManualImportSession
+    let fileName = manualCombine ? "combined.png" : sourceURL.lastPathComponent
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("annotate-\(UUID().uuidString)", isDirectory: true)
+    let file = directory.appendingPathComponent(fileName)
+    guard let data = imageData(from: image, for: file.pathExtension) else {
+      throw CloudExportError.preparationFailed
+    }
+
+    defer { try? FileManager.default.removeItem(at: directory) }
+    do {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+      try data.write(to: file, options: .withoutOverwriting)
+    } catch {
+      DiagnosticLogger.shared.logError(.cloud, error, "Could not stage annotated image")
+      throw CloudExportError.preparationFailed
+    }
+    if !manualCombine {
+      guard saveToFile(data: data, sourceURL: sourceURL) else {
+        throw CloudExportError.preparationFailed
+      }
+      onSaved(image, sourceURL)
+    }
+    return try await upload(file, oldKey)
   }
 
   /// Off-main variant of `saveToFile`: the full-res encode runs on the calling (background)

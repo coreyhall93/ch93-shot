@@ -796,7 +796,9 @@ struct CloudUploadHistoryView: View {
       do {
         try await cloudManager.deleteFromCloud(record: record)
       } catch {
-        deleteError = L10n.PreferencesCloudHistory.failedToDelete(record.fileName, error.localizedDescription)
+        deleteError = record.providerType.supportsRemoteDelete
+          ? L10n.PreferencesCloudHistory.failedToDelete(record.fileName, error.localizedDescription)
+          : "Could not open the upload management page."
       }
       isDeleting = false
     }
@@ -887,10 +889,11 @@ private struct CloudUploadExpandedCardView: View {
         NSWorkspace.shared.open(record.publicURL)
       }
       Divider()
-      Button(L10n.Common.delete, role: .destructive) {
-        onDelete()
+      if record.providerType.supportsRemoteDelete {
+        Button(L10n.Common.delete, role: .destructive, action: onDelete).disabled(isDeleting)
+      } else if record.managementURL != nil {
+        Button("Manage on \(record.providerType.displayName)", action: onDelete).disabled(isDeleting)
       }
-      .disabled(isDeleting)
       Button(L10n.PreferencesCloudHistory.removeFromHistory) {
         onRemoveFromHistory()
       }
@@ -917,11 +920,13 @@ private struct CloudUploadExpandedCardView: View {
             color: .white,
             action: { NSWorkspace.shared.open(record.publicURL) }
           )
-          gridActionButton(
-            icon: "trash",
-            color: .red,
-            action: onDelete
-          )
+          if record.providerType.supportsRemoteDelete {
+            gridActionButton(icon: "trash", color: .red, action: onDelete)
+              .help(L10n.Common.delete)
+          } else if record.managementURL != nil {
+            gridActionButton(icon: "arrow.up.forward.square", color: .white, action: onDelete)
+              .help("Manage on \(record.providerType.displayName)")
+          }
         }
         .disabled(isDeleting)
         .transition(.opacity)

@@ -102,7 +102,7 @@ enum AutomationStepGroup: CaseIterable, Identifiable {
   var kinds: [AutomationStepKind] {
     switch self {
     case .transform: [.applyCanvasPreset, .resize, .convert, .stripMetadata, .redact, .ocr, .translate, .aiAnnotate, .convertToGIF]
-    case .deliver: [.copyImage, .upload, .copyLink, .copyText, .saveToFolder, .reveal, .pin, .showQuickAccess, .openAnnotate]
+    case .deliver: [.copyImage, .upload, .copyLink, .copyText, .saveToFolder, .reveal, .pin, .showQuickAccess, .openAnnotate, .openVideoEditor]
     case .integrations: [.webhook, .shareSheet, .openInApp, .runShortcut, .runScript]
     case .control: [.condition, .ask, .runAutomation, .stop, .notify]
     }
@@ -116,6 +116,7 @@ extension AutomationStepKind {
     case .uploadAndCopyLink: L10n.Automations.stepUploadCopyLink
     case .showQuickAccess: L10n.Automations.stepShowQuickAccess
     case .openAnnotate: L10n.Automations.stepOpenAnnotate
+    case .openVideoEditor: L10n.Actions.openVideoEditor
     case .notify: L10n.Automations.stepNotify
     case .applyCanvasPreset: L10n.Automations.stepApplyCanvasPreset
     case .resize: L10n.Automations.stepResize
@@ -150,6 +151,7 @@ extension AutomationStepKind {
     case .uploadAndCopyLink: "icloud.and.arrow.up"
     case .showQuickAccess: "square.stack.3d.up"
     case .openAnnotate: "pencil.and.scribble"
+    case .openVideoEditor: "film"
     case .notify: "bell"
     case .applyCanvasPreset: "square.on.square.dashed"
     case .resize: "arrow.down.right.and.arrow.up.left"
@@ -242,7 +244,7 @@ extension AutomationStepAction {
       return config.categories.map(\.displayName).joined(separator: ", ")
     case .aiAnnotate(let config):
       return config.trimmedPrompt
-    case .copyImage, .showQuickAccess, .openAnnotate, .notify, .stripMetadata,
+    case .copyImage, .showQuickAccess, .openAnnotate, .openVideoEditor, .notify, .stripMetadata,
          .copyFile, .reveal, .pin, .stop:
       return ""
     }

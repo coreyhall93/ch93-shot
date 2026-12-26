@@ -86,6 +86,20 @@ final class CloudDeletionTests: XCTestCase {
     )
   }
 
+  func testWebOnlyManagementRequiresAWebLink() {
+    var upload = makeRecord("cloudup", provider: .cloudup)
+    XCTAssertNil(upload.managementURL)
+    upload.deleteURL = URL(fileURLWithPath: "/tmp/example")
+    XCTAssertNil(upload.managementURL)
+    upload.deleteURL = URL(string: "ch93shot://capture-area")
+    XCTAssertNil(upload.managementURL)
+    upload.deleteURL = URL(string: "https://cloudup.com/iExample")
+    XCTAssertEqual(upload.managementURL, upload.deleteURL)
+    var object = makeRecord("object")
+    object.deleteURL = upload.deleteURL
+    XCTAssertNil(object.managementURL)
+  }
+
   // MARK: - Bulk Delete Policy
 
   func testOnlySuccessfulDeletesInTheOriginalBucketLeaveHistory() async {

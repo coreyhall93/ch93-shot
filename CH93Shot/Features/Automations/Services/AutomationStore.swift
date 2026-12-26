@@ -111,31 +111,43 @@ final class AutomationStore: ObservableObject {
     updateSystemDefault(AutomationSystemDefault.settingAskSaveLocation(enabled, in: current))
   }
 
-  /// Whether the default after-capture automation for `type` uploads to Cloud automatically.
+  enum AutoUploadState: Equatable {
+    case off, on, custom
+  }
+
+  func canEditDefaultMatrix(for type: CaptureType) -> Bool {
+    let current = defaultAutomation(for: type)
+    return !current.isCustomizedSystemDefault || AutomationSystemDefault.hasManagedAutoUpload(current, type: type)
+  }
+
+  func autoUploadState(for type: CaptureType) -> AutoUploadState {
+    let current = defaultAutomation(for: type)
+    if AutomationSystemDefault.hasManagedAutoUpload(current, type: type) { return .on }
+    let used = current.steps.count + (current.canvas?.detachedStepCount ?? 0)
+    guard !current.needsReview, !current.isCustomizedSystemDefault,
+          used + AutomationSystemDefault.autoUploadActions.count <= Automation.maxSteps
+    else { return .custom }
+    return .off
+  }
+
   func isAutoUploadEnabled(for type: CaptureType) -> Bool {
-    defaultAutomation(for: type).activeActions.contains { action in
-      action.kind == .upload || action.kind == .uploadAndCopyLink
+    let current = defaultAutomation(for: type)
+    guard !current.needsReview else { return false }
+    return current.reachableAutomations(lookup: automation(id:)).contains {
+      $0.isEnabled && !$0.needsReview && $0.contains(.upload)
     }
   }
 
-  /// Adds or removes an Upload + Copy Link pair on the default after-capture automation for `type`.
   func setAutoUpload(_ enabled: Bool, for type: CaptureType) {
-    guard isAutoUploadEnabled(for: type) != enabled else { return }
     var copy = defaultAutomation(for: type)
-    if enabled {
-      let hasUpload = copy.steps.contains { $0.isEnabled && ($0.action?.kind == .upload || $0.action?.kind == .uploadAndCopyLink) }
-      if !hasUpload {
-        copy.steps.append(AutomationStep(.upload(AutomationUploadConfig())))
-      }
-      let hasCopyLink = copy.steps.contains { $0.isEnabled && ($0.action?.kind == .copyLink || $0.action?.kind == .uploadAndCopyLink) }
-      if !hasCopyLink {
-        copy.steps.append(AutomationStep(.copyLink(AutomationLinkTemplate(style: .url))))
-      }
-    } else {
-      copy.steps.removeAll { step in
-        guard let kind = step.action?.kind else { return false }
-        return kind == .upload || kind == .copyLink || kind == .uploadAndCopyLink
-      }
+    let actions = AutomationSystemDefault.autoUploadActions
+    switch (autoUploadState(for: type), enabled) {
+    case (.off, true):
+      copy.steps += actions.map { AutomationStep($0) }
+    case (.on, false):
+      copy.steps.removeLast(actions.count)
+    default:
+      return
     }
     DiagnosticLogger.shared.log(
       .info,
@@ -144,6 +156,25 @@ final class AutomationStore: ObservableObject {
       context: ["captureType": type.rawValue, "enabled": enabled ? "true" : "false"]
     )
     updateSystemDefault(copy)
+  }
+
+  /// Disconnecting must not silently resume uploads when another account connects.
+  /// Keep custom steps intact and let the editor's normal review flow resume them.
+  func disarmAutoUploads() {
+    for type in CaptureType.allCases {
+      if autoUploadState(for: type) == .on {
+        setAutoUpload(false, for: type)
+        continue
+      }
+      var current = defaultAutomation(for: type)
+      guard !current.needsReview,
+            current.reachableAutomations(lookup: automation(id:)).contains(where: {
+              $0.isEnabled && $0.activeActions.contains(.upload(.init()))
+            })
+      else { continue }
+      current.needsReview = true
+      updateSystemDefault(current)
+    }
   }
 
   /// Rebuilds a custom default pipeline as the simple form its steps come closest to.
@@ -175,8 +206,10 @@ final class AutomationStore: ObservableObject {
 
   /// Replaces both defaults from a configuration file. Types it doesn't name keep theirs.
   func replaceSystemDefaults(_ imported: [Automation]) {
-    for automation in imported where automation.isSystemDefault {
-      updateSystemDefault(automation)
+    for automation in imported {
+      guard let type = automation.systemCaptureType else { continue }
+      let stored = defaultAutomation(for: type)
+      updateSystemDefault(automation.needsReview ? automation : automation.normalized().flaggedForReview(comparedTo: stored))
     }
   }
 
@@ -379,7 +412,25 @@ final class AutomationStore: ObservableObject {
   func replaceAll(_ newAutomations: [Automation]) {
     replaceSystemDefaults(newAutomations)
     let user = newAutomations.filter { !$0.isSystemDefault }
-    automations = Array(user.prefix(Self.maxAutomations)).map { $0.normalized() }
+    let replacements = user.prefix(Self.maxAutomations).map { $0.normalized() }
+    // The file can change a Run Automation target without mentioning the
+    // after-capture default that calls it. Pause the caller before replacing it.
+    for var current in systemAutomations where !current.needsReview {
+      let children = current.reachableAutomations { id in
+        replacements.first { $0.id == id }
+      }.dropFirst()
+      guard children.contains(where: { $0.contains(.upload) }) else { continue }
+      let changed = children.contains { child in
+        guard let old = automation(id: child.id) else { return true }
+        return old.isEnabled != child.isEnabled ||
+          old.reviewSubject(includingAllSteps: true) != child.reviewSubject(includingAllSteps: true)
+      }
+      if changed {
+        current.needsReview = true
+        updateSystemDefault(current)
+      }
+    }
+    automations = replacements
     defaults.set(true, forKey: PreferencesKeys.automationsSeeded)
     persist()
   }
