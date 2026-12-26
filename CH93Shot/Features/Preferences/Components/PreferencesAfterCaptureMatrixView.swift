@@ -91,12 +91,12 @@ struct AfterCaptureMatrixView: View {
     HStack(spacing: 12) {
       Image(systemName: "icloud.and.arrow.up").font(.title2).foregroundColor(.secondary).frame(width: 28)
       VStack(alignment: .leading, spacing: 2) {
-        Text("Upload & Copy Link").fontWeight(.medium)
+        Text(L10n.CloudSettings.uploadCopyLink).fontWeight(.medium)
         if cloud.isConfigured, let provider = cloud.providerType {
-          Text("Sends the original to \(provider.displayName) before you can redact it.")
+          Text(L10n.CloudSettings.originalWarning(provider.displayName))
             .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
         } else {
-          Button("Set up Cloud") { PreferencesWindowController.shared.show(tab: .cloud) }
+          Button(L10n.CloudSettings.setUpCloud) { PreferencesWindowController.shared.show(tab: .cloud) }
             .buttonStyle(.link).font(.caption)
         }
       }
@@ -186,7 +186,7 @@ struct AutoUploadToggle: View {
   var body: some View {
     let state = store.autoUploadState(for: type)
     if state == .custom {
-      Button(store.isAutoUploadEnabled(for: type) ? "On · Edit" : "Custom") {
+      Button(store.isAutoUploadEnabled(for: type) ? L10n.CloudSettings.customActive : L10n.CloudSettings.customWorkflow) {
         PreferencesWindowController.shared.show(tab: .automations)
       }
       .buttonStyle(.link)
@@ -201,14 +201,14 @@ struct AutoUploadToggle: View {
       ))
       .labelsHidden()
       .disabled(state == .off && (!cloud.isConfigured || cloud.providerType == nil))
-      .accessibilityLabel(L10n.AfterCapture.accessibilityLabel("Upload & Copy Link", captureKind: type.displayName))
-      .alert("Automatically upload every capture?", isPresented: $confirming) {
-        Button("Enable for \(type.displayName)") {
+      .accessibilityLabel(L10n.AfterCapture.accessibilityLabel(L10n.CloudSettings.uploadCopyLink, captureKind: type.displayName))
+      .alert(L10n.CloudSettings.autoUploadQuestion, isPresented: $confirming) {
+        Button(L10n.CloudSettings.enableUploads(type.displayName)) {
           if cloud.isConfigured, cloud.providerType != nil { store.setAutoUpload(true, for: type) }
         }
         Button(L10n.Common.cancel, role: .cancel) {}
       } message: {
-        Text("Each original goes to \(cloud.providerType?.displayName ?? "Cloud") before you can edit or redact it. Its link replaces the capture on your clipboard. Saving new Cloud settings turns this off.")
+        Text(L10n.CloudSettings.autoUploadWarning(cloud.providerType?.displayName ?? "Cloud"))
       }
     }
   }

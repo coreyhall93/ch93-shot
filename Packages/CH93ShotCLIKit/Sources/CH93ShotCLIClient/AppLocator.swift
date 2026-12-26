@@ -2,8 +2,8 @@
 //  AppLocator.swift
 //  CH93ShotCLIClient
 //
-//  Finds the CH93Shot.app this CLI belongs to. The shipped binary lives at
-//  CH93Shot.app/Contents/Helpers/ch93shot (usually reached through a
+//  Finds the CH93 Shot.app this CLI belongs to. The shipped binary lives at
+//  CH93 Shot.app/Contents/Helpers/ch93shot (usually reached through a
 //  /usr/local/bin symlink), so the enclosing bundle wins over any other copy.
 //
 
@@ -57,7 +57,7 @@ public enum AppLocator {
 
     throw CLIError(
       .appUnavailable,
-      "CH93Shot.app was not found",
+      "CH93 Shot.app was not found",
       hint: "Install CH93Shot (brew install --cask ch93shot) or set \(appPathEnvironmentKey)"
     )
   }

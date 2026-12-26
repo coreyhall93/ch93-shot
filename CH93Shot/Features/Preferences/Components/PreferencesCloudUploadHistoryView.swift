@@ -798,7 +798,7 @@ struct CloudUploadHistoryView: View {
       } catch {
         deleteError = record.providerType.supportsRemoteDelete
           ? L10n.PreferencesCloudHistory.failedToDelete(record.fileName, error.localizedDescription)
-          : "Could not open the upload management page."
+          : L10n.CloudSettings.managementPageError
       }
       isDeleting = false
     }
@@ -892,7 +892,7 @@ private struct CloudUploadExpandedCardView: View {
       if record.providerType.supportsRemoteDelete {
         Button(L10n.Common.delete, role: .destructive, action: onDelete).disabled(isDeleting)
       } else if record.managementURL != nil {
-        Button("Manage on \(record.providerType.displayName)", action: onDelete).disabled(isDeleting)
+        Button(L10n.CloudSettings.manageUpload(record.providerType.displayName), action: onDelete).disabled(isDeleting)
       }
       Button(L10n.PreferencesCloudHistory.removeFromHistory) {
         onRemoveFromHistory()
@@ -925,7 +925,7 @@ private struct CloudUploadExpandedCardView: View {
               .help(L10n.Common.delete)
           } else if record.managementURL != nil {
             gridActionButton(icon: "arrow.up.forward.square", color: .white, action: onDelete)
-              .help("Manage on \(record.providerType.displayName)")
+              .help(L10n.CloudSettings.manageUpload(record.providerType.displayName))
           }
         }
         .disabled(isDeleting)

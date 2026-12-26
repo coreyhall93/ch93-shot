@@ -73,6 +73,8 @@ final class DoctorTests: XCTestCase {
     XCTAssertFalse(Doctor.isCaskInstall(executable: helper, caskroomPaths: [caskroom.path]))
 
     try FileManager.default.createDirectory(at: caskroom, withIntermediateDirectories: true)
+    let shipped = URL(fileURLWithPath: "/Applications/CH93 Shot.app/Contents/Helpers/ch93shot")
+    XCTAssertTrue(Doctor.isCaskInstall(executable: shipped, caskroomPaths: [caskroom.path]))
     XCTAssertTrue(Doctor.isCaskInstall(executable: helper, caskroomPaths: [caskroom.path]))
     XCTAssertFalse(Doctor.isCaskInstall(executable: debugHelper, caskroomPaths: [caskroom.path]))
     XCTAssertFalse(Doctor.isCaskInstall(executable: nil, caskroomPaths: [caskroom.path]))

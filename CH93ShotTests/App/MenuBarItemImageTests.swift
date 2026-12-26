@@ -170,9 +170,7 @@ final class MenuBarItemImageTests: XCTestCase {
 
   // MARK: - Bundled default icon
 
-  /// Guards the bundled `MenubarIcon` asset against the hardcoded 0.7528 source-occupancy
-  /// constant in `MenuBarIconRenderer`: whatever resolution the asset ships at, the rendered
-  /// 18pt status image must stay centered and fill ~89% of the canvas.
+  /// The 18-point template must stay centered and fill about 89% of the canvas.
   func testDefaultStatusImage_isCenteredAndFillsTargetOccupancy() throws {
     let renderer = try makeIsolatedRenderer()
     let image = try XCTUnwrap(renderer.statusImage(for: .default))
@@ -243,27 +241,23 @@ final class MenuBarItemImageTests: XCTestCase {
 
   private static let goldenDefaultMaskBase64 = """
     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
-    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
-    fWaJ/wAbh58w7OQCmQAAAABJRU5ErkJggg==
+    GgAAAAAAAqACAAQAAAABAAAAJKADAAQAAAABAAAAJAAAAAAJxsHGAAAEmklEQVRYCe2X34tVVRTHtawpHUunJiIjT1JqGARKZFYE
+    gghRL734MA9CDz5Ij/4h/gU6CtHjIGQgFKhFGhJMimVkeQdMDSd/T6Rp+fmczjrue+4+d+5Ij37hM2efffZaa++119nnzrx5D9Q/
+    A/NbHj9E/yIYgWFYAOofuAwX4Sb00xAPR2Ep6E/dhhtwCWZAf12KQGnnw9y8DBvg7art5JSTOAp74Dj0OKRPOYFXYCusByennMTP
+    8DV8U7XvcG2Vk1kJ42AW/s0wTd8OiCA0e+Qzxzg250Pf42AsY2blqlbBXjAT4cgsuAqxfxLG4FFok88c8z1oE/b6Cr/2G8uYxi6V
+    bpnb8ha8Bzr8G07BdxArte8kHALbbfLZQTD4GngErNenYR2sBmMY6yCcg+vQpeXc7YZYwQnaH0MBiyuGuepoUDlWm7AvaOtT3xHH
+    mMuhVJohjV6q+r0cg8+gA/erWxhKyCzocy28WnUa09il0glZXAurfvf6j4qqq/Xi/kdhWittb144CL+O09aYYV+fLzE4isv9jpTG
+    s+b1CTpWQAHWhpqGDvwK1yCn8GsMFTHLmzRDzjjS6wEmOVmgFuVmeBMKWALqCnTgCBwAX4pc8Yd/fRmzzmo6IU9gHbnq38C3KSZI
+    s5RF+gZ8BJvgWajTTVu9Bo7x7doF30Lqx7a+f4BlYExjl0qdeS44EV9BV3cYXHEqC3E7fAij0JVu7pV9sZ2P0z4Nv0PIbPjpOAue
+    UxMwBdZfj9zXx8BUNvUkHTvASUcdzHZ1rDbaNmUMY0Utlc+bKzTAX5Db94J+a8ZtGlSO1abIGBjDWMas1ZxQ/aDRcNyLFYPa6GLO
+    doM6t/ifglzqDdxP2mibvkCt4wedUKuD//vBoBPy3PCEvXofE9BG27ZzrcvloBPyVT1TUR9iXZ7yN3O2a06o32vfIaaH2IV87Gyv
+    Y7XpZJ5mX/v0YBzCyINvC7wAl8Gvc8iDcwaegRXg+H7yW7YfPoGpZKCLfh78LbQR/gRj9RyMDtoJF2ESxqD528f7d2A3eNJaF54j
+    Kfb5zDGOzfnQt6e0sYxp7FLpq7iUHg8xv9y+qn6L9kHzO3SUPj8pfo/i0FtCW9nfgSNwAE5B85B1gvr2nwC3TR/GdhFdZ4P1FKtx
+    oulkHRsywAlwG76AAuby84Phpe/wb8y6lqPTQSreILfAvZY2WSOTcByiFq2D8EEzq/AbMbrG1zPDVGcWmLLf01Vmkw7NmnQ5bzEM
+    vxHbmMYuFZ3eXIfTZe9/f17n8j4UsLhimGtsK81Z5Vhtwr6grU99h4xp7FLplvkb5Sv4AFzFKtgG62AaTLFZsJgPwTmwLye35Tl4
+    Fyxgi9c+a01/+lae4MY0do/MlgP3wk0wmLgNplTst27GoF+mfOYYx2oT9voKv/Yby5jpTnF7TxbnShgHz4gwTq9myx9dQ9Amnzkm
+    Mpva29b3OBgrXgiajRvuHexZ8iP8BKZyBkytn4Ep+Bwm4Dw4Pif7tYuVOwHtf4EvYRd8CtaP2avlvuako0UwAsMQtWbKPeYNYMr7
+    ySyNgodeTOw27RsQC9XfA80pA3cBUNNE1U/5158AAAAASUVORK5CYII=
     """
 
   // MARK: - Helpers

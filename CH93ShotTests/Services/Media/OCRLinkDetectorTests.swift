@@ -16,12 +16,17 @@ final class OCRLinkDetectorTests: XCTestCase {
     XCTAssertEqual(links.map(\.absoluteString), ["https://example.com/docs"])
   }
 
-  func testPromotesBareDomainToHTTP() {
+  func testPromotesBareDomainToHTTPS() {
     let links = OCRLinkDetector.detectWebLinks(in: "Docs live at example.com today")
 
     XCTAssertEqual(links.count, 1)
-    XCTAssertEqual(links.first?.scheme, "http")
+    XCTAssertEqual(links.first?.scheme, "https")
     XCTAssertEqual(links.first?.host, "example.com")
+  }
+
+  func testPreservesExplicitHTTP() {
+    let links = OCRLinkDetector.detectWebLinks(in: "Open http://example.com/Case?x=1")
+    XCTAssertEqual(links.first?.absoluteString, "http://example.com/Case?x=1")
   }
 
   func testIgnoresEmailAddressesAndCustomSchemes() {

@@ -542,7 +542,15 @@ final class AppStatusBarController: ObservableObject {
         .filter { $0 != .automations || !AutomationStore.shared.automations(for: .menuBar).isEmpty }
         .map { makeMenuItem(for: $0, viewModel: viewModel, shortcutManager: shortcutManager) }
       guard !groupItems.isEmpty else { continue }
-      groupItems.forEach { menu?.addItem($0) }
+      for item in groupItems {
+        menu?.addItem(item)
+        if item.action == #selector(openHistoryAction), QuickAccessManager.shared.canRestoreLastClosed {
+          let restore = NSMenuItem(title: L10n.Menu.reopenLastClosed, action: #selector(restoreLastClosedAction), keyEquivalent: "")
+          restore.image = MenuBarItemImage.symbol("arrow.uturn.backward")
+          restore.target = self
+          menu?.addItem(restore)
+        }
+      }
       menu?.addItem(NSMenuItem.separator())
     }
 
@@ -1172,6 +1180,10 @@ final class AppStatusBarController: ObservableObject {
     if didShow {
       NSApp.activate(ignoringOtherApps: true)
     }
+  }
+
+  @objc private func restoreLastClosedAction() {
+    Task { await QuickAccessManager.shared.restoreLastClosed() }
   }
 
   @objc private func openHistoryAction() {

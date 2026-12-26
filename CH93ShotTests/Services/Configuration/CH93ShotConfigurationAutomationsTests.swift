@@ -11,6 +11,18 @@ import XCTest
 
 @MainActor
 final class CH93ShotConfigurationAutomationsTests: XCTestCase {
+  func testPinAndOpenVideoEditorRoundTripIndependently() throws {
+    let screenshot = Automation(name: "Pin", source: .input, steps: [AutomationStep(.pin)])
+    let recording = Automation(name: "Edit", source: .input, steps: [AutomationStep(.openVideoEditor)])
+    var writer = SimpleTOMLWriter()
+    CH93ShotConfigurationAutomationsCodec.write([screenshot, recording], to: &writer)
+    XCTAssertTrue(writer.output.contains("open_video_editor"))
+    let result = CH93ShotConfigurationAutomationsCodec.parse(try SimpleTOMLParser.parse(writer.output))
+    XCTAssertTrue(result.warnings.isEmpty)
+    let imported = try XCTUnwrap(result.automations)
+    XCTAssertEqual(imported.map { $0.activeActions.map { $0.kind } }, [[.pin], [.openVideoEditor]])
+  }
+
   func testRoundTripPreservesOrderFieldsAndShortcut() throws {
     var cloud = AutomationPreset.cloudShare.makeAutomation()
     cloud.hotkey = ShortcutConfig(keyCode: UInt32(kVK_ANSI_4), modifiers: UInt32(controlKey | shiftKey))

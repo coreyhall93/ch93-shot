@@ -136,7 +136,7 @@ enum Doctor {
   /// Links this exact binary, so the hint is right for Debug builds and
   /// apps outside /Applications too.
   static func installHint(for executable: URL?, commandName: String = CommandName.release) -> String {
-    let helper = executable?.path ?? "/Applications/CH93Shot.app/Contents/Helpers/ch93shot"
+    let helper = executable?.path ?? "/Applications/CH93 Shot.app/Contents/Helpers/ch93shot"
     let quoted = "'" + helper.replacingOccurrences(of: "'", with: "'\\''") + "'"
     return "sudo mkdir -p /usr/local/bin && sudo ln -sfn \(quoted) /usr/local/bin/\(commandName)"
   }
@@ -151,7 +151,9 @@ enum Doctor {
     caskroomPaths: [String] = homebrewCaskroomPaths,
     fileManager: FileManager = .default
   ) -> Bool {
-    guard let executable, executable.path.hasSuffix("/CH93Shot.app/Contents/Helpers/ch93shot") else { return false }
+    guard let executable, ["CH93 Shot.app", "CH93Shot.app"].contains(where: {
+      executable.path.hasSuffix("/" + $0 + "/Contents/Helpers/ch93shot")
+    }) else { return false }
     return caskroomPaths.contains { fileManager.fileExists(atPath: $0) }
   }
 
@@ -183,7 +185,7 @@ enum Doctor {
     return .fail(
       "path",
       "\(found.path) runs \(resolved.path), not this \(commandName)",
-      hint: "Point the link at the CH93Shot.app you use: \(installHint(for: executable, commandName: commandName))",
+      hint: "Point the link at the CH93 Shot.app you use: \(installHint(for: executable, commandName: commandName))",
       code: nil
     )
   }

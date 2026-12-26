@@ -786,6 +786,8 @@ nonisolated enum L10n {
   }
 
   enum Menu {
+    static let reopenLastClosed = string("menu.reopen-last-closed", defaultValue: "Reopen Last Closed Capture", comment: "CH93 Shot Menu")
+
     static func delayedCapture(_ seconds: Int) -> String {
       format(
         "menu.delayed-capture",
@@ -5791,6 +5793,25 @@ nonisolated enum L10n {
   }
 
   enum CloudSettings {
+    static let uploadCopyLink = string("cloud-settings.upload-copy-link", defaultValue: "Upload & Copy Link", comment: "CH93 Shot CloudSettings")
+    static func originalWarning(_ provider: String) -> String {
+      format("cloud-settings.original-warning", defaultValue: "Sends the original to %@ before you can redact it.", comment: "After Capture. %@ is the provider name.", provider)
+    }
+    static let setUpCloud = string("cloud-settings.set-up-cloud", defaultValue: "Set up Cloud", comment: "CH93 Shot CloudSettings")
+    static let customActive = string("cloud-settings.custom-active", defaultValue: "On · Edit", comment: "CH93 Shot CloudSettings")
+    static let customWorkflow = string("cloud-settings.custom-workflow", defaultValue: "Custom", comment: "CH93 Shot CloudSettings")
+    static let autoUploadQuestion = string("cloud-settings.auto-upload-question", defaultValue: "Automatically upload every capture?", comment: "CH93 Shot CloudSettings")
+    static func enableUploads(_ captureType: String) -> String {
+      format("cloud-settings.enable-uploads", defaultValue: "Enable for %@", comment: "After Capture. %@ is the captureType name.", captureType)
+    }
+    static func autoUploadWarning(_ provider: String) -> String {
+      format("cloud-settings.auto-upload-warning", defaultValue: "Each original goes to %@ before you can edit or redact it. Its link replaces the capture on your clipboard. Saving new Cloud settings turns this off.", comment: "After Capture. %@ is the provider name.", provider)
+    }
+    static func manageUpload(_ provider: String) -> String {
+      format("cloud-settings.manage-upload", defaultValue: "Manage on %@", comment: "After Capture. %@ is the provider name.", provider)
+    }
+    static let managementPageError = string("cloud-settings.management-page-error", defaultValue: "Could not open the upload management page.", comment: "CH93 Shot CloudSettings")
+
     static let heroSubtitle = string(
       "cloud-settings.hero-subtitle",
       defaultValue: "Upload captures to your own storage and share them with a link.",
@@ -5972,7 +5993,7 @@ nonisolated enum L10n {
     )
     static let cloudupPasswordNeverStored = string(
       "cloud-settings.cloudup-password-never-stored",
-      defaultValue: "Your password is used once to request a Cloudup device token and is never saved. Only the token is stored in the macOS Keychain.",
+      defaultValue: "Your password is used once to request a Cloudup device token and is never saved. The macOS Keychain stores the token and device identifier.",
       comment: "Security explanation for Cloudup account sign-in"
     )
     static let cloudupLinkStyleSection = string(
@@ -6007,7 +6028,7 @@ nonisolated enum L10n {
     )
     static let cloudupDeleteInfo = string(
       "cloud-settings.cloudup-delete-info",
-      defaultValue: "Cloudup accepts screenshots, GIFs, and screen recordings up to 200 MB. Deleting a history row opens the item in Cloudup so you can remove it there.",
+      defaultValue: "Cloudup accepts screenshots, GIFs, and screen recordings up to 200 MB. Use Manage on Cloudup to remove an upload there. Removing it from history only clears the local record.",
       comment: "Note about Cloudup file support and deleting items"
     )
     static let autoUploadSection = string(
@@ -6446,6 +6467,11 @@ nonisolated enum L10n {
   }
 
   enum AnnotateUI {
+    static let newLinkTitle = string("annotate.upload-new-link-title", defaultValue: "Upload and Copy a New Link?", comment: "CH93 Shot AnnotateUI")
+    static let newLinkCleanup = string("annotate.upload-new-link-cleanup", defaultValue: "CH93 Shot will try to delete the previous upload. If deletion fails, the old link can still show the original image.", comment: "CH93 Shot AnnotateUI")
+    static let newLinkKeep = string("annotate.upload-new-link-keep", defaultValue: "The old link will still show the previous image without these edits.", comment: "CH93 Shot AnnotateUI")
+    static let uploadFailed = string("annotate.upload-failed", defaultValue: "Couldn't Upload the Image", comment: "CH93 Shot AnnotateUI")
+
     static let cloudNotConfiguredTitle = string(
       "annotate.cloud-not-configured-title",
       defaultValue: "Cloud Not Configured",

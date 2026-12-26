@@ -32,7 +32,7 @@ public final class CLIClient {
       throw CLIError(
         .versionMismatch,
         "CH93Shot speaks CLI protocol \(response.protocolVersion), this ch93shot command speaks \(ProtocolVersion.current)",
-        hint: "Use the ch93shot command from the running CH93Shot.app (Contents/Helpers/ch93shot) or update CH93Shot"
+        hint: "Use the ch93shot command from the running CH93 Shot.app (Contents/Helpers/ch93shot) or update CH93Shot"
       )
     }
     hello = response

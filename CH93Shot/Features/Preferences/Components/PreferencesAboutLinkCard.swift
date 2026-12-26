@@ -57,7 +57,7 @@ struct AboutLinkCard: View {
   AboutLinkCard(
     icon: "globe",
     title: "Website",
-    subtitle: "github.com/duongductrong",
+    subtitle: "github.com/coreyhall93",
     url: "https://github.com"
   )
   .frame(width: 150)

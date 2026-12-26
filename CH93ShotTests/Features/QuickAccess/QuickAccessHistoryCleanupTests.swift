@@ -59,6 +59,31 @@ final class QuickAccessHistoryCleanupTests: XCTestCase {
     return condition()
   }
 
+  func testReopenUsesTheExistingCaptureOnceAndNeverResurrectsDeletedFiles() async throws {
+    let file = try createTestFile(in: TempCaptureManager.shared.tempCaptureDirectory)
+    let manager = QuickAccessManager.shared
+    CaptureHistoryStore.shared.addCapture(url: file, captureType: .screenshot)
+    let original = await manager.addScreenshot(url: file)
+    manager.removeItem(id: try XCTUnwrap(original).id)
+    XCTAssertTrue(manager.canRestoreLastClosed)
+    let restored = await manager.restoreLastClosed()
+    XCTAssertEqual(restored?.url, file)
+    XCTAssertNotEqual(restored?.id, original?.id)
+    XCTAssertFalse(manager.canRestoreLastClosed)
+    manager.deleteItem(id: try XCTUnwrap(restored).id)
+    XCTAssertFalse(manager.canRestoreLastClosed)
+  }
+
+  func testDragDismissCannotRestoreAReplacementAtTheSamePath() async throws {
+    let file = try createTestFile(in: FileManager.default.temporaryDirectory)
+    let manager = QuickAccessManager.shared
+    let item = await manager.addScreenshot(url: file)
+    manager.dismissCard(id: try XCTUnwrap(item).id)
+    XCTAssertTrue(manager.canRestoreLastClosed)
+    try Data("another capture".utf8).write(to: file, options: .atomic)
+    XCTAssertFalse(manager.canRestoreLastClosed)
+  }
+
   // MARK: - Tests
 
   func testDeleteItem_removesHistoryRecordForTempFile() async throws {

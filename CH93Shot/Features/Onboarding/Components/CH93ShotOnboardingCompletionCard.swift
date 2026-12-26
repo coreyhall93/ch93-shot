@@ -198,15 +198,9 @@ struct CH93ShotOnboardingCompletionCard: View {
       )
 
       CommunityLinkPill(
-        title: L10n.Onboarding.completionJoinDiscord,
+        title: L10n.PreferencesAbout.reportBug,
         icon: "bubble.left.and.bubble.right.fill",
-        url: "https://discord.gg/xkWDAuJkZu"
-      )
-
-      CommunityLinkPill(
-        title: L10n.Onboarding.completionSponsorProject,
-        icon: "heart.fill",
-        url: "https://github.com/sponsors/duongductrong"
+        url: CrashReportService.bugReportURL.absoluteString
       )
     }
   }

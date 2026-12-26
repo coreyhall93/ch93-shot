@@ -146,7 +146,7 @@ struct AfterCaptureCustomizeRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      ForEach(CaptureType.allCases.filter { store.defaultAutomation(for: $0).isCustomizedSystemDefault }) { type in
+      ForEach(CaptureType.allCases.filter { !store.canEditDefaultMatrix(for: $0) }) { type in
         HStack(spacing: 8) {
           Image(systemName: "slider.horizontal.3")
             .foregroundStyle(.secondary)

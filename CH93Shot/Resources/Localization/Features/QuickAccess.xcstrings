@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "quick-access.pin-window.opacity": {
+      "comment": "Pinned screenshot window popover section title for transparency control",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacity"
+          }
+        }
+      }
+    },
     "preferences-quick-access.action-disabled-footnote": {
       "extractionState": "manual",
       "localizations": {

@@ -428,7 +428,6 @@ struct CH93ShotOnboardingView: View {
   private func finish(launchIconWindowFrame: CGRect?) {
     UserDefaults.standard.set(true, forKey: PreferencesKeys.onboardingCompleted)
     UserDefaults.standard.set(true, forKey: PreferencesKeys.splashSkipped)
-    UserDefaults.standard.set(true, forKey: PreferencesKeys.sponsorPromptSeen)
     UserDefaults.standard.removeObject(forKey: PreferencesKeys.onboardingActiveStep)
 
     let isUnderXCTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil

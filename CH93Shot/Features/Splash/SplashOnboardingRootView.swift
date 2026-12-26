@@ -2,7 +2,7 @@
 //  SplashOnboardingRootView.swift
 //  CH93Shot
 //
-//  Unified coordinator managing splash intro, sponsor prompt, and onboarding.
+//  Unified coordinator managing splash and onboarding.
 //
 
 import SwiftUI
@@ -10,7 +10,6 @@ import SwiftUI
 enum SplashScreen: Equatable {
   case splash
   case language
-  case sponsor
   case permissions
   case configAccess
   case shortcuts
@@ -25,7 +24,6 @@ private enum NavigationDirection {
 
 struct SplashOnboardingRootView: View {
   let needsOnboarding: Bool
-  let showSponsorPrompt: Bool
   let onDismiss: () -> Void
 
   private let onboardingSteps: [SplashScreen]
@@ -42,13 +40,11 @@ struct SplashOnboardingRootView: View {
 
   init(
     needsOnboarding: Bool,
-    showSponsorPrompt: Bool,
     initialScreen: SplashScreen = .splash,
     onboardingSteps: [SplashScreen]? = nil,
     onDismiss: @escaping () -> Void
   ) {
     self.needsOnboarding = needsOnboarding
-    self.showSponsorPrompt = showSponsorPrompt
     self.onboardingSteps = onboardingSteps ?? Self.defaultOnboardingSteps
     self.onDismiss = onDismiss
     _currentScreen = State(initialValue: initialScreen)
@@ -81,14 +77,10 @@ struct SplashOnboardingRootView: View {
           )
           .transition(stepTransition)
 
-        case .sponsor:
-          SponsorView(onContinue: handleSponsorContinue)
-            .transition(.opacity)
-
         case .permissions:
           PermissionsView(
             screenCaptureManager: screenCaptureManager,
-            onBack: { navigateBackward(to: showSponsorPrompt ? .sponsor : .language) },
+            onBack: { navigateBackward(to: .language) },
             onNext: { navigateForward(to: .configAccess) }
           )
           .transition(stepTransition)
@@ -176,29 +168,13 @@ struct SplashOnboardingRootView: View {
 
     if needsOnboarding {
       navigateForward(to: .language)
-    } else if showSponsorPrompt {
-      navigateForward(to: .sponsor)
     } else {
       dismiss()
     }
   }
 
   private func handleLanguageContinue() {
-    if showSponsorPrompt {
-      navigateForward(to: .sponsor)
-    } else {
-      navigateForward(to: .permissions)
-    }
-  }
-
-  private func handleSponsorContinue() {
-    UserDefaults.standard.set(true, forKey: PreferencesKeys.sponsorPromptSeen)
-
-    if needsOnboarding {
-      navigateForward(to: .permissions)
-    } else {
-      dismiss()
-    }
+    navigateForward(to: .permissions)
   }
 
   private func handleConfigAccessContinue() {
@@ -227,7 +203,6 @@ struct SplashOnboardingRootView: View {
     guard !isCompletingOnboarding else { return }
     isCompletingOnboarding = true
     UserDefaults.standard.set(true, forKey: PreferencesKeys.onboardingCompleted)
-    UserDefaults.standard.set(true, forKey: PreferencesKeys.sponsorPromptSeen)
     let requiresRelaunch = onboardingLocalization.requiresRelaunchOnCompletion
     onboardingLocalization.commitLanguageSelection()
 
@@ -267,7 +242,6 @@ struct SplashOnboardingRootView: View {
 #Preview {
   SplashOnboardingRootView(
     needsOnboarding: true,
-    showSponsorPrompt: true,
     onDismiss: {}
   )
   .frame(width: 800, height: 600)

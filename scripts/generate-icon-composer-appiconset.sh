@@ -149,21 +149,19 @@ fi
 read -r RAW_WIDTH RAW_HEIGHT < <("$MAGICK" identify -format '%w %h\n' "$RAW_ICON")
 [[ "$RAW_WIDTH" == "$RAW_HEIGHT" ]] || die "source image must be square, got ${RAW_WIDTH}x${RAW_HEIGHT}"
 
-RAW_TRIM="$("$MAGICK" "$RAW_ICON" -alpha extract -format '%@' info:)"
-if [[ "$RAW_TRIM" != "${RAW_WIDTH}x${RAW_HEIGHT}+0+0" ]]; then
-  echo "warning: source already has transparency bounds: $RAW_TRIM" >&2
-  echo "warning: continuing; avoid passing an already-padded AppIcon output." >&2
-fi
+# Normalize transparent margins before adding the system icon inset.
+"$MAGICK" "$RAW_ICON" -bordercolor none -border 1 -trim +repage -background none -gravity center \
+  -extent '%[fx:max(w,h)]x%[fx:max(w,h)]' -strip "$WORK_DIR/artwork.png"
+RAW_ICON="$WORK_DIR/artwork.png"
 
 "$MAGICK" "$RAW_ICON" \
   -resize "${ARTWORK_SIZE}x${ARTWORK_SIZE}" \
   -background none \
   -gravity center \
   -extent "${CANVAS_SIZE}x${CANVAS_SIZE}" \
-  "$PADDED_MASTER"
+  -strip -define png:exclude-chunk=date,time "$PADDED_MASTER"
 
 mkdir -p "$APPICONSET_DIR"
-rm -f "$APPICONSET_DIR"/*.png
 
 ICON_SPECS=("16 1" "16 2" "32 1" "32 2" "128 1" "128 2" "256 1" "256 2" "512 1" "512 2")
 CONTENTS_JSON="$APPICONSET_DIR/Contents.json"
@@ -180,7 +178,7 @@ CONTENTS_JSON="$APPICONSET_DIR/Contents.json"
       cp "$PADDED_MASTER" "$OUTPUT_FILE"
     else
       "$MAGICK" "$RAW_ICON" -filter Lanczos -resize "${ARTWORK_PIXELS}x${ARTWORK_PIXELS}" \
-        -background none -gravity center -extent "${PIXELS}x${PIXELS}" "$OUTPUT_FILE"
+        -background none -gravity center -extent "${PIXELS}x${PIXELS}" -strip -define png:exclude-chunk=date,time "$OUTPUT_FILE"
     fi
 
     printf '    {\n      "filename" : "%s",\n      "idiom" : "mac",\n      "scale" : "%sx",\n      "size" : "%sx%s"\n    }' "$FILENAME" "$SCALE" "$POINTS" "$POINTS"
@@ -190,10 +188,10 @@ CONTENTS_JSON="$APPICONSET_DIR/Contents.json"
   printf '  ],\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n'
 } > "$CONTENTS_JSON"
 
-EXPECTED_TRIM="${ARTWORK_SIZE}x${ARTWORK_SIZE}+$(((CANVAS_SIZE - ARTWORK_SIZE) / 2))+$(((CANVAS_SIZE - ARTWORK_SIZE) / 2))"
 MASTER_FILE="$APPICONSET_DIR/${FILENAME_PREFIX}-macOS-512x512@2x.png"
 ACTUAL_TRIM="$("$MAGICK" "$MASTER_FILE" -alpha extract -format '%@' info:)"
-[[ "$ACTUAL_TRIM" == "$EXPECTED_TRIM" ]] || die "unexpected ${CANVAS_SIZE}px alpha bounds: expected $EXPECTED_TRIM, got $ACTUAL_TRIM"
+read -r width height x y <<< "$(tr 'x+' ' ' <<< "$ACTUAL_TRIM")"
+(( width <= ARTWORK_SIZE && height <= ARTWORK_SIZE && width >= ARTWORK_SIZE * 9 / 10 && height >= ARTWORK_SIZE * 9 / 10 && x > 0 && y > 0 )) || die "unexpected icon bounds: $ACTUAL_TRIM"
 
 echo "Generated padded AppIcon assets: $APPICONSET_DIR"
 echo "${CANVAS_SIZE}px alpha bounds: $ACTUAL_TRIM"

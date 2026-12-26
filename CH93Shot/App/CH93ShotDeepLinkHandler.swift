@@ -98,6 +98,8 @@ struct CH93ShotDeepLinkHandler {
       if CloudUploadHistoryWindowController.shared.toggleWindow() {
         NSApp.activate(ignoringOtherApps: true)
       }
+    case .restoreLastClosed:
+      Task { await QuickAccessManager.shared.restoreLastClosed() }
     case .openHistory:
       HistoryFloatingManager.shared.toggle()
     case .pickColor:
@@ -153,6 +155,7 @@ enum CH93ShotDeepLinkAction: Equatable {
   case openVideoEditor
   case openCloudUploads
   case openHistory
+  case restoreLastClosed
   case pickColor
   case measureScreen
   case showShortcuts
@@ -215,6 +218,8 @@ enum CH93ShotDeepLinkAction: Equatable {
       self = .openCloudUploads
     case "open/history", "history", "capture-history":
       self = .openHistory
+    case "restore-recently-closed", "open/last-closed":
+      self = .restoreLastClosed
     case "tools/pick-color", "pick-color", "color-picker":
       self = .pickColor
     case "tools/measure", "tools/ruler", "measure", "ruler", "screen-ruler", "measure-screen":
@@ -265,6 +270,7 @@ enum CH93ShotDeepLinkAction: Equatable {
     case .openVideoEditor: return "openVideoEditor"
     case .openCloudUploads: return "openCloudUploads"
     case .openHistory: return "openHistory"
+    case .restoreLastClosed: return "restoreLastClosed"
     case .pickColor: return "pickColor"
     case .measureScreen: return "measureScreen"
     case .showShortcuts: return "showShortcuts"

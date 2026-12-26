@@ -31,6 +31,7 @@ final class CH93ShotDeepLinkHandlerTests: XCTestCase {
       ("ch93shot://open/video-editor", .openVideoEditor),
       ("ch93shot://open/cloud-uploads", .openCloudUploads),
       ("ch93shot://open/history", .openHistory),
+      ("ch93shot://restore-recently-closed", .restoreLastClosed),
       ("ch93shot://tools/pick-color", .pickColor),
       ("ch93shot://pick-color", .pickColor),
       ("ch93shot://color-picker", .pickColor),

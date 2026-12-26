@@ -2,22 +2,12 @@
 //  CH93ShotOnboardingWelcome.swift
 //  CH93Shot
 //
-//  Arc-inspired opening beat re-themed to CH93Shot's electric cobalt & white brand palette:
-//  a seamless liquid-aurora orb awakens in a midnight-cobalt void and unfolds edge-to-edge into
-//  a living 4x4 fluid cobalt-and-white aurora finished with clean photographic film grain, holds
-//  the crisp white CH93Shot mark in a solo beat, pulls the headline into focus word by word with a
-//  trailing period spark, and reveals a magnetic Liquid Glass cobalt-jewel arrow button.
-//
-
 import AppKit
 import CoreGraphics
 import SwiftUI
 
-// MARK: - Brand Palette (CH93Shot Electric Cobalt & Luminous White)
+// MARK: - Welcome palette
 
-/// Derived directly from `CH93Shot/CH93ShotIcon.icon/icon.json` (`#1138FF` → `#3A5FFF`) paired with
-/// glacial white highlights. Kept local to the welcome canvas because app-wide tokens model dark
-/// glass chrome rather than a full-bleed luminous aurora.
 private struct WelcomeRGB {
   var r: Double
   var g: Double
@@ -37,30 +27,18 @@ private struct WelcomeRGB {
 }
 
 private enum CH93ShotWelcomePalette {
-  /// Luminous silk-white cloud peak (clean, never muddy gray).
-  static let pureLight = WelcomeRGB(r: 0.980, g: 0.988, b: 1.000)
-  /// Glacial sky-white pocket — bright and airy, cooled to CH93Shot blue.
-  static let icePocket = WelcomeRGB(r: 0.875, g: 0.930, b: 1.000)
-  /// Crystalline mist blue bridging white clouds into electric azure without desaturation.
-  static let mistBlue = WelcomeRGB(r: 0.700, g: 0.822, b: 1.000)
-  /// Airy luminous sky-azure mid-tone.
-  static let skyAzure = WelcomeRGB(r: 0.460, g: 0.625, b: 1.000)
-  /// Lively radiant periwinkle-azure surrounding the cobalt core.
-  static let radiantAzure = WelcomeRGB(r: 0.320, g: 0.490, b: 1.000)
-  /// Luminous CH93Shot app-icon bright azure (`#3C66FF`).
-  static let brandAzure = WelcomeRGB(r: 0.235, g: 0.400, b: 1.000)
-  /// Radiant electric CH93Shot blue (`#2A58FF`) — vibrant without heavy dark navy troughs.
-  static let brandCobalt = WelcomeRGB(r: 0.165, g: 0.345, b: 1.000)
+  static let pureLight = WelcomeRGB(r: 1.0, g: 0.982, b: 0.948)
+  static let icePocket = WelcomeRGB(r: 0.925, g: 0.885, b: 1.0)
+  static let mistBlue = WelcomeRGB(r: 0.794, g: 0.700, b: 1.0)
+  static let skyAzure = WelcomeRGB(r: 0.621, g: 0.405, b: 0.991)
+  static let radiantAzure = WelcomeRGB(r: 0.464, g: 0.252, b: 0.915)
+  static let brandAzure = WelcomeRGB(r: 0.344, g: 0.154, b: 0.802)
+  static let brandCobalt = WelcomeRGB(r: 0.226, g: 0.098, b: 0.530)
+  static let voidDark = Color(red: 0.048, green: 0.023, blue: 0.161)
+  static let cobaltShadow = Color(red: 0.134, green: 0.051, blue: 0.346)
+  static let buttonHoverFill = Color(red: 0.324, green: 0.150, blue: 0.765)
+  static let buttonPressFill = Color(red: 0.246, green: 0.082, blue: 0.581)
 
-  /// Midnight-cobalt void for the opening bloom.
-  static let voidDark = Color(red: 0.014, green: 0.032, blue: 0.095)
-
-  /// Atmospheric azure shadow tint (keeps white text luminous instead of muddy black).
-  static let cobaltShadow = Color(red: 0.055, green: 0.155, blue: 0.560)
-
-  /// Crisp hover & press electric-blue fills for the arrow button (flat, editorial, zero gloss).
-  static let buttonHoverFill = Color(red: 0.115, green: 0.275, blue: 0.920)
-  static let buttonPressFill = Color(red: 0.088, green: 0.225, blue: 0.810)
 }
 
 // MARK: - Main Welcome View

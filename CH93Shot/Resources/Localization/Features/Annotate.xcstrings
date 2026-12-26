@@ -1,6 +1,54 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "annotate.upload-failed": {
+      "comment": "CH93 Shot AnnotateUI",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't Upload the Image"
+          }
+        }
+      }
+    },
+    "annotate.upload-new-link-cleanup": {
+      "comment": "CH93 Shot AnnotateUI",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CH93 Shot will try to delete the previous upload. If deletion fails, the old link can still show the original image."
+          }
+        }
+      }
+    },
+    "annotate.upload-new-link-keep": {
+      "comment": "CH93 Shot AnnotateUI",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The old link will still show the previous image without these edits."
+          }
+        }
+      }
+    },
+    "annotate.upload-new-link-title": {
+      "comment": "CH93 Shot AnnotateUI",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload and Copy a New Link?"
+          }
+        }
+      }
+    },
     "annotate-context.defaults": {
       "extractionState": "stale",
       "localizations": {

@@ -282,6 +282,52 @@ final class QuickAccessManager: ObservableObject {
     )
   }
 
+  /// Keep one reference in memory. Dismissal never extends the lifetime of the file.
+  private struct ClosedCapture {
+    let url: URL
+    let isVideo: Bool
+    let fileNumber: UInt64
+    let modified: Date
+
+    init?(_ item: QuickAccessItem) {
+      guard !item.processingState.isProcessing,
+            let attributes = try? FileManager.default.attributesOfItem(atPath: item.url.path),
+            let number = attributes[.systemFileNumber] as? NSNumber,
+            let modified = attributes[.modificationDate] as? Date else { return nil }
+      self.url = item.url
+      self.isVideo = item.isVideo
+      self.fileNumber = number.uint64Value
+      self.modified = modified
+    }
+
+    var available: Bool {
+      guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else { return false }
+      return (attributes[.systemFileNumber] as? NSNumber)?.uint64Value == fileNumber
+        && (attributes[.modificationDate] as? Date) == modified
+    }
+  }
+
+  private var lastClosed: ClosedCapture?
+
+  var canRestoreLastClosed: Bool {
+    guard isEnabled, let lastClosed, !items.contains(where: { $0.url == lastClosed.url }) else { return false }
+    return lastClosed.available
+  }
+
+  @discardableResult
+  func restoreLastClosed() async -> QuickAccessItem? {
+    guard canRestoreLastClosed, let capture = lastClosed else { return nil }
+    lastClosed = nil
+    let item = capture.isVideo ? await addVideo(url: capture.url) : await addScreenshot(url: capture.url)
+    guard let item else { return nil }
+    guard capture.available, isEnabled else {
+      dismissCard(id: item.id)
+      if lastClosed?.url == capture.url { lastClosed = nil }
+      return nil
+    }
+    return item
+  }
+
   // MARK: - Public Methods
 
   /// Add a new screenshot to the quick access stack
@@ -533,6 +579,10 @@ final class QuickAccessManager: ObservableObject {
 
   /// Remove an item (screenshot or video) from the stack
   func removeItem(id: UUID) {
+    removeItem(id: id, allowRestore: true)
+  }
+
+  private func removeItem(id: UUID, allowRestore: Bool) {
     guard let item = items.first(where: { $0.id == id }) else {
       cancelDismissTimer(for: id)
       editingItemIds.remove(id)
@@ -566,6 +616,11 @@ final class QuickAccessManager: ObservableObject {
       hidePanel()
     }
 
+    if allowRestore {
+      lastClosed = ClosedCapture(item)
+    } else if lastClosed?.url == url {
+      lastClosed = nil
+    }
     scheduleDismissCleanup(for: url, isTempFile: isTempFile)
   }
 
@@ -635,7 +690,9 @@ final class QuickAccessManager: ObservableObject {
   /// Used after drag-to-app so the receiving app can still read the file.
   /// Orphaned temp files get cleaned up on next launch via cleanupOrphanedFiles().
   func dismissCard(id: UUID) {
-    let itemURL = items.first(where: { $0.id == id })?.url
+    let closed = items.first(where: { $0.id == id })
+    if let closed { lastClosed = ClosedCapture(closed) }
+    let itemURL = closed?.url
     DiagnosticLogger.shared.log(
       .debug,
       .action,
@@ -1128,6 +1185,11 @@ final class QuickAccessManager: ObservableObject {
 
   /// Dismiss all screenshots
   func dismissAll() {
+    if !isEnabled {
+      lastClosed = nil
+    } else if let latest = items.first {
+      lastClosed = ClosedCapture(latest)
+    }
     let count = items.count
     for item in items {
       cancelDismissTimer(for: item.id)
@@ -1218,7 +1280,7 @@ final class QuickAccessManager: ObservableObject {
     VideoEditorManager.shared.clearSessionData(for: id)
     VideoEditorManager.shared.clearSessionData(for: url)
 
-    removeItem(id: id)
+    removeItem(id: id, allowRestore: false)
 
     // removeItem already handles temp file deletion,
     // for non-temp files we need to trash them

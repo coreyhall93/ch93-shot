@@ -1,6 +1,414 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "cloud-provider.cloudup": {
+      "comment": "Cloud provider display name for Cloudup.com",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudup"
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-question": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically upload every capture?"
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-recordings-description": {
+      "comment": "Toggle description for auto-uploading recordings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload every screen recording and GIF to your cloud provider and copy the share link to your clipboard."
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-recordings-title": {
+      "comment": "Toggle title to auto-upload screen recordings and GIFs and copy the share link",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload recordings automatically"
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-screenshots-description": {
+      "comment": "Toggle description for auto-uploading screenshots",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload every screenshot to your cloud provider and copy the share link to your clipboard."
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-screenshots-title": {
+      "comment": "Toggle title to auto-upload screenshots and copy the share link",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload screenshots automatically"
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-section": {
+      "comment": "Section title for automatic cloud upload toggles",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Upload After Capture"
+          }
+        }
+      }
+    },
+    "cloud-settings.auto-upload-warning": {
+      "comment": "After Capture. %@ is the provider name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each original goes to %@ before you can edit or redact it. Its link replaces the capture on your clipboard. Saving new Cloud settings turns this off."
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-account-section": {
+      "comment": "Section title for Cloudup sign-in settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudup Account"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-auth-mode": {
+      "comment": "Picker label for Cloudup authentication mode",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in Method"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-auth-mode-account": {
+      "comment": "Auth mode option for Cloudup email/username + password sign-in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudup Account"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-auth-mode-token": {
+      "comment": "Auth mode option for Cloudup OAuth access token",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OAuth Bearer Token"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-bearer-token": {
+      "comment": "Field label for Cloudup OAuth Bearer token",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access Token"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-delete-info": {
+      "comment": "Note about Cloudup file support and deleting items",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudup accepts screenshots, GIFs, and screen recordings up to 200 MB. Use Manage on Cloudup to remove an upload there. Removing it from history only clears the local record."
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-description": {
+      "comment": "Setting description for Cloudup copied URL format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose whether uploads copy the Cloudup share page, direct media file link, or stream page."
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-direct-link": {
+      "comment": "Cloudup link style option for direct media file link",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct File (cldup.com)"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-section": {
+      "comment": "Section title for Cloudup share link format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudup Links"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-share-page": {
+      "comment": "Cloudup link style option for item share page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Page (cloudup.com)"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-stream-page": {
+      "comment": "Cloudup link style option for stream page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream Page (cloudup.com)"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-link-style-title": {
+      "comment": "Setting title for Cloudup copied URL format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied Link Format"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-password": {
+      "comment": "Field label for Cloudup account password",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-password-never-stored": {
+      "comment": "Security explanation for Cloudup account sign-in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your password is used once to request a Cloudup device token and is never saved. The macOS Keychain stores the token and device identifier."
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-sign-in": {
+      "comment": "Button text to exchange Cloudup credentials for a device app token",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In to Cloudup"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-signed-in": {
+      "comment": "Button text after signing in to Cloudup",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed In"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-signing-in": {
+      "comment": "Button text while signing in to Cloudup",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing In…"
+          }
+        }
+      }
+    },
+    "cloud-settings.cloudup-username-or-email": {
+      "comment": "Field label for Cloudup email or username",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email or Username"
+          }
+        }
+      }
+    },
+    "cloud-settings.custom-active": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On · Edit"
+          }
+        }
+      }
+    },
+    "cloud-settings.custom-workflow": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "cloud-settings.enable-uploads": {
+      "comment": "After Capture. %@ is the captureType name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable for %@"
+          }
+        }
+      }
+    },
+    "cloud-settings.manage-upload": {
+      "comment": "After Capture. %@ is the provider name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage on %@"
+          }
+        }
+      }
+    },
+    "cloud-settings.management-page-error": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the upload management page."
+          }
+        }
+      }
+    },
+    "cloud-settings.original-warning": {
+      "comment": "After Capture. %@ is the provider name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends the original to %@ before you can redact it."
+          }
+        }
+      }
+    },
+    "cloud-settings.set-up-cloud": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up Cloud"
+          }
+        }
+      }
+    },
+    "cloud-settings.upload-copy-link": {
+      "comment": "CH93 Shot CloudSettings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload & Copy Link"
+          }
+        }
+      }
+    },
     "cloud-expire.1-day": {
       "extractionState": "stale",
       "localizations": {

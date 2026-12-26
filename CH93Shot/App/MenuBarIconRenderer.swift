@@ -33,7 +33,7 @@ final class MenuBarIconRenderer {
 
   /// Rendered status images keyed by style (+ custom file stamp). Preferences views call
   /// `statusImage(for:)` from view bodies; without this every body evaluation re-decoded
-  /// the 3714 px bundled artwork (or the user's PNG) and re-drew it.
+  /// the selected artwork and re-drew it.
   private var statusImageCache: [String: NSImage] = [:]
   /// Small template copy of the bundled mark for in-app chrome (Preferences sidebar tile).
   private var cachedBundledGlyph: NSImage?
@@ -49,8 +49,7 @@ final class MenuBarIconRenderer {
   }
 
   /// The bundled mark rendered once into a small template bitmap (canvas-proportional, so a
-  /// SwiftUI `.resizable().scaledToFit()` frame sizes it exactly like the full asset). Using
-  /// `Image("MenubarIcon")` directly makes CoreUI keep a 26 MB decoded surface alive.
+  /// SwiftUI `.resizable().scaledToFit()` frame sizes it exactly like the full asset).
   func bundledGlyphImage() -> NSImage? {
     if let cachedBundledGlyph { return cachedBundledGlyph }
     guard let source = NSImage(named: "MenubarIcon") else { return nil }
@@ -103,9 +102,10 @@ final class MenuBarIconRenderer {
     guard let appIcon = NSImage(named: "MenubarIcon") else { return nil }
 
     let canvasSize = NSSize(width: 18, height: 18)
-    let targetVisibleOccupancy: CGFloat = 0.89
-    // Current MenubarIcon PNG alpha bounds occupy 75.28% of its transparent canvas.
-    let sourceVisibleOccupancy: CGFloat = 0.7528
+    // Allow for antialiasing at 1x and 2x. The rendered ink covers about 16 of 18 points.
+    let targetVisibleOccupancy: CGFloat = 0.85
+    // The 32-point vector mark has four points of padding on each side.
+    let sourceVisibleOccupancy: CGFloat = 0.75
     let drawSize = NSSize(
       width: canvasSize.width * targetVisibleOccupancy / sourceVisibleOccupancy,
       height: canvasSize.height * targetVisibleOccupancy / sourceVisibleOccupancy
@@ -182,7 +182,8 @@ final class MenuBarIconRenderer {
     }
 
     let canvasSize = NSSize(width: 18, height: 18)
-    let targetVisibleOccupancy: CGFloat = 0.89
+    // Allow for antialiasing at 1x and 2x. The rendered ink covers about 16 of 18 points.
+    let targetVisibleOccupancy: CGFloat = 0.85
 
     // Crop to the visible artwork so transparent padding (centered or not) is
     // dropped; fully opaque images keep their whole frame.

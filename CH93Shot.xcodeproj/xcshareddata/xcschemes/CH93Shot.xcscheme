@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A36462A22F18EEDA0003453D"
-               BuildableName = "CH93Shot.app"
+               BuildableName = "CH93 Shot.app"
                BlueprintName = "CH93Shot"
                ReferencedContainer = "container:CH93Shot.xcodeproj">
             </BuildableReference>
@@ -52,7 +52,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A36462A22F18EEDA0003453D"
-            BuildableName = "CH93Shot.app"
+            BuildableName = "CH93 Shot.app"
             BlueprintName = "CH93Shot"
             ReferencedContainer = "container:CH93Shot.xcodeproj">
          </BuildableReference>
@@ -73,7 +73,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A36462A22F18EEDA0003453D"
-            BuildableName = "CH93Shot.app"
+            BuildableName = "CH93 Shot.app"
             BlueprintName = "CH93Shot"
             ReferencedContainer = "container:CH93Shot.xcodeproj">
          </BuildableReference>
@@ -90,7 +90,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A36462A22F18EEDA0003453D"
-            BuildableName = "CH93Shot.app"
+            BuildableName = "CH93 Shot.app"
             BlueprintName = "CH93Shot"
             ReferencedContainer = "container:CH93Shot.xcodeproj">
          </BuildableReference>

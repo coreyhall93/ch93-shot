@@ -1243,23 +1243,11 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
   private func confirmCloudUpload() {
     guard let window, window.attachedSheet == nil else { return }
     let alert = NSAlert()
-    alert.messageText = L10n.string(
-      "annotate.upload-new-link-title",
-      defaultValue: "Upload and Copy a New Link?",
-      comment: "Confirmation before uploading changes to an image already shared"
-    )
+    alert.messageText = L10n.AnnotateUI.newLinkTitle
     if state.cloudKey != nil && CloudManager.shared.providerType?.supportsRemoteDelete == true {
-      alert.informativeText = L10n.string(
-        "annotate.upload-new-link-cleanup",
-        defaultValue: "CH93 Shot will try to delete the previous upload. If deletion fails, the old link can still show the original image.",
-        comment: "Re-upload creates a new link and tries to delete the old object"
-      )
+      alert.informativeText = L10n.AnnotateUI.newLinkCleanup
     } else {
-      alert.informativeText = L10n.string(
-        "annotate.upload-new-link-keep",
-        defaultValue: "The old link will still show the previous image without these edits.",
-        comment: "The previous cloud upload cannot be deleted automatically"
-      )
+      alert.informativeText = L10n.AnnotateUI.newLinkKeep
     }
     alert.alertStyle = .warning
     alert.addButton(withTitle: L10n.AnnotateUI.reuploadToCloud)
@@ -1318,11 +1306,7 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
         DiagnosticLogger.shared.logError(.cloud, error, "Annotate cloud upload failed")
         guard let window, window.isVisible else { return }
         let alert = NSAlert()
-        alert.messageText = L10n.string(
-          "annotate.upload-failed",
-          defaultValue: "Couldn't Upload the Image",
-          comment: "Cloud upload failed and the editor remains open"
-        )
+        alert.messageText = L10n.AnnotateUI.uploadFailed
         alert.informativeText = error.localizedDescription
         alert.alertStyle = .warning
         alert.addButton(withTitle: L10n.Common.ok)

@@ -1008,7 +1008,7 @@ private struct MockNotesWindow: View {
         Text("Ship the capture previews before the")
         Text("weekly build, then share the changelog:")
 
-        Text("ch93shot.app/changelog")
+        Text("github.com/coreyhall93/ch93-shot")
           .foregroundStyle(highlightsLink ? Color.accentColor : Self.ink)
           .underline(highlightsLink)
 

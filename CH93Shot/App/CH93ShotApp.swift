@@ -260,7 +260,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       CH93Shot will launch with default settings and an empty capture history.
 
       Your old data remains in the sandbox container and is not deleted. You can access it manually at:
-      ~/Library/Containers/\(Bundle.main.bundleIdentifier ?? "com.duongductrong.CH93Shot")
+      ~/Library/Containers/\(Bundle.main.bundleIdentifier ?? "com.coreyhall.ch93shot")
 
       Current error:
       \(error.localizedDescription)

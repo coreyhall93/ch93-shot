@@ -14,8 +14,7 @@ nonisolated enum OCRLinkDetector {
   /// prompt compact when a capture contains a wall of URLs.
   static let maxDetectedLinks = 3
 
-  /// Returns unique web links (http/https, including bare domains promoted by
-  /// NSDataDetector) found in `text`, in order of appearance.
+  /// Returns unique web links (http/https, including bare domains promoted to HTTPS) found in `text`, in order of appearance.
   static func detectWebLinks(in text: String, limit: Int = maxDetectedLinks) -> [URL] {
     guard
       limit > 0,
@@ -31,8 +30,8 @@ nonisolated enum OCRLinkDetector {
 
     detector.enumerateMatches(in: text, options: [], range: fullRange) { match, _, stop in
       guard
-        let url = match?.url,
-        let webURL = webURL(from: url),
+        let match, let url = match.url, let range = Range(match.range, in: text),
+        let webURL = webURL(from: url, source: text[range]),
         seenKeys.insert(dedupeKey(for: webURL)).inserted
       else {
         return
@@ -60,13 +59,19 @@ nonisolated enum OCRLinkDetector {
     return text
   }
 
-  private static func webURL(from url: URL) -> URL? {
+  private static func webURL(from url: URL, source: Substring) -> URL? {
     guard
       let scheme = url.scheme?.lowercased(),
       scheme == "http" || scheme == "https",
       let host = url.host, !host.isEmpty
     else {
       return nil
+    }
+    // NSDataDetector supplies a different scheme for bare domains across macOS releases.
+    if scheme == "http", !source.lowercased().hasPrefix("http://") {
+      var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+      components?.scheme = "https"
+      return components?.url
     }
     return url
   }

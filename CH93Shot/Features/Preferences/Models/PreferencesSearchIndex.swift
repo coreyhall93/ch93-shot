@@ -198,7 +198,7 @@ extension PreferencesSearchEntry {
             detail: L10n.Automations.describePin, keywords: ["pin", "floating"], anchored: false),
       .init(.capture, section: afterCapture, title: AfterCaptureAction.openVideoEditor.displayName,
             detail: L10n.PreferencesShortcuts.openVideoEditorDescription, keywords: ["edit", "recording"], anchored: false),
-      .init(.capture, section: afterCapture, title: "Upload & Copy Link",
+      .init(.capture, section: afterCapture, title: L10n.CloudSettings.uploadCopyLink,
             detail: L10n.CloudSettings.autoUploadSection, keywords: ["cloud", "cloudup", "share"], anchored: false),
       .init(.capture, section: afterCapture, title: L10n.Automations.systemDefaultCustomize,
             detail: L10n.Automations.systemDefaultSectionFooter, keywords: ["automation", "pipeline", "post capture"], anchored: false),
