@@ -38,7 +38,7 @@ struct CH93ShotOnboardingCompletionCard: View {
         .offset(y: isLaunching && !reduceMotion ? 14 : 0)
         .animation(reduceMotion ? nil : .timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.24), value: isLaunching)
 
-      communityRow
+      BugReportButton()
         .entrance(2, appeared: hasAppeared, step: 0.06)
         .opacity(isLaunching ? 0 : 1)
         .offset(y: isLaunching && !reduceMotion ? 12 : 0)
@@ -187,24 +187,6 @@ struct CH93ShotOnboardingCompletionCard: View {
     }
   }
 
-  // MARK: - Community Links
-
-  private var communityRow: some View {
-    HStack(spacing: CH93ShotSpace.lg) {
-      CommunityLinkPill(
-        title: L10n.Onboarding.completionStarGithub,
-        icon: "star.fill",
-        url: "https://github.com/coreyhall93/ch93-shot"
-      )
-
-      CommunityLinkPill(
-        title: L10n.PreferencesAbout.reportBug,
-        icon: "bubble.left.and.bubble.right.fill",
-        url: CrashReportService.bugReportURL.absoluteString
-      )
-    }
-  }
-
   // MARK: - Primary Action
 
   private var primaryActionRow: some View {
@@ -285,13 +267,9 @@ private struct CapabilityCard: View {
   }
 }
 
-// MARK: - Community Link Pill
+// MARK: - Bug Report
 
-private struct CommunityLinkPill: View {
-  var title: String
-  var icon: String
-  var url: String
-
+private struct BugReportButton: View {
   @State private var isHovered = false
 
   private var shape: Capsule {
@@ -301,17 +279,15 @@ private struct CommunityLinkPill: View {
   var body: some View {
     Button {
       CH93ShotOnboardingWelcomeAudio.shared.playButtonTap()
-      if let targetURL = URL(string: url) {
-        NSWorkspace.shared.open(targetURL)
-      }
+      NSWorkspace.shared.open(CrashReportService.bugReportURL)
     } label: {
       HStack(spacing: CH93ShotSpace.sm) {
-        Image(systemName: icon)
+        Image(systemName: "bubble.left.and.bubble.right.fill")
           .font(.system(size: 10.5))
           .foregroundStyle(isHovered ? CH93ShotGlassInk.body : CH93ShotGlassInk.muted)
           .accessibilityHidden(true)
 
-        Text(title)
+        Text(L10n.PreferencesAbout.reportBug)
           .font(.system(size: CH93ShotOnboardingType.caption, weight: .medium))
           .foregroundStyle(isHovered ? CH93ShotGlassInk.primary : CH93ShotGlassInk.body)
       }
@@ -327,9 +303,9 @@ private struct CommunityLinkPill: View {
       .contentShape(shape)
     }
     .buttonStyle(.plain)
-      .onHover { hovering in
-        withAnimation(CH93ShotMotionPreferences.shared.spec(.hover).animation) { isHovered = hovering }
-      }
+    .onHover { hovering in
+      withAnimation(CH93ShotMotionPreferences.shared.spec(.hover).animation) { isHovered = hovering }
+    }
   }
 }
 

@@ -2307,11 +2307,6 @@ nonisolated enum L10n {
       defaultValue: "Access recent captures, history, hotkeys, and preferences.",
       comment: "Detail for Menu Bar Hub capability card"
     )
-    static let completionStarGithub = string(
-      "onboarding.completion.star-github",
-      defaultValue: "Star on GitHub",
-      comment: "Button label for starring on GitHub"
-    )
     static let completionJoinDiscord = string(
       "onboarding.completion.join-discord",
       defaultValue: "Join Discord",
