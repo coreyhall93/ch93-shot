@@ -564,12 +564,31 @@ final class CloudupCloudProvider: CloudProvider {
     let (patchData, patchResponse) = try await Self.performRequest(patchRequest, session: session)
     let patchHTTP = try Self.requireHTTPResponse(patchResponse)
     try Self.validateHTTPStatus(patchHTTP, data: patchData)
-    progress(1.0)
 
-    // Cloudup may first return the published links when the upload is marked complete.
     let completed = try? JSONDecoder().decode(ItemResponse.self, from: patchData)
     let shareURL = Self.httpsURL(completed?.url) ?? Self.httpsURL(created.url) ?? webBaseURL.appendingPathComponent(itemID)
-    let directURL = Self.httpsURL(completed?.directURL) ?? Self.httpsURL(created.directURL)
+    var directURL = Self.httpsURL(completed?.directURL) ?? Self.httpsURL(created.directURL)
+
+    // Cloudup can publish the file URL after acknowledging completion. Only direct
+    // links need this lookup. The upload already succeeded, so keep the share page
+    // as a fallback if metadata is unavailable.
+    if linkStyle == .directLink, directURL == nil {
+      var lookup = makeAuthorizedRequest(path: "items/\(itemID)", method: "GET")
+      lookup.timeoutInterval = 2
+      for delay in [250, 500, 1000] {
+        try await Task.sleep(for: .milliseconds(delay))
+        guard let (data, response) = try? await session.data(for: lookup),
+          let http = response as? HTTPURLResponse, http.statusCode == 200,
+          let item = try? JSONDecoder().decode(ItemResponse.self, from: data)
+        else { break }
+        if let url = Self.httpsURL(item.directURL) {
+          directURL = url
+          break
+        }
+      }
+      try Task.checkCancellation()
+    }
+    progress(1.0)
 
     let publicURL = Self.resolvePublicURL(
       linkStyle: linkStyle,

@@ -23,6 +23,8 @@ Grant screen recording access when macOS asks. Enable the microphone or camera o
 
 Select **Settings → Cloud → Cloudup**, connect your account, and choose your preferred link style. Test with a nonsensitive image. To hide private information, leave automatic uploads off, redact the image in Annotate, and press **⌘U** to upload the edited copy.
 
+Choose **Share Page** to send a link right away. **Direct File** is useful for embeds, but the file can take a minute to become available. If Cloudup has not provided a file URL after a few checks, CH93 Shot copies the share page. A direct link can also keep working briefly after you delete the upload.
+
 **Automatic uploads send the original before you can redact it.** This is an opt-in setting for each capture type. Saving a new cloud configuration turns it off. Editing a local copy cannot recall a previously shared link. For providers with web-only deletion, use the provider’s site to delete the upload before clearing its local history entry.
 
 ## Features

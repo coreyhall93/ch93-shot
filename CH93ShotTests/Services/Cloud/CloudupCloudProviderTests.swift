@@ -329,6 +329,57 @@ final class CloudupCloudProviderTests: XCTestCase {
     }
   }
 
+  func testOAuthDirectLinkWaitsForPublishedMetadataOnlyWhenNeeded() async throws {
+    var reads = 0
+    var failLookup = false
+    CloudupStubURLProtocol.handler = { request in
+      let url = try XCTUnwrap(request.url)
+      let body: String
+      switch (request.httpMethod, url.path) {
+      case ("POST", "/streams"):
+        body = #"{"id":"cTest"}"#
+      case ("POST", "/items"):
+        body = #"{"id":"iTest","s3_url":"https://s3.cloudup.test/file","direct_url":""}"#
+      case ("PUT", "/file"):
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        body = ""
+      case ("PATCH", "/items/iTest"):
+        body = #"{"id":"iTest","url":"https://cloudup.test/iTest","direct_url":""}"#
+      case ("GET", "/items/iTest"):
+        reads += 1
+        XCTAssertEqual(url.host, "api.cloudup.test")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test")
+        XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+        if failLookup {
+          return CloudupStubURLProtocol.jsonResponse(url: url, status: 503, body: "{}")
+        }
+        body = reads == 1 ? #"{"id":"iTest","direct_url":""}"# : #"{"id":"iTest","direct_url":"https://cldup.test/file.mp4"}"#
+      default:
+        XCTFail("Unexpected request: \(url)")
+        throw URLError(.badURL)
+      }
+      return CloudupStubURLProtocol.jsonResponse(url: url, status: 200, body: body)
+    }
+
+    let file = try makeFile(named: "clip.mp4", bytes: 128)
+    func upload(_ style: CloudupLinkStyle) async throws -> CloudUploadResult {
+      try await makeProvider(token: "test", fingerprint: "", linkStyle: style).upload(
+        fileURL: file, contentType: "video/mp4", expireTime: .permanent, existingKey: nil, progress: { _ in }
+      )
+    }
+    let share = try await upload(.sharePage)
+    XCTAssertEqual(share.publicURL.absoluteString, "https://cloudup.test/iTest")
+    XCTAssertEqual(reads, 0)
+    let direct = try await upload(.directLink)
+    XCTAssertEqual(direct.publicURL.absoluteString, "https://cldup.test/file.mp4")
+    XCTAssertEqual(direct.deleteURL, share.publicURL)
+    XCTAssertEqual(reads, 2)
+    failLookup = true
+    let fallback = try await upload(.directLink)
+    XCTAssertEqual(fallback.publicURL, share.publicURL)
+    XCTAssertEqual(reads, 3)
+  }
+
   // MARK: - Validation & Provider Metadata
 
   func testValidate_legacyAppTokenResolvesAccount() async throws {
