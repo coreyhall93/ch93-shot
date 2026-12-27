@@ -2326,7 +2326,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access recent captures, history, hotkeys, and preferences."
+            "value": "Access recent captures, history, hotkeys, and settings."
           }
         },
         "es": {
@@ -2344,7 +2344,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "גישה לצילומים אחרונים, היסטוריה, קיצורים והעדפות."
+            "value": "גישה לצילומים אחרונים, היסטוריה, קיצורים והגדרות."
           }
         },
         "ja": {
@@ -2356,7 +2356,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최근 캡처, 기록, 단축키 및 환경설정에 빠르게 접근하세요."
+            "value": "최근 캡처, 기록, 단축키 및 설정에 빠르게 접근하세요."
           }
         },
         "ru": {
@@ -2374,7 +2374,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "快速查看近期截图、历史记录、快捷键和偏好设置。"
+            "value": "快速查看近期截图、历史记录、快捷键和设置。"
           }
         },
         "zh-Hant": {
@@ -2607,13 +2607,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Preferences"
+            "value": "Open Settings"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Preferencias"
+            "value": "Abrir Ajustes"
           }
         },
         "fr": {
@@ -2625,7 +2625,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "פתיחת ההעדפות"
+            "value": "פתיחת ההגדרות"
           }
         },
         "ja": {
@@ -2637,7 +2637,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "환경설정 열기"
+            "value": "설정 열기"
           }
         },
         "ru": {
@@ -4509,25 +4509,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can change this anytime in Preferences -> General."
+            "value": "You can change this anytime in Settings → General."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes cambiarlo cuando quieras en Preferencias -> General."
+            "value": "Puedes cambiarlo cuando quieras en Ajustes -> General."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous pourrez le modifier à tout moment dans Préférences -> Général."
+            "value": "Vous pourrez le modifier à tout moment dans Réglages -> Général."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר לשנות זאת בכל עת בהעדפות ← כללי."
+            "value": "אפשר לשנות זאת בכל עת בהגדרות ← כללי."
           }
         },
         "ja": {
@@ -10270,25 +10270,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can customize or turn off shortcuts anytime in Preferences → Shortcuts."
+            "value": "You can customize or turn off shortcuts anytime in Settings → Shortcuts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puede personalizar o desactivar los atajos en cualquier momento en Preferencias → Atajos."
+            "value": "Puede personalizar o desactivar los atajos en cualquier momento en Ajustes → Atajos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous pouvez personnaliser ou désactiver les raccourcis à tout moment dans Préférences → Raccourcis."
+            "value": "Vous pouvez personnaliser ou désactiver les raccourcis à tout moment dans Réglages → Raccourcis."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר להתאים או לכבות קיצורים בכל עת בהעדפות ← קיצורים."
+            "value": "אפשר להתאים או לכבות קיצורים בכל עת בהגדרות ← קיצורים."
           }
         },
         "ja": {
@@ -10300,7 +10300,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "환경설정 → 바로가기에서 언제든지 바로가기를 사용자 정의하거나 끌 수 있습니다."
+            "value": "설정 → 바로가기에서 언제든지 바로가기를 사용자 정의하거나 끌 수 있습니다."
           }
         },
         "ru": {
@@ -11193,25 +11193,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All remaining settings will use their defaults. You can always change them later in Preferences."
+            "value": "All remaining settings will use their defaults. You can always change them later in Settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las configuraciones restantes utilizarán sus valores predeterminados. Siempre puedes cambiarlos más tarde en Preferencias."
+            "value": "Todas las configuraciones restantes utilizarán sus valores predeterminados. Siempre puedes cambiarlos más tarde en Ajustes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les paramètres restants utiliseront leurs valeurs par défaut. Vous pourrez toujours les modifier ultérieurement dans les Préférences."
+            "value": "Tous les paramètres restants utiliseront leurs valeurs par défaut. Vous pourrez toujours les modifier ultérieurement dans les Réglages."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כל שאר ההגדרות יקבלו את ערכי ברירת המחדל. תמיד אפשר לשנות אותן בהמשך בהעדפות."
+            "value": "כל שאר ההגדרות יקבלו את ערכי ברירת המחדל. תמיד אפשר לשנות אותן בהמשך בהגדרות."
           }
         },
         "ja": {
@@ -11223,7 +11223,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나머지 모든 설정은 기본값을 사용합니다. 나중에 환경설정에서 언제든지 변경할 수 있습니다."
+            "value": "나머지 모든 설정은 기본값을 사용합니다. 나중에 설정에서 언제든지 변경할 수 있습니다."
           }
         },
         "ru": {
@@ -13580,7 +13580,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can customize every shortcut anytime in Preferences → Shortcuts."
+            "value": "You can customize every shortcut anytime in Settings → Shortcuts."
           }
         },
         "es": {
@@ -13598,7 +13598,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר להתאים כל קיצור בכל עת בהעדפות ← קיצורים."
+            "value": "אפשר להתאים כל קיצור בכל עת בהגדרות ← קיצורים."
           }
         },
         "ja": {
@@ -13628,7 +13628,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您可以随时在“偏好设置 → 快捷键”中自定义所有快捷键。"
+            "value": "您可以随时在“设置 → 快捷键”中自定义所有快捷键。"
           }
         },
         "zh-Hant": {

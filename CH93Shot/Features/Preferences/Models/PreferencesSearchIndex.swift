@@ -67,12 +67,20 @@ extension PreferencesSearchEntry {
 
   // MARK: - Menu Bar
 
+  static var customizeMenu: PreferencesSearchEntry {
+    PreferencesSearchEntry(.menuBar, section: nil, title: L10n.PreferencesMenuBar.customize,
+                           detail: L10n.PreferencesMenuBar.itemsDescription,
+                           keywords: ["rename", "sort", "add", "remove", "reorder"],
+                           anchored: false).inPane("menuItems")
+  }
+
   private static var menuBar: [PreferencesSearchEntry] {
     let icon = L10n.PreferencesMenuBar.iconSection
     var entries: [PreferencesSearchEntry] = [
+      customizeMenu,
       .init(.menuBar, section: icon, title: icon,
             detail: L10n.PreferencesMenuBar.iconSectionDescription,
-            keywords: ["status bar", "custom", "png"], anchored: false),
+            keywords: ["status bar", "custom", "png"], anchored: false).inPane("menuIcon"),
     ]
     for group in MenuBarItemGroup.allCases {
       let section = menuBarGroupTitle(group)
@@ -80,12 +88,12 @@ extension PreferencesSearchEntry {
         .filter { $0.group == group }
         .map {
           PreferencesSearchEntry(.menuBar, section: section, title: $0.settingsTitle,
-                                 keywords: ["menu item"], anchored: false)
+                                 keywords: ["menu item"], anchored: false).inPane("menuItems")
         }
     }
     entries += [
       .init(.menuBar, section: nil, title: L10n.PreferencesMenuBar.resetButton,
-            detail: L10n.PreferencesMenuBar.itemsDescription, keywords: ["menu items", "reorder"], anchored: false),
+            detail: L10n.PreferencesMenuBar.itemsDescription, keywords: ["menu items", "reorder"], anchored: false).inPane("menuItems"),
     ]
     return entries
   }
@@ -95,6 +103,7 @@ extension PreferencesSearchEntry {
     case .capture: return L10n.PreferencesMenuBar.captureSection
     case .recording: return L10n.PreferencesMenuBar.recordingSection
     case .tools: return L10n.PreferencesMenuBar.toolsSection
+    case .app: return L10n.PreferencesMenuBar.appSection
     }
   }
 

@@ -7,12 +7,12 @@
 
 import Foundation
 
-/// Logical sections of the status bar menu. Group order is fixed; users reorder
-/// items only within a group, and separators render between non-empty groups.
+/// Categories for the command picker and the initial layout.
 enum MenuBarItemGroup: String, CaseIterable {
   case capture
   case recording
   case tools
+  case app
 }
 
 /// Identifiers for menu entries the user can hide and/or reorder.
@@ -52,7 +52,13 @@ enum MenuBarItemKind: String, CaseIterable {
   case openHistory
   case shortcutList
 
-  var group: MenuBarItemGroup? {
+  case restartOnboarding
+  case manageAutomations
+  case reportProblem
+
+  static let optionalCommands: Set<Self> = [.manageAutomations, .reportProblem]
+
+  var group: MenuBarItemGroup {
     switch self {
     case .allInOne, .captureArea, .captureAreaAnnotate, .captureApplication, .captureFullscreen,
          .captureActiveWindow, .scrollingCapture, .captureOCR, .captureTranslate, .captureSmartElement,
@@ -62,14 +68,10 @@ enum MenuBarItemKind: String, CaseIterable {
       return .recording
     case .openAnnotate, .combineImages, .pickColor, .measureScreen, .editVideo, .cloudUploads, .openHistory, .shortcutList:
       return .tools
+    case .restartOnboarding, .manageAutomations, .reportProblem:
+      return .app
     }
   }
-
-  /// Items the user can both hide and reorder within their group.
-  var isCustomizable: Bool { group != nil }
-
-  /// Items the user can hide but not move from their default position.
-  var isHideableOnly: Bool { false }
 
   /// Title shown in the settings list. Reuses the same L10n keys as the menu.
   var settingsTitle: String {
@@ -99,30 +101,33 @@ enum MenuBarItemKind: String, CaseIterable {
     case .cloudUploads: return L10n.Actions.cloudUploads
     case .openHistory: return L10n.Actions.openHistory
     case .shortcutList: return L10n.Menu.keyboardShortcuts
+    case .restartOnboarding: return L10n.PreferencesGeneral.restartOnboardingTitle
+    case .manageAutomations: return L10n.Automations.manageAutomations
+    case .reportProblem: return L10n.PreferencesGeneral.reportIssueTitle
     }
   }
 
   /// SF Symbol matching the icon used by the menu entry.
   var systemImage: String {
     switch self {
-    case .allInOne: return "viewfinder"
-    case .captureArea: return "crop"
+    case .allInOne: return "1.circle"
+    case .captureArea: return "viewfinder"
     case .captureAreaAnnotate: return "pencil.and.scribble"
-    case .captureApplication: return "macwindow"
-    case .captureFullscreen: return "rectangle.dashed"
-    case .captureActiveWindow: return "macwindow.on.rectangle"
-    case .scrollingCapture: return "arrow.up.and.down"
+    case .captureApplication: return "macwindow.on.rectangle"
+    case .captureFullscreen: return "display"
+    case .captureActiveWindow: return "macwindow"
+    case .scrollingCapture: return "arrow.down"
     case .captureOCR: return "text.viewfinder"
-    case .captureTranslate: return "translate"
+    case .captureTranslate: return "character.bubble"
     case .captureSmartElement: return "dot.viewfinder"
     case .captureObjectCutout: return "person.crop.rectangle"
     case .captureDelayed: return "timer"
-    case .captureDelayedFullscreen: return "display"
+    case .captureDelayedFullscreen: return "clock.arrow.2.circlepath"
     case .screenMemory: return "rectangle.stack"
     case .automations: return "bolt"
-    case .recordScreen: return "record.circle"
+    case .recordScreen: return "video"
     case .recordApplication: return "square.on.square"
-    case .openAnnotate: return "pencil.and.outline"
+    case .openAnnotate: return "pencil"
     case .combineImages: return "rectangle.3.group"
     case .pickColor: return "eyedropper"
     case .measureScreen: return "ruler"
@@ -130,6 +135,52 @@ enum MenuBarItemKind: String, CaseIterable {
     case .cloudUploads: return "icloud.and.arrow.up"
     case .openHistory: return "clock.arrow.circlepath"
     case .shortcutList: return "list.bullet.rectangle"
+    case .restartOnboarding: return "arrow.counterclockwise.circle"
+    case .manageAutomations: return "gearshape.2"
+    case .reportProblem: return "bubble.left.and.bubble.right"
+    }
+  }
+
+  @MainActor
+  var shortcutText: String? {
+    let shortcutManager = KeyboardShortcutManager.shared
+    guard let kind = shortcutKind,
+          shortcutManager.isShortcutEnabled(for: kind),
+          let config = shortcutManager.shortcut(for: kind) else { return nil }
+
+    // NSMenu orders modifiers ⌃⌥⇧⌘ with no spacing.
+    let parts = config.displayParts
+    let modifierOrder = ["⌃", "⌥", "⇧", "⌘", "fn"]
+    let modifiers = modifierOrder.filter { parts.contains($0) }
+    let keys = parts.filter { !modifierOrder.contains($0) }
+    return (modifiers + keys).joined()
+  }
+
+  var shortcutKind: GlobalShortcutKind? {
+    switch self {
+    case .allInOne: return .allInOne
+    case .captureArea: return .area
+    case .captureAreaAnnotate: return .areaAnnotate
+    case .captureFullscreen: return .fullscreen
+    case .captureActiveWindow: return .activeWindow
+    case .scrollingCapture: return .scrollingCapture
+    case .captureOCR: return .ocr
+    case .captureTranslate: return .translate
+    case .captureSmartElement: return .smartElement
+    case .captureObjectCutout: return .objectCutout
+    case .captureDelayed: return .delayedCapture
+    case .captureDelayedFullscreen: return .delayedFullscreen
+    case .recordScreen: return .recording
+    case .openAnnotate: return .annotate
+    case .pickColor: return .pickColor
+    case .measureScreen: return .measureScreen
+    case .editVideo: return .videoEditor
+    case .cloudUploads: return .cloudUploads
+    case .openHistory: return .history
+    case .shortcutList: return .shortcutList
+    case .screenMemory, .captureApplication, .recordApplication, .combineImages, .automations,
+         .restartOnboarding, .manageAutomations, .reportProblem:
+      return nil
     }
   }
 

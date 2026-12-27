@@ -46,7 +46,7 @@ step and grant access later from Settings -> Advanced.
 The TOML file covers portable app preferences:
 
 - General settings: language, appearance, sounds, URL scheme integration, `ch93shot` command line access (`cli_enabled`, default `true`), show menu bar icon, login item, export folder path.
-- Menu bar customization: icon style, item order, hidden items, and the macOS 27 "Show icons in menus" opt-in (`[menu_bar] show_item_icons`, default `false`; ignored on earlier macOS versions, which always show menu icons). The custom icon PNG file itself is not portable — `icon_style = "custom"` falls back to `default` on a Mac without a locally imported custom icon.
+- Menu bar settings include icon style, command order, visibility, dividers, and custom names. `show_item_icons` defaults to true. The custom icon PNG stays on the Mac where it was imported. Use `dividers_before = []` for a flat order. Omitting this key with `item_order` preserves the group order used before 2.4.2. The optional `[menu_bar.titles]` table maps command IDs to names. An empty table restores the localized names.
 - Capture settings: naming templates, screenshot format (`[capture.screenshot] format`: `"png"`, `"jpeg"`, `"webp"`, `"heic"`, or `"avif"`; importing `"avif"` on a macOS without an AVIF encoder keeps the value but warns, and captures save as PNG there), clipboard content for copied images (`[capture.screenshot] clipboard_content`: `"image_and_file"` (default) or `"image_only"`, which drops the file reference for Citrix/RDP/terminal paste targets), cursor/app inclusion, freeze area, Delayed Capture countdown (`[capture.screenshot] delayed_capture_seconds`: `3`, `5`, or `10`, default `3`; shared by delayed area and delayed fullscreen), show selection area overlay, magnifier preferences (`[capture.screenshot] reverse_magnifier_zoom_direction`, `show_magnifier_by_default`, `show_magnifier_color_panel`, `magnifier_size`: `"small"`, `"medium"`, or `"large"`, default `"medium"`), window shadow in Application Capture (`[capture.screenshot] include_window_shadow`, default `true`), scrolling hints, OCR notification (`[capture.ocr] success_notification`, default `true`), OCR provider selection (`[capture.ocr] selected_model`: `"builtin"` or `"custom:<uuid>"`), and custom OCR endpoint metadata (`[capture.ocr] custom_models`: JSON array, API keys excluded), object cutout auto-crop.
 - Set `save`, `ask_save_as`, `quick_access`, and `copy_file` under `[capture.after.screenshot]` or `[capture.after.recording]`. Screenshots can use `open_annotate` and `pin`. Recordings can use `open_video_editor`. If both save choices are enabled on import, `ask_save_as` wins. Configure automatic uploads separately in the app.
 - Recording settings: format, quality, FPS, audio, microphone device id, cursor, click highlights, keystroke overlay, live annotation shortcuts, video editor zoom transition duration.
@@ -228,9 +228,13 @@ channel = "stable" # "stable" | "beta" — invalid values are rejected on import
 
 [menu_bar]
 icon_style = "default" # "default" | "cameraViewfinder" | "cameraFill" | "scissors" | "photoOnRectangle" | "custom"
-show_item_icons = false # macOS 27+: show icons next to CH93Shot menu items
-item_order = ["captureArea", "captureAreaAnnotate", "captureApplication", "captureFullscreen", "captureActiveWindow", "scrollingCapture", "captureOCR", "captureSmartElement", "captureObjectCutout", "recordScreen", "recordApplication", "openAnnotate", "combineImages", "editVideo", "cloudUploads", "openHistory", "shortcutList"]
-hidden_items = []
+show_item_icons = true # Show SF Symbols on macOS 27 and later
+item_order = ["allInOne", "captureArea", "captureAreaAnnotate", "captureApplication", "captureFullscreen", "captureActiveWindow", "scrollingCapture", "captureOCR", "captureTranslate", "captureSmartElement", "captureObjectCutout", "captureDelayed", "captureDelayedFullscreen", "screenMemory", "automations", "recordScreen", "recordApplication", "openAnnotate", "combineImages", "pickColor", "measureScreen", "editVideo", "cloudUploads", "openHistory", "shortcutList", "restartOnboarding", "manageAutomations", "reportProblem"]
+hidden_items = ["manageAutomations", "reportProblem"]
+dividers_before = ["recordScreen", "openAnnotate", "restartOnboarding"]
+
+[menu_bar.titles]
+# captureArea = "Screenshot"
 
 [capture]
 hide_desktop_icons = false

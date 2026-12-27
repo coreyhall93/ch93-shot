@@ -4121,25 +4121,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Please set up your cloud credentials in Preferences -> Cloud before uploading."
+            "value": "Please set up your cloud credentials in Settings → Cloud before uploading."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configure sus credenciales de nube en Preferencias -> Nube antes de cargar."
+            "value": "Configure sus credenciales de nube en Ajustes -> Nube antes de cargar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veuillez configurer vos informations d'identification cloud dans Préférences -> Cloud avant le téléchargement."
+            "value": "Veuillez configurer vos informations d'identification cloud dans Réglages -> Cloud avant le téléchargement."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הגדר את פרטי הענן שלך בהעדפות ← ענן לפני ההעלאה."
+            "value": "הגדר את פרטי הענן שלך בהגדרות ← ענן לפני ההעלאה."
           }
         },
         "ja": {
@@ -4151,7 +4151,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "업로드하기 전에 환경설정 -> 클라우드에서 클라우드 자격 증명을 설정하세요."
+            "value": "업로드하기 전에 설정 -> 클라우드에서 클라우드 자격 증명을 설정하세요."
           }
         },
         "ru": {

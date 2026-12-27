@@ -8,15 +8,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension UTType {
-  static let menuBarItemReorder = UTType("com.ch93shot.menu-bar-reorder") ?? .text
-}
-
 struct MenuBarSettingsView: View {
   @ObservedObject private var store = MenuBarCustomizationStore.shared
-  @State private var draggedItem: MenuBarItemKind?
-  @State private var activeDragID: UUID?
-  @StateObject private var dragEndMonitor = PreferencesDragEndMouseUpMonitor()
+  @State private var editingIcon = false
   @State private var iconRefreshID = UUID()
   @State private var showImportError = false
   @State private var isCustomDropTargeted = false
@@ -24,46 +18,41 @@ struct MenuBarSettingsView: View {
   private let iconRenderer = MenuBarIconRenderer.shared
 
   var body: some View {
-    Form {
-      Section {
-        MenuBarSettingsPreview(store: store)
-          .id(iconRefreshID)
-          .padding(.vertical, 4)
+    VStack(spacing: 0) {
+      Picker(L10n.Preferences.menuBarTab, selection: $editingIcon) {
+        Text(L10n.PreferencesMenuBar.items).tag(false)
+        Text(L10n.PreferencesMenuBar.iconSection).tag(true)
       }
+      .labelsHidden()
+      .pickerStyle(.segmented)
+      .fixedSize()
+      .padding(.top, 12)
 
-      iconSection
-
-      ForEach(MenuBarItemGroup.allCases, id: \.self) { group in
-        itemGroupSection(group)
-      }
-
-      Section {
-        HStack {
-          Spacer()
-          Button(L10n.PreferencesMenuBar.resetButton) {
-            store.resetToDefaults()
-            iconRefreshID = UUID()
+      if editingIcon {
+        Form {
+          Section {
+            MenuBarSettingsPreview(store: store)
+              .id(iconRefreshID)
+              .padding(.vertical, 4)
           }
-          .buttonStyle(.bordered)
-          .controlSize(.regular)
+          iconSection
+          Section {
+            Button(L10n.PreferencesMenuBar.resetButton) {
+              store.setIconStyle(.default)
+              store.setShowItemIcons(true)
+              iconRefreshID = UUID()
+            }
+          }
         }
-      } footer: {
-        Text(L10n.PreferencesMenuBar.itemsDescription)
+        .formStyle(.grouped)
+      } else {
+        MenuBarCommandEditor(store: store)
       }
     }
-    .formStyle(.grouped)
-    .onAppear {
-      // Authoritative drag-end signal: leftMouseUp always fires on the main thread at the
-      // end of every drag, even when SwiftUI replaces a row's drop delegate mid-reorder.
-      // One monitor for the whole page (not per group section) so none can be orphaned.
-      let dragged = $draggedItem
-      let active = $activeDragID
-      dragEndMonitor.start {
-        if dragged.wrappedValue != nil { dragged.wrappedValue = nil }
-        if active.wrappedValue != nil { active.wrappedValue = nil }
-      }
+    .onReceive(PreferencesNavigationState.shared.$revealRequest) { request in
+      if request?.pane == "menuItems" { editingIcon = false }
+      if request?.pane == "menuIcon" { editingIcon = true }
     }
-    .onDisappear { dragEndMonitor.stop() }
     .alert(L10n.PreferencesMenuBar.importFailedTitle, isPresented: $showImportError) {
       Button(L10n.Common.ok, role: .cancel) {}
     } message: {
@@ -204,41 +193,6 @@ struct MenuBarSettingsView: View {
     }
   }
 
-  // MARK: - Item Group Sections
-
-  private func itemGroupSection(_ group: MenuBarItemGroup) -> some View {
-    Section(itemGroupTitle(group)) {
-      VStack(spacing: 0) {
-        ForEach(Array(store.orderedItems(for: group).enumerated()), id: \.element.rawValue) { index, item in
-          MenuBarItemRow(
-            item: item,
-            index: index,
-            group: group,
-            store: store,
-            isVisible: Binding(
-              get: { !store.isHidden(item) },
-              set: { store.setHidden(item, hidden: !$0) }
-            ),
-            draggedItem: $draggedItem,
-            activeDragID: $activeDragID
-          )
-
-          if index < store.orderedItems(for: group).count - 1 {
-            Divider()
-          }
-        }
-      }
-      .padding(.vertical, 4)
-    }
-  }
-
-  private func itemGroupTitle(_ group: MenuBarItemGroup) -> String {
-    switch group {
-    case .capture: return L10n.PreferencesMenuBar.captureSection
-    case .recording: return L10n.PreferencesMenuBar.recordingSection
-    case .tools: return L10n.PreferencesMenuBar.toolsSection
-    }
-  }
 }
 
 // MARK: - Icon Tile
@@ -348,133 +302,6 @@ private struct MenuBarIconTile: View {
       .foregroundStyle(.white, Color.accentColor)
       .background(Circle().fill(Color.accentColor))
       .offset(x: 5, y: 5)
-  }
-}
-
-// MARK: - Item Row
-
-private struct MenuBarItemRow: View {
-  let item: MenuBarItemKind
-  let index: Int
-  let group: MenuBarItemGroup
-  let store: MenuBarCustomizationStore
-  @Binding var isVisible: Bool
-  @Binding var draggedItem: MenuBarItemKind?
-  @Binding var activeDragID: UUID?
-  @State private var isHandleHovered = false
-
-  var body: some View {
-    HStack(spacing: 10) {
-      // Drag handle — reorder within the group only
-      Image(systemName: "line.3.horizontal")
-        .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(isHandleHovered ? .secondary : .quaternary)
-        .frame(width: 14)
-        .contentShape(Rectangle().inset(by: -4))
-        .onHover { isHandleHovered = $0 }
-        .onDrag {
-          let dragID = UUID()
-          self.activeDragID = dragID
-          self.draggedItem = item
-
-          let provider = MenuBarDragTrackingItemProvider()
-          if let data = item.rawValue.data(using: .utf8) {
-            provider.registerDataRepresentation(
-              forTypeIdentifier: UTType.menuBarItemReorder.identifier,
-              visibility: .all
-            ) { completion in
-              completion(data, nil)
-              return nil
-            }
-          }
-
-          provider.onDeinit = { [dragID] in
-            Task { @MainActor in
-              if self.activeDragID == dragID {
-                self.activeDragID = nil
-                self.draggedItem = nil
-              }
-            }
-          }
-          return provider
-        } preview: {
-          // No visual ghost — handle-drag is a reorder-only gesture.
-          Color.clear.frame(width: 1, height: 1)
-        }
-
-      Image(systemName: item.systemImage)
-        .font(.system(size: 14, weight: .semibold))
-        .foregroundStyle(.secondary)
-        .frame(width: 18)
-
-      Text(item.settingsTitle)
-        .lineLimit(1)
-
-      Spacer()
-
-      Toggle("", isOn: $isVisible)
-        .labelsHidden()
-    }
-    .padding(.horizontal, 10)
-    .padding(.vertical, 8)
-    .opacity(isVisible ? 1.0 : 0.6)
-    .background(draggedItem == item ? Color(NSColor.selectedControlColor).opacity(0.15) : Color.clear)
-    .onDrop(of: [UTType.menuBarItemReorder], delegate: MenuBarReorderDropDelegate(
-      targetItem: item,
-      targetIndex: index,
-      group: group,
-      store: store,
-      draggedItem: $draggedItem
-    ))
-  }
-}
-
-private struct MenuBarReorderDropDelegate: DropDelegate {
-  let targetItem: MenuBarItemKind
-  let targetIndex: Int
-  let group: MenuBarItemGroup
-  let store: MenuBarCustomizationStore
-  @Binding var draggedItem: MenuBarItemKind?
-
-  func validateDrop(info: DropInfo) -> Bool {
-    draggedItem != nil
-  }
-
-  func dropEntered(info: DropInfo) {
-    guard let sourceItem = draggedItem,
-          sourceItem != targetItem else { return }
-
-    let groupItems = store.orderedItems(for: group)
-    guard let sourceIndex = groupItems.firstIndex(of: sourceItem) else { return }
-
-    if sourceIndex != targetIndex {
-      withAnimation(.default) {
-        store.moveItem(
-          from: IndexSet(integer: sourceIndex),
-          to: targetIndex > sourceIndex ? targetIndex + 1 : targetIndex,
-          in: group
-        )
-      }
-    }
-  }
-
-  func performDrop(info: DropInfo) -> Bool {
-    // Belt-and-suspenders: also reset here for cases where the monitor fires late.
-    Task { @MainActor in
-      draggedItem = nil
-    }
-    return true
-  }
-
-  func dropUpdated(info: DropInfo) -> DropProposal? {
-    DropProposal(operation: .move)
-  }
-}
-
-private final class MenuBarDragTrackingItemProvider: NSItemProvider {
-  var onDeinit: (() -> Void)?
-  deinit {
-    onDeinit?()
   }
 }
 

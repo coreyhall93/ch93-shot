@@ -374,67 +374,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Präferenzen..."
+            "value": "Einstellungen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferences..."
+            "value": "Settings…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferencias..."
+            "value": "Ajustes…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Préférences..."
+            "value": "Réglages…"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "העדפות..."
+            "value": "הגדרות…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定..."
+            "value": "設定…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "환경설정..."
+            "value": "설정…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Настройки"
+            "value": "Настройки…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt..."
+            "value": "Cài đặt…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "偏好设置..."
+            "value": "设置…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "偏好設置..."
+            "value": "設定…"
           }
         }
       }

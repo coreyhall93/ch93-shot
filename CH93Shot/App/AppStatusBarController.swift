@@ -501,14 +501,16 @@ final class AppStatusBarController: ObservableObject {
   // MARK: - Menu Building
 
   private func buildMenu() {
-    menu = NSMenu()
-    menu?.autoenablesItems = false
-
-    guard let viewModel = viewModel else {
-      DiagnosticLogger.shared.log(.warning, .ui, "Status bar menu requested before view model setup")
+    guard let viewModel else {
+      menu = nil
       return
     }
-    let shortcutManager = KeyboardShortcutManager.shared
+    menu = makeStatusMenu(hasPermission: viewModel.hasPermission, layout: menuBarCustomizationStore)
+  }
+
+  func makeStatusMenu(hasPermission: Bool, layout: MenuBarCustomizationStore) -> NSMenu {
+    let menu = NSMenu()
+    menu.autoenablesItems = false
 
     // Recording status indicator (when recording)
     if recorder.state == .recording || recorder.state == .paused {
@@ -520,7 +522,7 @@ final class AppStatusBarController: ObservableObject {
       stopItem.target = self
       stopItem.image = MenuBarItemImage.symbol("stop.fill")
       stopItem.isEnabled = true
-      menu?.addItem(stopItem)
+      menu.addItem(stopItem)
 
       let pauseResumeItem = NSMenuItem(
         title: recorder.isPaused ? L10n.RecordingToolbar.resumeRecording : L10n.RecordingToolbar.pauseRecording,
@@ -530,32 +532,31 @@ final class AppStatusBarController: ObservableObject {
       pauseResumeItem.target = self
       pauseResumeItem.image = MenuBarItemImage.symbol(recorder.isPaused ? "play.fill" : "pause.fill")
       pauseResumeItem.isEnabled = recorder.state == .recording || recorder.state == .paused
-      menu?.addItem(pauseResumeItem)
+      menu.addItem(pauseResumeItem)
 
-      menu?.addItem(NSMenuItem.separator())
+      menu.addItem(NSMenuItem.separator())
     }
 
-    // Customizable groups (Capture → Recording → Tools): user-ordered, hidden
-    // items filtered out, separators only between non-empty groups.
-    for group in MenuBarItemGroup.allCases {
-      let groupItems = menuBarCustomizationStore.orderedVisibleItems(for: group)
-        .filter { $0 != .automations || !AutomationStore.shared.automations(for: .menuBar).isEmpty }
-        .map { makeMenuItem(for: $0, viewModel: viewModel, shortcutManager: shortcutManager) }
-      guard !groupItems.isEmpty else { continue }
-      for item in groupItems {
-        menu?.addItem(item)
+    let sections = layout.sections(
+      hasAutomations: !AutomationStore.shared.automations(for: .menuBar).isEmpty
+    )
+    for section in sections {
+      for kind in section {
+        let item = makeMenuItem(for: kind, title: layout.title(for: kind), hasPermission: hasPermission)
+        item.image = MenuBarItemImage.symbol(kind.systemImage)
+        menu.addItem(item)
         if item.action == #selector(openHistoryAction), QuickAccessManager.shared.canRestoreLastClosed {
           let restore = NSMenuItem(title: L10n.Menu.reopenLastClosed, action: #selector(restoreLastClosedAction), keyEquivalent: "")
           restore.image = MenuBarItemImage.symbol("arrow.uturn.backward")
           restore.target = self
-          menu?.addItem(restore)
+          menu.addItem(restore)
         }
       }
-      menu?.addItem(NSMenuItem.separator())
+      menu.addItem(NSMenuItem.separator())
     }
 
     // Permission (if not granted)
-    if !viewModel.hasPermission {
+    if !hasPermission {
       let permissionItem = NSMenuItem(
         title: L10n.Menu.grantPermission,
         action: #selector(grantPermissionAction),
@@ -564,8 +565,8 @@ final class AppStatusBarController: ObservableObject {
       permissionItem.target = self
       permissionItem.image = MenuBarItemImage.symbol("lock.shield")
       permissionItem.isEnabled = true
-      menu?.addItem(permissionItem)
-      menu?.addItem(NSMenuItem.separator())
+      menu.addItem(permissionItem)
+      menu.addItem(NSMenuItem.separator())
     }
 
     // What's New
@@ -578,10 +579,18 @@ final class AppStatusBarController: ObservableObject {
       whatsNewItem.target = self
       whatsNewItem.image = MenuBarItemImage.symbol("sparkles")
       whatsNewItem.isEnabled = true
-      menu?.addItem(whatsNewItem)
+      menu.addItem(whatsNewItem)
     }
 
-    // Preferences
+    let customize = NSMenuItem(
+      title: L10n.PreferencesMenuBar.customize,
+      action: #selector(customizeMenuAction),
+      keyEquivalent: ""
+    )
+    customize.target = self
+    customize.image = MenuBarItemImage.symbol("slider.horizontal.3")
+    menu.addItem(customize)
+
     let prefsItem = NSMenuItem(
       title: L10n.Menu.preferences,
       action: #selector(openPreferencesAction),
@@ -591,20 +600,9 @@ final class AppStatusBarController: ObservableObject {
     prefsItem.target = self
     prefsItem.image = MenuBarItemImage.symbol("gear")
     prefsItem.isEnabled = true
-    menu?.addItem(prefsItem)
+    menu.addItem(prefsItem)
 
-    // Replay onboarding — keep this as the last action before the final separator/Quit item.
-    let replayOnboardingItem = NSMenuItem(
-      title: L10n.PreferencesGeneral.restartOnboardingTitle,
-      action: #selector(replayOnboardingAction),
-      keyEquivalent: ""
-    )
-    replayOnboardingItem.target = self
-    replayOnboardingItem.image = MenuBarItemImage.symbol("arrow.counterclockwise.circle")
-    replayOnboardingItem.isEnabled = true
-    menu?.addItem(replayOnboardingItem)
-
-    menu?.addItem(NSMenuItem.separator())
+    menu.addItem(NSMenuItem.separator())
 
     // Quit
     let quitItem = NSMenuItem(
@@ -616,325 +614,81 @@ final class AppStatusBarController: ObservableObject {
     quitItem.target = self
     quitItem.image = MenuBarItemImage.symbol("power")
     quitItem.isEnabled = true
-    menu?.addItem(quitItem)
+    menu.addItem(quitItem)
 
-    MenuBarItemImage.enableIcons(in: menu)
+    MenuBarItemImage.enableIcons(in: menu, enabled: layout.showItemIcons)
+    return menu
   }
 
   // MARK: - Menu Item Factory
 
-  /// Builds a configured menu entry for a customizable item. Titles, icons,
-  /// actions, shortcuts, and enabled states are identical to the original
-  /// fixed menu regardless of user ordering or visibility.
-  private func makeMenuItem(
-    for kind: MenuBarItemKind,
-    viewModel: ScreenCaptureViewModel,
-    shortcutManager: KeyboardShortcutManager
-  ) -> NSMenuItem {
-    switch kind {
-    case .allInOne:
-      let item = NSMenuItem(
-        title: L10n.AllInOne.captureTitle,
-        action: #selector(captureAllInOneAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .allInOne, using: shortcutManager)
+  private func makeMenuItem(for kind: MenuBarItemKind, title: String, hasPermission: Bool) -> NSMenuItem {
+    let manager = KeyboardShortcutManager.shared
+    func command(_ action: Selector, enabled: Bool = true) -> NSMenuItem {
+      let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
       item.target = self
-      item.image = MenuBarItemImage.symbol("viewfinder")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureArea:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureArea,
-        action: #selector(captureAreaAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .area, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("crop")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureAreaAnnotate:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureAreaAnnotate,
-        action: #selector(captureAreaAnnotateAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .areaAnnotate, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("pencil.and.scribble")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureApplication:
-      let item = NSMenuItem(
-        title: L10n.PreferencesShortcuts.applicationCaptureTitle,
-        action: #selector(captureApplicationAction),
-        keyEquivalent: ""
-      )
-      configureOverlayMenuItem(
-        item,
-        base: L10n.PreferencesShortcuts.applicationCaptureTitle,
-        shortcut: CaptureOverlayShortcutSettings.applicationCaptureShortcut,
-        parentKind: .area,
-        using: shortcutManager
-      )
-      item.target = self
-      item.image = MenuBarItemImage.symbol("macwindow")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureFullscreen:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureFullscreen,
-        action: #selector(captureFullscreenAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .fullscreen, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("rectangle.dashed")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureDelayed:
-      let item = NSMenuItem(
-        title: L10n.Menu.delayedCapture(CaptureDelayOption.current().seconds),
-        action: #selector(captureDelayedAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .delayedCapture, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("timer")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureDelayedFullscreen:
-      let item = NSMenuItem(
-        title: L10n.Menu.delayedFullscreenCapture(CaptureDelayOption.current().seconds),
-        action: #selector(captureDelayedFullscreenAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .delayedFullscreen, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("display")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureActiveWindow:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureActiveWindow,
-        action: #selector(captureActiveWindowAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .activeWindow, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("macwindow.on.rectangle")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .scrollingCapture:
-      let item = NSMenuItem(
-        title: L10n.Actions.scrollingCapture,
-        action: #selector(captureScrollingAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .scrollingCapture, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("arrow.up.and.down")
-      item.isEnabled = viewModel.hasPermission && !ScrollingCaptureCoordinator.shared.isActive
-      return item
-
-    case .captureOCR:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureTextOCR,
-        action: #selector(captureOCRAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .ocr, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("text.viewfinder")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureTranslate:
-      let item = NSMenuItem(
-        title: L10n.Translate.actionTitle,
-        action: #selector(captureTranslateAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .translate, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("translate")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureSmartElement:
-      let item = NSMenuItem(
-        title: L10n.Actions.captureSmartElement,
-        action: #selector(captureSmartElementAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .smartElement, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("dot.viewfinder")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .captureObjectCutout:
-      let item = NSMenuItem(
-        title: GlobalShortcutKind.objectCutout.displayName,
-        action: #selector(captureObjectCutoutAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .objectCutout, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("person.crop.rectangle")
-      if #available(macOS 14.0, *) {
-        item.isEnabled = viewModel.hasPermission
-      } else {
-        item.isEnabled = false
+      item.isEnabled = enabled
+      if let shortcut = kind.shortcutKind {
+        applyConfiguredShortcut(item, for: shortcut, using: manager)
       }
       return item
+    }
 
-    case .recordScreen:
-      let item = NSMenuItem(
-        title: L10n.Menu.recordScreen,
-        action: #selector(recordScreenAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .recording, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("record.circle")
-      item.isEnabled = viewModel.hasPermission && !recorder.isActive
+    switch kind {
+    case .allInOne: return command(#selector(captureAllInOneAction), enabled: hasPermission)
+    case .captureArea: return command(#selector(captureAreaAction), enabled: hasPermission)
+    case .captureAreaAnnotate: return command(#selector(captureAreaAnnotateAction), enabled: hasPermission)
+    case .captureFullscreen: return command(#selector(captureFullscreenAction), enabled: hasPermission)
+    case .captureDelayed: return command(#selector(captureDelayedAction), enabled: hasPermission)
+    case .captureDelayedFullscreen: return command(#selector(captureDelayedFullscreenAction), enabled: hasPermission)
+    case .captureActiveWindow: return command(#selector(captureActiveWindowAction), enabled: hasPermission)
+    case .scrollingCapture:
+      return command(#selector(captureScrollingAction), enabled: hasPermission && !ScrollingCaptureCoordinator.shared.isActive)
+    case .captureOCR: return command(#selector(captureOCRAction), enabled: hasPermission)
+    case .captureTranslate: return command(#selector(captureTranslateAction), enabled: hasPermission)
+    case .captureSmartElement: return command(#selector(captureSmartElementAction), enabled: hasPermission)
+    case .captureObjectCutout:
+      let item = command(#selector(captureObjectCutoutAction), enabled: hasPermission)
+      if #unavailable(macOS 14.0) { item.isEnabled = false }
       return item
-
-    case .recordApplication:
-      let item = NSMenuItem(
-        title: L10n.PreferencesShortcuts.applicationRecordingTitle,
-        action: #selector(recordApplicationAction),
-        keyEquivalent: ""
+    case .captureApplication, .recordApplication:
+      let recording = kind == .recordApplication
+      let item = command(
+        recording ? #selector(recordApplicationAction) : #selector(captureApplicationAction),
+        enabled: hasPermission && (!recording || !recorder.isActive)
       )
       configureOverlayMenuItem(
         item,
-        base: L10n.PreferencesShortcuts.applicationRecordingTitle,
-        shortcut: CaptureOverlayShortcutSettings.recordingApplicationCaptureShortcut,
-        parentKind: .recording,
-        using: shortcutManager
+        base: title,
+        shortcut: recording
+          ? CaptureOverlayShortcutSettings.recordingApplicationCaptureShortcut
+          : CaptureOverlayShortcutSettings.applicationCaptureShortcut,
+        parentKind: recording ? .recording : .area,
+        using: manager
       )
-      item.target = self
-      item.image = MenuBarItemImage.symbol("square.on.square")
-      item.isEnabled = viewModel.hasPermission && !recorder.isActive
       return item
-
-    case .openAnnotate:
-      let item = NSMenuItem(
-        title: L10n.Actions.openAnnotate,
-        action: #selector(openAnnotateAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .annotate, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("pencil.and.outline")
-      item.isEnabled = true
-      return item
-
-    case .combineImages:
-      let item = NSMenuItem(
-        title: L10n.Combine.open,
-        action: #selector(openCombineImagesAction),
-        keyEquivalent: ""
-      )
-      item.target = self
-      item.image = MenuBarItemImage.symbol("rectangle.3.group")
-      item.isEnabled = true
-      return item
-
-    case .pickColor:
-      let item = NSMenuItem(
-        title: L10n.Actions.pickColor,
-        action: #selector(pickColorAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .pickColor, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("eyedropper")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .measureScreen:
-      let item = NSMenuItem(
-        title: L10n.Actions.measureScreen,
-        action: #selector(measureScreenAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .measureScreen, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("ruler")
-      item.isEnabled = viewModel.hasPermission
-      return item
-
-    case .editVideo:
-      let item = NSMenuItem(
-        title: L10n.Menu.editVideo,
-        action: #selector(editVideoAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .videoEditor, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("film")
-      item.isEnabled = true
-      return item
-
-    case .cloudUploads:
-      let item = NSMenuItem(
-        title: L10n.Actions.cloudUploads,
-        action: #selector(openCloudUploadsAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .cloudUploads, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("icloud.and.arrow.up")
-      item.isEnabled = CloudManager.shared.isConfigured
-      return item
-
-    case .openHistory:
-      let item = NSMenuItem(
-        title: L10n.Actions.openHistory,
-        action: #selector(openHistoryAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .history, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("clock.arrow.circlepath")
-      item.isEnabled = true
-      return item
-
-    case .shortcutList:
-      let item = NSMenuItem(
-        title: L10n.Menu.keyboardShortcuts,
-        action: #selector(showShortcutListAction),
-        keyEquivalent: ""
-      )
-      applyConfiguredShortcut(item, for: .shortcutList, using: shortcutManager)
-      item.target = self
-      item.image = MenuBarItemImage.symbol("list.bullet.rectangle")
-      item.isEnabled = true
-      return item
-
+    case .recordScreen: return command(#selector(recordScreenAction), enabled: hasPermission && !recorder.isActive)
+    case .openAnnotate: return command(#selector(openAnnotateAction))
+    case .combineImages: return command(#selector(openCombineImagesAction))
+    case .pickColor: return command(#selector(pickColorAction), enabled: hasPermission)
+    case .measureScreen: return command(#selector(measureScreenAction), enabled: hasPermission)
+    case .editVideo: return command(#selector(editVideoAction))
+    case .cloudUploads: return command(#selector(openCloudUploadsAction), enabled: CloudManager.shared.isConfigured)
+    case .openHistory: return command(#selector(openHistoryAction))
+    case .shortcutList: return command(#selector(showShortcutListAction))
+    case .restartOnboarding: return command(#selector(replayOnboardingAction))
+    case .manageAutomations: return command(#selector(openAutomationsSettingsAction))
+    case .reportProblem: return command(#selector(reportProblemAction))
     case .screenMemory:
-      return makeScreenMemoryMenuItem(viewModel: viewModel, shortcutManager: shortcutManager)
-
+      return makeScreenMemoryMenuItem(title: title, hasPermission: hasPermission, shortcutManager: manager)
     case .automations:
-      return makeAutomationsMenuItem(viewModel: viewModel)
+      return makeAutomationsMenuItem(title: title, hasPermission: hasPermission)
     }
   }
 
   /// "Automations" submenu: automations marked for the menu bar, then "Manage Automations…".
-  private func makeAutomationsMenuItem(viewModel: ScreenCaptureViewModel) -> NSMenuItem {
-    let item = NSMenuItem(title: L10n.Automations.menuTitle, action: nil, keyEquivalent: "")
-    item.image = MenuBarItemImage.symbol("bolt")
+  private func makeAutomationsMenuItem(title: String, hasPermission: Bool) -> NSMenuItem {
+    let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
     item.isEnabled = true
 
     let submenu = NSMenu()
@@ -952,7 +706,7 @@ final class AppStatusBarController: ObservableObject {
       entry.representedObject = automation.id
       entry.target = self
       entry.image = MenuBarItemImage.symbol(automation.symbol ?? automation.captureSpec?.mode.symbol ?? "bolt")
-      entry.isEnabled = viewModel.hasPermission
+      entry.isEnabled = hasPermission
       submenu.addItem(entry)
     }
     submenu.addItem(NSMenuItem.separator())
@@ -971,11 +725,11 @@ final class AppStatusBarController: ObservableObject {
 
   /// "Screen Memory" submenu: capture OCR text card or Quick Access pin, scrolling capture, and visibility toggle.
   private func makeScreenMemoryMenuItem(
-    viewModel: ScreenCaptureViewModel,
+    title: String,
+    hasPermission: Bool,
     shortcutManager: KeyboardShortcutManager
   ) -> NSMenuItem {
-    let item = NSMenuItem(title: L10n.ScreenMemory.title, action: nil, keyEquivalent: "")
-    item.image = MenuBarItemImage.symbol("rectangle.stack")
+    let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
     item.isEnabled = true
 
     let submenu = NSMenu()
@@ -989,7 +743,7 @@ final class AppStatusBarController: ObservableObject {
     applyConfiguredShortcut(captureItem, for: .screenMemory, using: shortcutManager)
     captureItem.target = self
     captureItem.image = MenuBarItemImage.symbol("viewfinder")
-    captureItem.isEnabled = viewModel.hasPermission
+    captureItem.isEnabled = hasPermission
     submenu.addItem(captureItem)
 
     let scrollingItem = NSMenuItem(
@@ -999,7 +753,7 @@ final class AppStatusBarController: ObservableObject {
     )
     scrollingItem.target = self
     scrollingItem.image = MenuBarItemImage.symbol("arrow.up.and.down")
-    scrollingItem.isEnabled = viewModel.hasPermission && !ScrollingCaptureCoordinator.shared.isActive
+    scrollingItem.isEnabled = hasPermission && !ScrollingCaptureCoordinator.shared.isActive
     submenu.addItem(scrollingItem)
 
     if ScreenMemoryCoordinator.shared.hasActiveCards {
@@ -1212,6 +966,11 @@ final class AppStatusBarController: ObservableObject {
     logMenuAction("reportProblem")
     CrashReportService.presentAlert()
     didDetectCrash = false
+  }
+
+  @objc private func customizeMenuAction() {
+    PreferencesNavigationState.shared.reveal(.customizeMenu)
+    openPreferencesWindow(tab: .menuBar)
   }
 
   @objc private func openPreferencesAction() {

@@ -41,8 +41,9 @@ Reference for the Settings window: tab structure, every section, and how prefere
 ### Menu Bar (`PreferencesMenuBarSettingsView.swift`)
 
 - **Menu Bar Icon**: label-less tile picker for the status item icon — bundled default, built-in SF Symbol alternates (`camera.viewfinder`, `camera.fill`, `scissors`, `photo.on.rectangle`), or a custom PNG. The custom slot is a dashed "+" add tile: click opens an `NSOpenPanel`, or drop a PNG onto it; the file is validated, copied to `Application Support/CH93Shot/MenuBarIcon/custom.png`, alpha-bounds normalized, and rendered as a monochrome template. Replace/Remove controls appear while custom is selected. Backed by `MenuBarIconStyle` + `MenuBarIconRenderer` (`menuBar.iconStyle`).
-- **Capture / Recording / Tools**: per-item visibility toggles and drag-to-reorder within each section, backed by `MenuBarCustomizationStore` (`menuBar.itemOrder`, `menuBar.hiddenItems`). Hidden features remain available via keyboard shortcuts and the `ch93shot://` URL scheme; group order and separators are fixed (separators render only between non-empty groups).
-- **Reset to Defaults** restores order, visibility, and the bundled icon.
+- **Menu Items** opens directly from **Customize Menu…**. Drag commands across sections, use the arrow buttons or ⌥↑ and ⌥↓, and toggle **Divider Above** on a selected row. **Sort by Name** puts the current names in one alphabetical list and clears dividers.
+- Double-click a row or press ⌘E to rename a command. A blank name or Reset restores its localized title. Delete or **Remove** hides a command without changing its shortcut. **Add Item** restores hidden commands after the selection and also offers **Manage Automations** and **Report a Problem**. The Automations submenu appears when at least one automation is assigned to the menu bar.
+- **Reset to Defaults** on Menu Items restores names, order, dividers, and visibility. The separate icon reset restores the standard status icon and enables menu SF Symbols. On macOS 27 and later, **Menu Bar Icon → Show icons in menus** can hide the symbols.
 
 ### Capture (`PreferencesCaptureSettingsView.swift`)
 

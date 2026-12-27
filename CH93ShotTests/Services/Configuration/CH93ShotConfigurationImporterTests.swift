@@ -652,6 +652,8 @@ final class CH93ShotConfigurationImporterTests: XCTestCase {
     let defaults = UserDefaultsFactory.make()
     let store = MenuBarCustomizationStore.shared
     let originalOrder = store.itemOrder
+    let originalDividers = store.dividers
+    let originalTitles = Dictionary(uniqueKeysWithValues: store.titles.map { ($0.key.rawValue, $0.value) })
     let originalHidden = store.hiddenItems
     let originalStyle = store.iconStyle
     defer {
@@ -659,7 +661,9 @@ final class CH93ShotConfigurationImporterTests: XCTestCase {
         order: originalOrder,
         hiddenItems: originalHidden,
         iconStyle: originalStyle,
-        showItemIcons: nil
+        showItemIcons: nil,
+        titles: originalTitles,
+        dividers: originalDividers
       )
     }
     let source = """
@@ -669,15 +673,24 @@ final class CH93ShotConfigurationImporterTests: XCTestCase {
     icon_style = "cameraFill"
     item_order = ["shortcutList", "captureOCR"]
     hidden_items = ["openHistory"]
+    dividers_before = ["captureOCR"]
+    [menu_bar.titles]
+    captureOCR = "Read this"
     """
 
     let result = CH93ShotConfigurationImporter.importTOML(source, defaults: defaults)
 
     XCTAssertFalse(result.hasErrors)
     XCTAssertEqual(store.iconStyle, .cameraFill)
-    XCTAssertEqual(store.orderedItems(for: .tools).first, .shortcutList)
-    XCTAssertEqual(store.orderedItems(for: .capture).first, .captureOCR)
-    XCTAssertTrue(store.isHidden(.openHistory))
+    XCTAssertEqual(Array(store.itemOrder.prefix(2)), [.shortcutList, .captureOCR])
+    XCTAssertTrue(store.hiddenItems.contains(.openHistory))
+    XCTAssertEqual(store.dividers, [.captureOCR])
+    XCTAssertEqual(store.title(for: .captureOCR), "Read this")
+    store.rename(.captureOCR, to: #"Read "this" #1"#)
+    let exported = CH93ShotConfigurationExporter.exportTOML(defaults: defaults)
+    let document = try? SimpleTOMLParser.parse(exported)
+    XCTAssertEqual(document?.value(at: "menu_bar", "titles", "captureOCR")?.stringValue, #"Read "this" #1"#)
+    XCTAssertEqual(document?.value(at: "menu_bar", "dividers_before")?.stringArrayValue, ["captureOCR"])
   }
 
   func testImportRejectsInvalidMenuBarIconStyle() {

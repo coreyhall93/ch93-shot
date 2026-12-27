@@ -2,12 +2,12 @@
 //  MenuBarItemImage.swift
 //  CH93Shot
 //
-//  SF Symbol images for menu entries, plus the opt-in that keeps them on screen.
+//  SF Symbol images for menu entries, plus the visibility setting that keeps them on screen.
 //
 
 import AppKit
 
-/// Hands menus plain SF Symbols and, when the user opts in, applies Apple's documented
+/// Hands menus plain SF Symbols and, when icons are enabled, applies Apple's documented
 /// visibility opt-out to every image-bearing row.
 ///
 /// macOS 27 hides menu item images by default (radars 170477566 and 179374305), and the
@@ -27,18 +27,18 @@ enum MenuBarItemImage {
   }
 
   /// Marks every image-bearing entry of a menu, including submenus, to stay visible —
-  /// but only while the user has opted in. With the setting off the rows keep
+  /// but only while icons are enabled. With the setting off the rows keep
   /// `.automatic`, so AppKit's macOS 27 default applies unchanged.
   ///
   /// `NSMenu` has no menu-wide switch, so the property is set per item. Separators and
   /// imageless entries are skipped: they render the same either way.
-  static func enableIcons(in menu: NSMenu?) {
-    guard MenuBarCustomizationStore.shared.showItemIcons else { return }
+  static func enableIcons(in menu: NSMenu?, enabled: Bool) {
+    guard enabled else { return }
     for item in menu?.items ?? [] {
       if !item.isSeparatorItem, item.image != nil {
         item.preferImageVisible()
       }
-      enableIcons(in: item.submenu)
+      enableIcons(in: item.submenu, enabled: true)
     }
   }
 }

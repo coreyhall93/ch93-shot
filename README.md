@@ -19,6 +19,10 @@ Grant screen recording access when macOS asks. Enable the microphone or camera o
 2. In **Settings → Capture → General**, choose separate actions for screenshots and recordings. You can pin screenshots, open the video editor after recording, or choose where to save.
 3. Closed a card by mistake? Choose **Reopen Last Closed Capture** from the menu bar while the file is available, or open History with **⇧⌘H**.
 
+## Customize the menu
+
+Choose **Customize Menu…** from the CH93 Shot menu or open **Settings → Menu Bar → Menu Items**. Drag a command anywhere, double-click to rename it, or select it and press **⌥↑** or **⌥↓** to move it. **Remove** hides a command and leaves its shortcut working. **Add Item** inserts a command after the selected row. Use **Divider Above** to group commands, or **Sort by Name** for one alphabetical list.
+
 ## Share with Cloudup
 
 Select **Settings → Cloud → Cloudup**, connect your account, and choose your preferred link style. Test with a nonsensitive image. To hide private information, leave automatic uploads off, redact the image in Annotate, and press **⌘U** to upload the edited copy.

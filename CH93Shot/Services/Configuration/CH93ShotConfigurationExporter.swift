@@ -61,7 +61,12 @@ enum CH93ShotConfigurationExporter {
     writer.value("icon_style", store.iconStyle.rawValue)
     writer.value("show_item_icons", store.showItemIcons)
     writer.stringArray("item_order", store.itemOrder.map(\.rawValue))
+    writer.stringArray("dividers_before", store.dividers.map(\.rawValue).sorted())
     writer.stringArray("hidden_items", store.hiddenItems.map(\.rawValue).sorted())
+    writer.section("menu_bar.titles")
+    for item in MenuBarItemKind.allCases {
+      if let title = store.titles[item] { writer.value(item.rawValue, title) }
+    }
   }
 
   private static func writeCapture(_ writer: inout SimpleTOMLWriter, defaults: UserDefaults) {

@@ -2025,25 +2025,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google Drive sign-in expired or was revoked. Reconnect Google Drive in Preferences -> Cloud."
+            "value": "Google Drive sign-in expired or was revoked. Reconnect Google Drive in Settings → Cloud."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El inicio de sesión de Google Drive caducó o se revocó. Vuelva a conectar Google Drive en Preferencias -> Nube."
+            "value": "El inicio de sesión de Google Drive caducó o se revocó. Vuelva a conectar Google Drive en Ajustes -> Nube."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion à Google Drive a expiré ou a été révoquée. Reconnectez Google Drive dans Préférences -> Cloud."
+            "value": "La connexion à Google Drive a expiré ou a été révoquée. Reconnectez Google Drive dans Réglages -> Cloud."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההתחברות ל־Google Drive פגה או בוטלה. חבר מחדש את Google Drive בהעדפות -> ענן."
+            "value": "ההתחברות ל־Google Drive פגה או בוטלה. חבר מחדש את Google Drive בהגדרות -> ענן."
           }
         },
         "ja": {
@@ -2055,7 +2055,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google Drive 로그인이 만료되었거나 취소되었습니다. 환경설정 -> 클라우드에서 Google Drive를 다시 연결하세요."
+            "value": "Google Drive 로그인이 만료되었거나 취소되었습니다. 설정 -> 클라우드에서 Google Drive를 다시 연결하세요."
           }
         },
         "ru": {
@@ -2073,7 +2073,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google Drive 登录已过期或已被撤销。请在偏好设置 -> 云端中重新连接 Google Drive。"
+            "value": "Google Drive 登录已过期或已被撤销。请在设置 -> 云端中重新连接 Google Drive。"
           }
         },
         "zh-Hant": {
@@ -2522,25 +2522,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud storage is not configured. Please set up your credentials in Preferences -> Cloud."
+            "value": "Cloud storage is not configured. Please set up your credentials in Settings → Cloud."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El almacenamiento en la nube no está configurado. Configure sus credenciales en Preferencias -> Nube."
+            "value": "El almacenamiento en la nube no está configurado. Configure sus credenciales en Ajustes -> Nube."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le stockage cloud n'est pas configuré. Veuillez configurer vos informations d'identification dans Préférences -> Cloud."
+            "value": "Le stockage cloud n'est pas configuré. Veuillez configurer vos informations d'identification dans Réglages -> Cloud."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אחסון הענן לא מוגדר. הגדר את הפרטים שלך בהעדפות ← ענן."
+            "value": "אחסון הענן לא מוגדר. הגדר את הפרטים שלך בהגדרות ← ענן."
           }
         },
         "ja": {
@@ -2552,7 +2552,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "클라우드 저장소가 구성되지 않았습니다. 환경설정 -> 클라우드에서 자격 증명을 설정하세요."
+            "value": "클라우드 저장소가 구성되지 않았습니다. 설정 -> 클라우드에서 자격 증명을 설정하세요."
           }
         },
         "ru": {

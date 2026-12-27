@@ -6758,25 +6758,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferences"
+            "value": "Settings"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferencias"
+            "value": "Ajustes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Préférences"
+            "value": "Réglages"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "העדפות"
+            "value": "הגדרות"
           }
         },
         "ja": {
@@ -6788,13 +6788,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "환경설정"
+            "value": "설정"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предпочтения"
+            "value": "Настройки"
           }
         },
         "vi": {

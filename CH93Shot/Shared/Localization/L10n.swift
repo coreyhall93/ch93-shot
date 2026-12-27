@@ -225,6 +225,51 @@ nonisolated enum L10n {
   }
 
   enum PreferencesMenuBar {
+    static let items = string(
+      "preferences-menubar.items",
+      defaultValue: "Menu Items",
+      comment: "Menu bar command editor tab"
+    )
+    static let customize = string(
+      "preferences-menubar.customize",
+      defaultValue: "Customize Menu…",
+      comment: "Menu bar editor, customize"
+    )
+    static let add = string(
+      "preferences-menubar.add",
+      defaultValue: "Add Item",
+      comment: "Menu bar editor, add"
+    )
+    static let rename = string(
+      "preferences-menubar.rename",
+      defaultValue: "Rename…",
+      comment: "Menu bar editor, rename"
+    )
+    static let sort = string(
+      "preferences-menubar.sort",
+      defaultValue: "Sort by Name",
+      comment: "Menu bar editor, sort"
+    )
+    static let up = string(
+      "preferences-menubar.up",
+      defaultValue: "Move Up",
+      comment: "Menu bar editor, up"
+    )
+    static let down = string(
+      "preferences-menubar.down",
+      defaultValue: "Move Down",
+      comment: "Menu bar editor, down"
+    )
+    static let divider = string(
+      "preferences-menubar.divider",
+      defaultValue: "Divider Above",
+      comment: "Menu bar editor, divider"
+    )
+    static let resetDescription = string(
+      "preferences-menubar.reset-description",
+      defaultValue: "Restore the original commands, names, and order? Your shortcuts will stay the same.",
+      comment: "Menu bar editor, reset-description"
+    )
     static let iconSection = string(
       "preferences-menubar.icon-section",
       defaultValue: "Menu Bar Icon",
@@ -242,7 +287,7 @@ nonisolated enum L10n {
     )
     static let showItemIconsDescription = string(
       "preferences-menubar.show-item-icons-description",
-      defaultValue: "macOS 27 hides icons in menus by default. Turn this on to show them again.",
+      defaultValue: "Show SF Symbols beside menu commands.",
       comment: "Menu Bar preferences explanation for the menu item icons toggle"
     )
     static let iconDefault = string(
@@ -297,7 +342,7 @@ nonisolated enum L10n {
     )
     static let itemsDescription = string(
       "preferences-menubar.items-description",
-      defaultValue: "Toggle items to show or hide them in the menu bar. Drag the handle to reorder within a section. Hidden features remain available via keyboard shortcuts.",
+      defaultValue: "Drag to reorder or use ⌥↑ and ⌥↓. Double-click to rename. Removing a command keeps its keyboard shortcut.",
       comment: "Menu Bar preferences menu items customization description"
     )
     static let resetButton = string(
@@ -837,7 +882,7 @@ nonisolated enum L10n {
     )
     static let preferences = string(
       "menu.preferences",
-      defaultValue: "Preferences...",
+      defaultValue: "Settings…",
       comment: "Status bar menu item title for opening preferences"
     )
     static let quitCH93Shot = string(
@@ -923,7 +968,7 @@ nonisolated enum L10n {
     )
     static let preferences = string(
       "common.preferences",
-      defaultValue: "Preferences",
+      defaultValue: "Settings",
       comment: "Generic label for preferences without an ellipsis"
     )
     static let width = string(
@@ -1520,7 +1565,7 @@ nonisolated enum L10n {
     )
     static let languagePreferencesHint = string(
       "onboarding.language.preferences-hint",
-      defaultValue: "You can change this anytime in Preferences -> General.",
+      defaultValue: "You can change this anytime in Settings → General.",
       comment: "Hint shown below the onboarding language picker"
     )
 
@@ -1708,7 +1753,7 @@ nonisolated enum L10n {
     )
     static let customizeHint = string(
       "onboarding.shortcuts.customize-hint",
-      defaultValue: "You can customize or turn off shortcuts anytime in Preferences → Shortcuts.",
+      defaultValue: "You can customize or turn off shortcuts anytime in Settings → Shortcuts.",
       comment: "Hint text below shortcut setup card"
     )
     static let noThanks = string(
@@ -1755,7 +1800,7 @@ nonisolated enum L10n {
     )
     static let skipDescription = string(
       "onboarding.skip.description",
-      defaultValue: "All remaining settings will use their defaults. You can always change them later in Preferences.",
+      defaultValue: "All remaining settings will use their defaults. You can always change them later in Settings.",
       comment: "Skip onboarding confirmation description"
     )
     static let skipShortcutDefaults = string(
@@ -1822,7 +1867,7 @@ nonisolated enum L10n {
     )
     static let openPreferences = string(
       "onboarding.completion.open-preferences",
-      defaultValue: "Open Preferences",
+      defaultValue: "Open Settings",
       comment: "Secondary action on onboarding completion screen"
     )
     static let getStarted = string(
@@ -2016,7 +2061,7 @@ nonisolated enum L10n {
     )
     static let stepShortcutsTip = string(
       "onboarding.step.shortcuts.tip",
-      defaultValue: "You can customize every shortcut anytime in Preferences → Shortcuts.",
+      defaultValue: "You can customize every shortcut anytime in Settings → Shortcuts.",
       comment: "Tip footer for Step 3 Shortcuts"
     )
     static let stepShortcutsPromptConflicts = string(
@@ -2304,7 +2349,7 @@ nonisolated enum L10n {
     )
     static let completionMenubarHubDetail = string(
       "onboarding.completion.menubar-hub-detail",
-      defaultValue: "Access recent captures, history, hotkeys, and preferences.",
+      defaultValue: "Access recent captures, history, hotkeys, and settings.",
       comment: "Detail for Menu Bar Hub capability card"
     )
     static let completionJoinDiscord = string(
@@ -5420,7 +5465,7 @@ nonisolated enum L10n {
   enum CloudOperation {
     static let notConfigured = string(
       "cloud-operation.not-configured",
-      defaultValue: "Cloud storage is not configured. Please set up your credentials in Preferences -> Cloud.",
+      defaultValue: "Cloud storage is not configured. Please set up your credentials in Settings → Cloud.",
       comment: "Error shown when a cloud operation is attempted without cloud configuration"
     )
     static let invalidCredentials = string(
@@ -5430,7 +5475,7 @@ nonisolated enum L10n {
     )
     static let googleDriveAuthExpired = string(
       "cloud-operation.google-drive-auth-expired",
-      defaultValue: "Google Drive sign-in expired or was revoked. Reconnect Google Drive in Preferences -> Cloud.",
+      defaultValue: "Google Drive sign-in expired or was revoked. Reconnect Google Drive in Settings → Cloud.",
       comment: "Error shown when Google rejects the saved Google Drive sign-in and the user must reconnect"
     )
     static let unverifiableUploadDestination = string(
@@ -6394,7 +6439,7 @@ nonisolated enum L10n {
     )
     static let cloudNotConfiguredMessage = string(
       "annotate.cloud-not-configured-message",
-      defaultValue: "Please set up your cloud credentials in Preferences -> Cloud before uploading.",
+      defaultValue: "Please set up your cloud credentials in Settings → Cloud before uploading.",
       comment: "Alert message shown when annotate cloud upload is unavailable because cloud is not configured"
     )
     static let moveSelection = string(

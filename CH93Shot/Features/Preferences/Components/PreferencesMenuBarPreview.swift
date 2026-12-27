@@ -12,10 +12,10 @@ import SwiftUI
 struct MenuBarSettingsPreview: View {
   @ObservedObject var store: MenuBarCustomizationStore
 
+  @ObservedObject private var automations = AutomationStore.shared
   @State private var hoveredRow: String?
 
   private let iconRenderer = MenuBarIconRenderer.shared
-  private let shortcutManager = KeyboardShortcutManager.shared
 
   private let previewHeight: CGFloat = 300
   private let menuBarHeight: CGFloat = 24
@@ -154,35 +154,25 @@ struct MenuBarSettingsPreview: View {
 
   private var menuContent: some View {
     VStack(alignment: .leading, spacing: 0) {
-      let groups = MenuBarItemGroup.allCases
-        .map { store.orderedVisibleItems(for: $0) }
-        .filter { !$0.isEmpty }
-
+      let groups = store.sections(hasAutomations: !automations.automations(for: .menuBar).isEmpty)
       ForEach(Array(groups.enumerated()), id: \.offset) { _, items in
         ForEach(items, id: \.rawValue) { item in
           menuRow(
             id: item.rawValue,
             symbol: item.systemImage,
-            title: menuTitle(for: item),
-            shortcut: shortcutText(for: item)
+            title: store.title(for: item),
+            shortcut: item.shortcutText
           )
         }
         menuSeparator
       }
 
+      menuRow(id: "customize", symbol: "slider.horizontal.3", title: L10n.PreferencesMenuBar.customize, shortcut: nil)
       menuRow(id: "preferences", symbol: "gear", title: L10n.Menu.preferences, shortcut: "⌘,")
-      menuRow(
-        id: "onboarding",
-        symbol: "arrow.counterclockwise.circle",
-        title: L10n.PreferencesGeneral.restartOnboardingTitle,
-        shortcut: nil
-      )
       menuSeparator
       menuRow(id: "quit", symbol: "power", title: L10n.Menu.quitCH93Shot, shortcut: "⌘Q")
     }
     .padding(5)
-    .animation(.easeInOut(duration: 0.18), value: store.itemOrder)
-    .animation(.easeInOut(duration: 0.18), value: store.hiddenItems)
   }
 
   private func menuRow(id: String, symbol: String, title: String, shortcut: String?) -> some View {
@@ -242,60 +232,6 @@ struct MenuBarSettingsPreview: View {
     return true
   }
 
-  // MARK: - Content Mapping
-
-  /// Mirrors the titles AppStatusBarController builds, including delay seconds.
-  private func menuTitle(for item: MenuBarItemKind) -> String {
-    switch item {
-    case .captureDelayed:
-      return L10n.Menu.delayedCapture(CaptureDelayOption.current().seconds)
-    case .captureDelayedFullscreen:
-      return L10n.Menu.delayedFullscreenCapture(CaptureDelayOption.current().seconds)
-    default:
-      return item.settingsTitle
-    }
-  }
-
-  private func shortcutText(for item: MenuBarItemKind) -> String? {
-    guard let kind = shortcutKind(for: item),
-          shortcutManager.isShortcutEnabled(for: kind),
-          let config = shortcutManager.shortcut(for: kind) else { return nil }
-
-    // NSMenu orders modifiers ⌃⌥⇧⌘ with no spacing.
-    let parts = config.displayParts
-    let modifierOrder = ["⌃", "⌥", "⇧", "⌘", "fn"]
-    let modifiers = modifierOrder.filter { parts.contains($0) }
-    let keys = parts.filter { !modifierOrder.contains($0) }
-    return (modifiers + keys).joined()
-  }
-
-  private func shortcutKind(for item: MenuBarItemKind) -> GlobalShortcutKind? {
-    switch item {
-    case .allInOne: return .allInOne
-    case .captureArea: return .area
-    case .captureAreaAnnotate: return .areaAnnotate
-    case .captureFullscreen: return .fullscreen
-    case .captureActiveWindow: return .activeWindow
-    case .scrollingCapture: return .scrollingCapture
-    case .captureOCR: return .ocr
-    case .captureTranslate: return .translate
-    case .captureSmartElement: return .smartElement
-    case .captureObjectCutout: return .objectCutout
-    case .captureDelayed: return .delayedCapture
-    case .captureDelayedFullscreen: return .delayedFullscreen
-    case .screenMemory: return .screenMemory
-    case .recordScreen: return .recording
-    case .openAnnotate: return .annotate
-    case .pickColor: return .pickColor
-    case .measureScreen: return .measureScreen
-    case .editVideo: return .videoEditor
-    case .cloudUploads: return .cloudUploads
-    case .openHistory: return .history
-    case .shortcutList: return .shortcutList
-    case .captureApplication, .recordApplication, .combineImages, .automations:
-      return nil
-    }
-  }
 }
 
 // MARK: - Glass Panel

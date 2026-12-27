@@ -13365,6 +13365,636 @@
         }
       }
     },
+    "preferences-menubar.add": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir elemento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un élément"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת פריט"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "項目を追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항목 추가"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить пункт"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm mục"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入項目"
+          }
+        }
+      }
+    },
+    "preferences-menubar.customize": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü anpassen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize Menu…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar menú…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnaliser le menu…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התאמה אישית של התפריט…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューをカスタマイズ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 사용자화…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить меню…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chỉnh menu…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定菜单…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂選單…"
+          }
+        }
+      }
+    },
+    "preferences-menubar.divider": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennlinie darüber"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Divider Above"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separador encima"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparateur au-dessus"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קו מפריד מעל"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上に区切り線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위에 구분선"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Линия сверху"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đường kẻ phía trên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上方分隔线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上方分隔線"
+          }
+        }
+      }
+    },
+    "preferences-menubar.down": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach unten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descendre"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברה למטה"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下に移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래로 이동"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить вниз"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di chuyển xuống"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下移"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下移"
+          }
+        }
+      }
+    },
+    "preferences-menubar.items": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüeinträge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Items"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementos del menú"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments du menu"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פריטי תפריט"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー項目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 항목"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пункты меню"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục menu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選單項目"
+          }
+        }
+      }
+    },
+    "preferences-menubar.rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renombrar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שינוי שם…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前を変更…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 변경…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименовать…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi tên…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新命名…"
+          }
+        }
+      }
+    },
+    "preferences-menubar.reset-description": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ursprünglichen Namen, Einträge und deren Reihenfolge wiederherstellen? Tastaturkurzbefehle bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore the original commands, names, and order? Your shortcuts will stay the same."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar los comandos, nombres y el orden originales? Se conservarán los atajos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les commandes, les noms et l’ordre d’origine ? Les raccourcis resteront les mêmes."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשחזר את הפקודות, השמות והסדר המקוריים? קיצורי המקלדת לא ישתנו."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のコマンド、名前、順序に戻しますか？ショートカットは変わりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 명령, 이름 및 순서를 복원할까요? 단축키는 변경되지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить исходные команды, названия и порядок? Сочетания клавиш не изменятся."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục lệnh, tên và thứ tự ban đầu? Phím tắt sẽ được giữ nguyên."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复原始命令、名称和顺序？快捷键不会改变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回復原始指令、名稱和順序？快速鍵不會變更。"
+          }
+        }
+      }
+    },
+    "preferences-menubar.sort": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Name sortieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort by Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por nombre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier par nom"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מיון לפי שם"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前順に並べ替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름순 정렬"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По имени"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xếp theo tên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按名称排序"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依名稱排序"
+          }
+        }
+      }
+    },
+    "preferences-menubar.up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach oben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברה למעלה"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上に移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위로 이동"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить вверх"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di chuyển lên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上移"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上移"
+          }
+        }
+      }
+    },
     "preferences-menubar.app-section": {
       "localizations": {
         "de": {
@@ -13860,67 +14490,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 blendet Symbole in Menüs standardmäßig aus. Aktiviere diese Option, um sie wieder anzuzeigen."
+            "value": "SF-Symbole neben den Menübefehlen anzeigen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 hides icons in menus by default. Turn this on to show them again."
+            "value": "Show SF Symbols beside menu commands."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 oculta los iconos de los menús de forma predeterminada. Activa esta opción para volver a mostrarlos."
+            "value": "Mostrar símbolos de SF Symbols junto a los comandos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 masque par défaut les icônes des menus. Activez cette option pour les réafficher."
+            "value": "Afficher les symboles SF à côté des commandes."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 מסתיר כברירת מחדל סמלים בתפריטים. הפעלת אפשרות זו תציג אותם שוב."
+            "value": "הצגת סמלי SF לצד פקודות התפריט."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 ではメニューのアイコンが既定で非表示になります。オンにすると再び表示されます。"
+            "value": "メニューのコマンドの横にSF Symbolsを表示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27은 기본적으로 메뉴 아이콘을 숨깁니다. 이 옵션을 켜면 다시 표시됩니다."
+            "value": "메뉴 명령 옆에 SF Symbols를 표시합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 по умолчанию скрывает значки в меню. Включите этот параметр, чтобы показать их снова."
+            "value": "Показывать значки SF Symbols рядом с командами."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 mặc định ẩn biểu tượng trong menu. Bật tuỳ chọn này để hiện lại."
+            "value": "Hiện SF Symbols bên cạnh các lệnh trong menu."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 默认隐藏菜单中的图标。开启此选项可重新显示。"
+            "value": "在菜单命令旁显示 SF 符号。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 預設隱藏選單中的圖示。開啟此選項可重新顯示。"
+            "value": "在選單指令旁顯示 SF 符號。"
           }
         }
       }
@@ -14140,67 +14770,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schalte Einträge ein oder aus, um sie in der Menüleiste ein- oder auszublenden. Ziehe am Griff, um innerhalb eines Abschnitts neu anzuordnen. Ausgeblendete Funktionen bleiben über Tastaturkurzbefehle verfügbar."
+            "value": "Ziehe Einträge oder nutze ⌥↑ und ⌥↓. Doppelklicke zum Umbenennen. Entfernte Befehle behalten ihre Tastaturkurzbefehle."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle items to show or hide them in the menu bar. Drag the handle to reorder within a section. Hidden features remain available via keyboard shortcuts."
+            "value": "Drag to reorder or use ⌥↑ and ⌥↓. Double-click to rename. Removing a command keeps its keyboard shortcut."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa o desactiva elementos para mostrarlos u ocultarlos en la barra de menús. Arrastra el control para reordenar dentro de una sección. Las funciones ocultas siguen disponibles mediante atajos de teclado."
+            "value": "Arrastra o usa ⌥↑ y ⌥↓ para reordenar. Haz doble clic para renombrar. Al quitar un comando se conserva su atajo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez ou désactivez des éléments pour les afficher ou les masquer dans la barre des menus. Faites glisser la poignée pour réorganiser au sein d'une section. Les fonctionnalités masquées restent accessibles via les raccourcis clavier."
+            "value": "Faites glisser ou utilisez ⌥↑ et ⌥↓ pour réorganiser. Double-cliquez pour renommer. Les commandes retirées gardent leurs raccourcis."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הפעל או כבה פריטים כדי להציג או להסתיר אותם בשורת התפריטים. גרור את הידית כדי לשנות סדר בתוך מקטע. תכונות מוסתרות נשארות זמינות דרך קיצורי מקלדת."
+            "value": "גררו או השתמשו ב־⌥↑ וב־⌥↓ לשינוי הסדר. לחצו פעמיים לשינוי שם. הסרת פקודה לא מבטלת את הקיצור שלה."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スイッチでメニューバー項目の表示・非表示を切り替えます。ハンドルをドラッグするとセクション内で並べ替えできます。非表示の機能もキーボードショートカットから利用できます。"
+            "value": "ドラッグまたは⌥↑、⌥↓で並べ替え、ダブルクリックで名前を変更します。削除してもショートカットは使えます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "토글로 메뉴 막대에서 항목을 표시하거나 숨길 수 있습니다. 핸들을 드래그하여 섹션 내에서 순서를 변경하세요. 숨긴 기능은 키보드 단축키로 계속 사용할 수 있습니다."
+            "value": "드래그하거나 ⌥↑ 및 ⌥↓로 순서를 변경하세요. 이중 클릭하면 이름을 변경합니다. 제거해도 단축키는 유지됩니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включайте и выключайте элементы, чтобы показывать или скрывать их в строке меню. Перетаскивайте за ручку, чтобы менять порядок внутри раздела. Скрытые функции остаются доступны через сочетания клавиш."
+            "value": "Перетаскивайте команды или нажимайте ⌥↑ и ⌥↓. Дважды нажмите для переименования. Удаление команды сохраняет её сочетание клавиш."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật/tắt để hiện hoặc ẩn mục trên thanh menu. Kéo tay cầm để sắp xếp lại trong một mục. Tính năng bị ẩn vẫn dùng được qua phím tắt."
+            "value": "Kéo hoặc dùng ⌥↑ và ⌥↓ để sắp xếp. Bấm hai lần để đổi tên. Xóa lệnh vẫn giữ phím tắt."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用开关在菜单栏中显示或隐藏项目。拖动手柄可在分组内重新排序。隐藏的功能仍可通过键盘快捷键使用。"
+            "value": "拖动或使用 ⌥↑ 和 ⌥↓ 排序。连按两次可重命名。移除命令不会停用其快捷键。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用開關在選單列中顯示或隱藏項目。拖曳控制柄可在區段內重新排序。隱藏的功能仍可透過鍵盤快捷鍵使用。"
+            "value": "拖移或使用 ⌥↑ 和 ⌥↓ 排序。按兩下可重新命名。移除指令不會停用快速鍵。"
           }
         }
       }

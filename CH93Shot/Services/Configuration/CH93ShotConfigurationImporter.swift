@@ -185,18 +185,32 @@ enum CH93ShotConfigurationImporter {
       }
     }
 
-    // macOS 27 "Show icons in menus" opt-in; reader.bool reports a
+    // macOS 27 "Show icons in menus" setting; reader.bool reports a
     // non-boolean value as an error, which rejects the whole import.
     let showItemIcons = reader.bool("menu_bar", "show_item_icons")
     let order = reader.stringArray("menu_bar", "item_order")?.compactMap(MenuBarItemKind.init(rawValue:))
     let hidden = reader.stringArray("menu_bar", "hidden_items")?.compactMap(MenuBarItemKind.init(rawValue:))
-    if order != nil || hidden != nil || showItemIcons != nil {
+    let dividers = reader.stringArray("menu_bar", "dividers_before")?.compactMap(MenuBarItemKind.init(rawValue:))
+    var titles: [String: String]?
+    if let value = reader.document.value(at: "menu_bar", "titles") {
+      guard case .table(let fields) = value else {
+        reader.error("menu_bar.titles must be a table")
+        return
+      }
+      titles = [:]
+      for id in fields.keys {
+        titles?[id] = reader.string("menu_bar", "titles", id)
+      }
+    }
+    if order != nil || hidden != nil || showItemIcons != nil || titles != nil || dividers != nil {
       mutations.append {
         MenuBarCustomizationStore.shared.applyConfiguration(
           order: order,
           hiddenItems: hidden.map(Set.init),
           iconStyle: nil,
-          showItemIcons: showItemIcons
+          showItemIcons: showItemIcons,
+          titles: titles,
+          dividers: dividers.map(Set.init)
         )
       }
     }

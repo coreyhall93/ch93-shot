@@ -58,10 +58,6 @@ final class MenuBarItemImageTests: XCTestCase {
   /// a glyph, and leave separators and text-only rows alone. Below macOS 27 the property
   /// does not exist, so the call has to be a no-op that still cannot crash.
   func testEnableIcons_marksGlyphBearingItemsVisible() {
-    let previous = MenuBarCustomizationStore.shared.showItemIcons
-    MenuBarCustomizationStore.shared.setShowItemIcons(true)
-    defer { MenuBarCustomizationStore.shared.setShowItemIcons(previous) }
-
     let submenu = NSMenu(title: "Sub")
     let child = NSMenuItem(title: "Child", action: nil, keyEquivalent: "")
     child.image = MenuBarItemImage.symbol("crop")
@@ -77,7 +73,7 @@ final class MenuBarItemImageTests: XCTestCase {
     let textOnly = NSMenuItem(title: "Text only", action: nil, keyEquivalent: "")
     menu.addItem(textOnly)
 
-    MenuBarItemImage.enableIcons(in: menu)
+    MenuBarItemImage.enableIcons(in: menu, enabled: true)
 
     if rawImageVisibility(of: parent) != nil {
       XCTAssertEqual(rawImageVisibility(of: parent), 1, "Rows with a glyph need the documented opt-out")
@@ -91,16 +87,12 @@ final class MenuBarItemImageTests: XCTestCase {
   /// With the setting off, AppKit's macOS 27 default must stay in charge: rows keep
   /// `.automatic` (0) instead of being forced visible.
   func testEnableIcons_settingOff_leavesRowsAutomatic() {
-    let previous = MenuBarCustomizationStore.shared.showItemIcons
-    MenuBarCustomizationStore.shared.setShowItemIcons(false)
-    defer { MenuBarCustomizationStore.shared.setShowItemIcons(previous) }
-
     let item = NSMenuItem(title: "Row", action: nil, keyEquivalent: "")
     item.image = MenuBarItemImage.symbol("crop")
     let menu = NSMenu()
     menu.addItem(item)
 
-    MenuBarItemImage.enableIcons(in: menu)
+    MenuBarItemImage.enableIcons(in: menu, enabled: false)
 
     XCTAssertEqual(
       rawImageVisibility(of: item) ?? 0,
@@ -118,8 +110,8 @@ final class MenuBarItemImageTests: XCTestCase {
   }
 
   func testEnableIcons_acceptsNilAndEmptyMenus() {
-    MenuBarItemImage.enableIcons(in: nil)
-    MenuBarItemImage.enableIcons(in: NSMenu())
+    MenuBarItemImage.enableIcons(in: nil, enabled: true)
+    MenuBarItemImage.enableIcons(in: NSMenu(), enabled: true)
   }
 
   /// Regression: importing a high-resolution transparent PNG (e.g. 256×256 hollow ring)
