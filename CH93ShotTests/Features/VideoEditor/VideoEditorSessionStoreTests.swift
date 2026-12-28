@@ -1108,7 +1108,12 @@ final class VideoEditorSessionStoreTests: XCTestCase {
     let capturedZooms = state.zoomSegments
     let capturedClips = state.clips
     let capturedSpeeds = state.speedSegments
-    let capturedSettings = state.exportSettings
+    // Master mute overrides the saved mix for this export only. A subsequent
+    // unmute must neither leak sound into it nor discard the custom mix.
+    XCTAssertTrue(state.isMuted)
+    XCTAssertEqual(state.exportSettings.audioMode, .custom)
+    var capturedSettings = state.exportSettings
+    capturedSettings.audioMode = .mute
     let capturedMetadata = try XCTUnwrap(state.recordingMetadata)
     var preparationStarted = false
     let preparation = Task { @MainActor in
@@ -1124,6 +1129,8 @@ final class VideoEditorSessionStoreTests: XCTestCase {
     state.moveClip(id: capturedClips[0].id, toIndex: 1)
     state.updateSpeed(id: capturedSpeeds[0].id, rate: 8)
     state.exportSettings.quality = .low
+    state.isMuted = false
+    XCTAssertEqual(state.exportSettings.audioMode, .custom)
     let snapshot = try await preparation.value
 
     XCTAssertEqual(snapshot.zoomSegments, capturedZooms)
