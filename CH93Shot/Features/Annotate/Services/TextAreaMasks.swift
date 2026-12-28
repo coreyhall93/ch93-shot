@@ -6,14 +6,25 @@ import Vision
 nonisolated enum TextAreaMasks {
   static func detect(_ image: CGImage, size: CGSize, area: CGRect) -> [CGRect] {
     guard size.width > 0, size.height > 0, !area.isEmpty else { return [] }
+    // Vision reports boxes relative to the area it reads. Give it only the selected
+    // pixels, then map the actual integral crop back into bottom-left image points.
+    let sx = CGFloat(image.width) / size.width
+    let sy = CGFloat(image.height) / size.height
+    let pixels = CGRect(x: area.minX * sx, y: (size.height - area.maxY) * sy,
+                        width: area.width * sx, height: area.height * sy).integral
+      .intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    guard !pixels.isEmpty, let crop = image.cropping(to: pixels) else { return [] }
+    let region = CGRect(x: pixels.minX / sx, y: size.height - pixels.maxY / sy,
+                        width: pixels.width / sx, height: pixels.height / sy)
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = false
     request.minimumTextHeight = 0.002
-    request.regionOfInterest = area.applying(.init(scaleX: 1 / size.width, y: 1 / size.height))
-    do { try VNImageRequestHandler(cgImage: image).perform([request]) }
+    do { try VNImageRequestHandler(cgImage: crop).perform([request]) }
     catch { return [] }
-    return boxes((request.results ?? []).map(\.boundingBox), size: size, area: area)
+    let localArea = area.offsetBy(dx: -region.minX, dy: -region.minY)
+    return boxes((request.results ?? []).map(\.boundingBox), size: region.size, area: localArea)
+      .map { $0.offsetBy(dx: region.minX, dy: region.minY) }
   }
 
   static func boxes(_ normalized: [CGRect], size: CGSize, area: CGRect) -> [CGRect] {

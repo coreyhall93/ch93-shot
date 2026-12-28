@@ -14,4 +14,24 @@ final class TextAreaMaskTests: XCTestCase {
     XCTAssertEqual(mask.properties.opacity, 1)
     XCTAssertEqual(mask.properties.fillColor, .black)
   }
+
+  @MainActor func testVisionPicksOnlySelectedLineAtRetinaScale() throws {
+    let size = CGSize(width: 640, height: 320)
+    let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1280, pixelsHigh: 640,
+      bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+      bytesPerRow: 0, bitsPerPixel: 0))
+    rep.size = size
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSColor.white.setFill()
+    NSRect(origin: .zero, size: size).fill()
+    let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 36), .foregroundColor: NSColor.black]
+    ("PRIVATE TEXT" as NSString).draw(at: CGPoint(x: 320, y: 220), withAttributes: attributes)
+    ("PUBLIC TEXT" as NSString).draw(at: CGPoint(x: 40, y: 20), withAttributes: attributes)
+    NSGraphicsContext.restoreGraphicsState()
+    let area = CGRect(x: 280, y: 180, width: 340, height: 115)
+    let masks = TextAreaMasks.detect(try XCTUnwrap(rep.cgImage), size: size, area: area)
+    XCTAssertTrue(masks.contains { $0.contains(CGPoint(x: 372, y: 240)) })
+    XCTAssertTrue(masks.allSatisfy { area.contains($0) })
+  }
 }
