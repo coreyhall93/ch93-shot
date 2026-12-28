@@ -61,7 +61,9 @@ struct VideoEditorExportSnapshot {
     zoomSegments = state.zoomSegments
     speedSegments = state.speedSegments
     recordingMetadata = state.recordingMetadata
-    exportSettings = state.exportSettings
+    var settings = state.exportSettings
+    if state.isMuted { settings.audioMode = .mute }
+    exportSettings = settings
     audioTrackRoles = state.audioTrackRoles
     zoomTransitionDuration = state.zoomTransitionDuration
     motionBlurSettings = state.motionBlurSettings

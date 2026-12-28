@@ -215,15 +215,6 @@ struct VideoEditorMainView: View {
           .disabled(isAuthoringLocked || state.isExporting)
       }
 
-      // Cloud upload shortcut (⌘U)
-      Button("") {
-        NotificationCenter.default.post(name: .videoEditorCloudUpload, object: nil)
-      }
-      .keyboardShortcut("u", modifiers: [.command])
-      .opacity(0)
-      .frame(width: 0, height: 0)
-      .disabled(isAuthoringLocked)
-
       // The AI prompt shortcut (configurable, default ⌘K) is matched by VideoEditorWindow.
       if !state.isGIF {
         editingShortcuts

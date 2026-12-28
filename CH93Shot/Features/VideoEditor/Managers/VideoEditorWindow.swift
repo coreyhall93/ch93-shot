@@ -8,12 +8,6 @@
 import AppKit
 import Combine
 
-// MARK: - Notifications
-
-extension Notification.Name {
-  static let videoEditorCloudUpload = Notification.Name("videoEditorCloudUpload")
-}
-
 /// Custom NSWindow for video editing with dark mode appearance
 class VideoEditorWindow: NSWindow {
   nonisolated deinit {}

@@ -22,8 +22,7 @@ struct VideoEditorBottomBar: View {
 
   @ObservedObject private var cloudManager = CloudManager.shared
 
-  @State private var isCloudUploading = false
-  @State private var cloudUploadProgress: Double = 0
+  @State private var uploadTask: Task<Void, Never>?
   @State private var cloudUploadError: String?
   @State private var showCloudNotConfiguredAlert = false
   @State private var showOverwriteConfirmation = false
@@ -108,7 +107,8 @@ struct VideoEditorBottomBar: View {
                 handleCloudUpload()
               }
             }
-            .disabled(isCloudUploading || alreadyUploadedToCloud)
+            .keyboardShortcut("u", modifiers: .command)
+            .disabled(uploadTask != nil || alreadyUploadedToCloud || state.isExporting)
           }
 
           if !state.isGIF,
@@ -137,11 +137,15 @@ struct VideoEditorBottomBar: View {
         .liquidGlassGroup(spacing: Spacing.sm)
       }
 
-      // Cloud upload progress bar (always present to avoid layout shift)
-      ProgressView(value: cloudUploadProgress)
-        .progressViewStyle(.linear)
-        .frame(height: 3)
-        .opacity(isCloudUploading ? 1 : 0)
+    }
+    .onDisappear { uploadTask?.cancel() }
+    .alert(L10n.AnnotateUI.uploadToCloud, isPresented: Binding(
+      get: { cloudUploadError != nil },
+      set: { if !$0 { cloudUploadError = nil } }
+    )) {
+      Button(L10n.Common.ok, role: .cancel) { cloudUploadError = nil }
+    } message: {
+      Text(cloudUploadError ?? "")
     }
     .alert(L10n.AnnotateUI.cloudNotConfiguredTitle, isPresented: $showCloudNotConfiguredAlert) {
       Button(L10n.Common.ok, role: .cancel) {}
@@ -157,105 +161,35 @@ struct VideoEditorBottomBar: View {
     } message: {
       Text(L10n.AnnotateUI.overwriteCloudFileMessage)
     }
-    .onReceive(NotificationCenter.default.publisher(for: .videoEditorCloudUpload)) { _ in
-      // ⌘U keyboard shortcut triggers cloud upload
-      guard shouldShowCloudButton, !isCloudUploading, !alreadyUploadedToCloud else { return }
-      if state.cloudKey != nil {
-        showOverwriteConfirmation = true
-      } else {
-        handleCloudUpload()
-      }
-    }
   }
 
-  // MARK: - Cloud Upload Flow
-
   private func handleCloudUpload(overwrite: Bool = false) {
+    guard uploadTask == nil, !state.isExporting else { return }
     guard cloudManager.isConfigured else {
       showCloudNotConfiguredAlert = true
       return
     }
-
-    let sourceURL = state.sourceURL
-
-    isCloudUploading = true
-    cloudUploadProgress = 0
-    let uploadStartTime = Date()
-    let oldCloudKey = overwrite ? nil : state.cloudKey // If not overwriting, save old key for cleanup
-
-    // Animate progress to 80% quickly to show activity
-    withAnimation(.easeOut(duration: 0.4)) {
-      cloudUploadProgress = 0.8
-    }
-
-    Task {
+    let uploadKey = overwrite ? state.cloudKey : nil
+    state.isExporting = true
+    uploadTask = Task { @MainActor in
+      defer {
+        state.isExporting = false
+        uploadTask = nil
+      }
       do {
-        let fileAccess = SandboxFileAccessManager.shared.beginAccessingURL(sourceURL)
-        defer { fileAccess.stop() }
-
-        // Use old key if overwriting to replace the object, otherwise upload with fresh key
-        let uploadKey = overwrite ? state.cloudKey : nil
-        let result = try await cloudManager.upload(fileURL: sourceURL, existingKey: uploadKey)
-
-        // Delete old cloud file if we generated a fresh one and had a previous one
-        if let oldKey = oldCloudKey {
-          Task.detached(priority: .utility) {
-            do {
-              try await CloudManager.shared.deleteByKey(key: oldKey)
-            } catch {
-              DiagnosticLogger.shared.logError(.cloud, error, "Video editor old cloud object cleanup failed")
-            }
-          }
+        let result = try await VideoShareExport.withRenderedFile(state: state) { file in
+          try await cloudManager.upload(fileURL: file, existingKey: uploadKey)
         }
-
-        // Store cloud URL and key on state
+        try Task.checkCancellation()
         state.cloudURL = result.publicURL
         state.cloudKey = result.key
-
-        // Copy cloud link to pasteboard
         ClipboardHelper.copyText(result.publicURL.absoluteString)
-
-        // Ensure minimum visual duration (~600ms total)
-        let elapsed = Date().timeIntervalSince(uploadStartTime)
-        let remainingDelay = max(0, 0.6 - elapsed)
-
-        withAnimation(.easeIn(duration: 0.15)) {
-          cloudUploadProgress = 1.0
-        }
-
-        if remainingDelay > 0 {
-          try? await Task.sleep(nanoseconds: UInt64(remainingDelay * 1_000_000_000))
-        }
-
-        isCloudUploading = false
         SoundManager.play("Pop")
-
-        // Sync with Quick Access item if linked
         if let itemId = state.quickAccessItemId {
           QuickAccessManager.shared.setCloudURL(id: itemId, url: result.publicURL, key: result.key)
         }
-
-        DiagnosticLogger.shared.log(
-          .info,
-          .cloud,
-          "Video editor cloud upload completed",
-          context: ["fileName": sourceURL.lastPathComponent]
-        )
-
-        // Auto-close window
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-          NSApp.keyWindow?.close()
-        }
       } catch {
-        isCloudUploading = false
-        cloudUploadProgress = 0
-        cloudUploadError = error.localizedDescription
-        DiagnosticLogger.shared.logError(
-          .cloud,
-          error,
-          "Video editor cloud upload failed",
-          context: ["fileName": sourceURL.lastPathComponent]
-        )
+        if !Task.isCancelled { cloudUploadError = error.localizedDescription }
       }
     }
   }
