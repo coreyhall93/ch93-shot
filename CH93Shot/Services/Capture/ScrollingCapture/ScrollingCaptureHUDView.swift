@@ -66,6 +66,24 @@ struct ScrollingCaptureHUDView: View {
         Button(L10n.Common.cancel, action: onCancel)
           .buttonStyle(ScrollingCaptureHUDButtonStyle())
 
+        Picker(
+          L10n.string(
+            "scrolling-capture.direction", defaultValue: "Scroll direction",
+            comment: "Choose which way to scroll before starting a capture"
+          ),
+          selection: Binding(get: { model.direction }, set: { model.selectDirection($0) })
+        ) {
+          directionOption(.left, symbol: "arrow.left")
+          directionOption(.down, symbol: "arrow.down")
+          directionOption(.right, symbol: "arrow.right")
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .help(L10n.string(
+          "scrolling-capture.direction-help", defaultValue: "Use the ←, ↓, or → key to choose a scroll direction.",
+          comment: "Arrow key shortcuts in the scrolling capture HUD"
+        ))
+
         Button(L10n.ScrollingCapture.startCapture, action: onStart)
           .buttonStyle(ScrollingCaptureHUDButtonStyle(fill: .accentColor))
           .disabled(!model.canStartCapture)
@@ -104,5 +122,11 @@ struct ScrollingCaptureHUDView: View {
           .disabled(!model.canFinishCapture)
       }
     }
+  }
+
+  private func directionOption(_ direction: ScrollingCaptureDirection, symbol: String) -> some View {
+    Image(systemName: symbol)
+      .accessibilityLabel(direction.instruction)
+      .tag(direction)
   }
 }

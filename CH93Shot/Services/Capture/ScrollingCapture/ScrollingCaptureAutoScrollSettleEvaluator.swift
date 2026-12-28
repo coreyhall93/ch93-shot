@@ -24,7 +24,7 @@ nonisolated struct ScrollingCaptureAutoScrollFrameSignature: Sendable {
   /// `regionCount * (gridSize / verticalBands)` horizontal row averages.
   let regionRowMeans: [Double]
 
-  init?(cgImage: CGImage, sequenceNumber: Int? = nil) {
+  init?(cgImage: CGImage, sequenceNumber: Int? = nil, direction: ScrollingCaptureDirection = .down) {
     let size = Self.gridSize
     var buffer = [UInt8](repeating: 0, count: size * size)
     let drew = buffer.withUnsafeMutableBytes { rawBuffer -> Bool in
@@ -41,6 +41,7 @@ nonisolated struct ScrollingCaptureAutoScrollFrameSignature: Sendable {
         return false
       }
       context.interpolationQuality = .low
+      context.concatenate(direction.rasterTransform(width: size, height: size))
       context.draw(cgImage, in: CGRect(x: 0, y: 0, width: size, height: size))
       return true
     }
@@ -285,14 +286,16 @@ nonisolated final class ScrollingCaptureAutoScrollSettleRunner: @unchecked Senda
 
   // Confined strictly to `queue`.
   private var activeGeneration = 0
+  private var direction: ScrollingCaptureDirection = .down
   private var cachedSignatures: [Int: ScrollingCaptureAutoScrollFrameSignature] = [:]
   private var cacheOrder: [Int] = []
   private var totalComputations = 0
 
-  func reset(generation: Int) {
+  func reset(generation: Int, direction: ScrollingCaptureDirection = .down) {
     queue.async { [weak self] in
       guard let self, generation >= self.activeGeneration else { return }
       self.activeGeneration = generation
+      self.direction = direction
       self.cachedSignatures.removeAll()
       self.cacheOrder.removeAll()
     }
@@ -313,6 +316,7 @@ nonisolated final class ScrollingCaptureAutoScrollSettleRunner: @unchecked Senda
           }
           if generation > self.activeGeneration {
             self.activeGeneration = generation
+            self.direction = .down
             self.cachedSignatures.removeAll()
             self.cacheOrder.removeAll()
           }
@@ -325,7 +329,8 @@ nonisolated final class ScrollingCaptureAutoScrollSettleRunner: @unchecked Senda
           self.totalComputations += 1
           let computed = ScrollingCaptureAutoScrollFrameSignature(
             cgImage: image,
-            sequenceNumber: sequenceNumber
+            sequenceNumber: sequenceNumber,
+            direction: self.direction
           )
           if let sequenceNumber, let computed {
             self.cachedSignatures[sequenceNumber] = computed

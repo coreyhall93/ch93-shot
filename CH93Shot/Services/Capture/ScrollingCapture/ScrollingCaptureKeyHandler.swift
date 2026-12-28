@@ -2,7 +2,7 @@
 //  ScrollingCaptureKeyHandler.swift
 //  CH93Shot
 //
-//  Owns Escape and Return for the lifetime of one scrolling capture session.
+//  Handles scrolling capture shortcuts without activating the control panel.
 //
 
 import AppKit
@@ -42,12 +42,16 @@ enum ScrollingCaptureCancelAction: Equatable {
 enum ScrollingCaptureSessionKey: Equatable {
   case escape
   case start
+  case selectDirection(ScrollingCaptureDirection)
 
   /// Chords such as ⌘⌥Esc (Force Quit) or ⌘↩ are not ours.
   init?(_ event: NSEvent) {
     switch Int(event.keyCode) {
     case kVK_Escape: self = .escape
     case kVK_Return, kVK_ANSI_KeypadEnter: self = .start
+    case kVK_LeftArrow: self = .selectDirection(.left)
+    case kVK_DownArrow: self = .selectDirection(.down)
+    case kVK_RightArrow: self = .selectDirection(.right)
     default: return nil
     }
     guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else { return nil }

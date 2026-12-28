@@ -101,7 +101,7 @@ nonisolated final class ScrollingCaptureManualScrollEngine {
     self.configuration = configuration
   }
 
-  func reset() {
+  func reset(lockedDirection: Int? = nil) {
     hasLockedAnchor = false
     anchorCapturedAt = nil
     sawScrollBeforeAnchorLock = false
@@ -113,7 +113,7 @@ nonisolated final class ScrollingCaptureManualScrollEngine {
     noMovementSequenceNumbers.removeAll()
     unconsumedEvents.removeAll()
     residualSignedDeltaPixels = 0
-    lockedDirection = nil
+    self.lockedDirection = lockedDirection
     hasMixedDirections = false
     isMomentumActive = false
     lastPhysicalScrollAt = nil

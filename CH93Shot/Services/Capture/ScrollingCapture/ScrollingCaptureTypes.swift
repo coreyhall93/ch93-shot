@@ -9,6 +9,58 @@ import AppKit
 import Combine
 import Foundation
 
+extension ScrollingCaptureDirection {
+  func viewportLength(_ rect: CGRect) -> CGFloat {
+    isHorizontal ? rect.width : rect.height
+  }
+
+  /// A forward step has the same negative sign as a downward wheel tick.
+  /// Ignore the minor component of diagonal gestures, including momentum.
+  func projectedDelta(x: CGFloat, y: CGFloat) -> CGFloat? {
+    switch self {
+    case .down: return abs(y) >= abs(x) ? y : nil
+    case .right: return abs(x) > abs(y) ? x : nil
+    case .left: return abs(x) > abs(y) ? -x : nil
+    }
+  }
+
+  @MainActor
+  func autoScrollEvent(source: CGEventSource?) -> CGEvent? {
+    let tick = ScrollingCaptureAutoScrollPolicy.wheelDeltaY
+    return CGEvent(
+      scrollWheelEvent2Source: source,
+      units: .pixel,
+      wheelCount: isHorizontal ? 2 : 1,
+      wheel1: isHorizontal ? 0 : tick,
+      wheel2: isHorizontal ? (self == .left ? -tick : tick) : 0,
+      wheel3: 0
+    )
+  }
+
+  var instruction: String {
+    switch self {
+    case .down: return L10n.ScrollingCapture.guidanceScrollDownSteadily
+    case .left:
+      return L10n.string(
+        "scrolling-capture.scroll-left", defaultValue: "Scroll left steadily",
+        comment: "Direction for a horizontal capture starting at the right edge"
+      )
+    case .right:
+      return L10n.string(
+        "scrolling-capture.scroll-right", defaultValue: "Scroll right steadily",
+        comment: "Direction for a horizontal capture starting at the left edge"
+      )
+    }
+  }
+
+  var limitTitle: String {
+    isHorizontal ? L10n.string(
+      "scrolling-capture.width-limit", defaultValue: "Width limit reached",
+      comment: "A horizontal capture reached the maximum image width"
+    ) : L10n.ScrollingCapture.guidanceHeightLimitReached
+  }
+}
+
 enum ScrollingCapturePhase {
   case ready
   case capturing
@@ -473,6 +525,7 @@ final class ScrollingCaptureSessionModel: ObservableObject {
 
   let sessionID: Int
   var selectedRect: CGRect
+  @Published private(set) var direction: ScrollingCaptureDirection = .down
   @Published var phase: ScrollingCapturePhase = .ready
   var runtimeState: ScrollingCaptureRuntimeState = .ready
   var statusText = L10n.ScrollingCaptureStatus.adjustRegion
@@ -497,6 +550,11 @@ final class ScrollingCaptureSessionModel: ObservableObject {
   init(selectedRect: CGRect, sessionID: Int = 0) {
     self.sessionID = sessionID
     self.selectedRect = selectedRect
+  }
+
+  func selectDirection(_ newValue: ScrollingCaptureDirection) {
+    guard canStartCapture, direction != newValue else { return }
+    direction = newValue
   }
 
   func setPhase(_ newValue: ScrollingCapturePhase) {
@@ -628,6 +686,17 @@ final class ScrollingCaptureSessionModel: ObservableObject {
   }
 
   var selectionGuidance: ScrollingCaptureSelectionGuidance {
-    guidanceKind.guidance
+    let guidance = guidanceKind.guidance
+    guard direction.isHorizontal else { return guidance }
+    switch guidanceKind {
+    case .keepScrollingDown, .scrollDownSteadily:
+      return .init(title: direction.instruction, detail: guidance.detail, tone: guidance.tone)
+    case .heightLimitReached:
+      return .init(title: direction.limitTitle, detail: guidance.detail, tone: guidance.tone)
+    case .savingCurrentResult:
+      return .init(title: guidance.title, detail: direction.limitTitle, tone: guidance.tone)
+    default:
+      return guidance
+    }
   }
 }

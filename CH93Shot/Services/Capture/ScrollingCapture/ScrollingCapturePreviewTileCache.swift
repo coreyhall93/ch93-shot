@@ -40,6 +40,7 @@ nonisolated struct ScrollingCapturePreviewSnapshot: Sendable {
   let committedSlices: [ScrollingCapturePreviewSlice]
   let tailSlice: ScrollingCapturePreviewSlice?
   let footerSlice: ScrollingCapturePreviewSlice?
+  var direction: ScrollingCaptureDirection = .down
 }
 
 nonisolated final class ScrollingCapturePreviewTileCache {
@@ -146,6 +147,7 @@ nonisolated final class ScrollingCapturePreviewTileCache {
   private var lastTargetWidth = 0
   private var lastTargetHeight = 0
   private var lastPreviewImage: CGImage?
+  private var lastDirection: ScrollingCaptureDirection = .down
 
   init(tileHeight: Int = 512, maxCacheBytes: Int = 16 * 1024 * 1024) {
     self.tileHeight = max(32, tileHeight)
@@ -181,8 +183,12 @@ nonisolated final class ScrollingCapturePreviewTileCache {
   ) -> CGImage? {
     guard snapshot.width > 0, snapshot.outputHeight > 0 else { return nil }
 
-    let safeMaxWidth = max(1, maxPixelWidth)
-    let safeMaxHeight = max(1, maxPixelHeight)
+    if snapshot.direction != lastDirection {
+      reset()
+      lastDirection = snapshot.direction
+    }
+    let safeMaxWidth = max(1, snapshot.direction.isHorizontal ? maxPixelHeight : maxPixelWidth)
+    let safeMaxHeight = max(1, snapshot.direction.isHorizontal ? maxPixelWidth : maxPixelHeight)
     let targetScale = min(
       1.0,
       Double(safeMaxWidth) / Double(snapshot.width),
@@ -565,20 +571,8 @@ nonisolated final class ScrollingCapturePreviewTileCache {
     targetWidth: Int,
     targetHeight: Int
   ) -> CGImage? {
-    let bytesPerRow = targetWidth * 4
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
-
     guard
-      let context = CGContext(
-        data: nil,
-        width: targetWidth,
-        height: targetHeight,
-        bitsPerComponent: 8,
-        bytesPerRow: bytesPerRow,
-        space: colorSpace,
-        bitmapInfo: bitmapInfo
-      )
+      let context = snapshot.direction.outputContext(rasterWidth: targetWidth, rasterHeight: targetHeight)
     else {
       return nil
     }

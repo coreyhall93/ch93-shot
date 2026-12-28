@@ -212,6 +212,7 @@ nonisolated final class ScrollingCaptureStitcherStore: @unchecked Sendable {
   func processFrame(
     generation: Int,
     image: CGImage,
+    direction: ScrollingCaptureDirection = .down,
     maxOutputHeight: Int,
     expectedSignedDeltaPixels: Int?,
     allowsSettledPartialStep: Bool,
@@ -243,7 +244,9 @@ nonisolated final class ScrollingCaptureStitcherStore: @unchecked Sendable {
               traceContext: traceContext
             )
           } else {
-            let newStitcher = ScrollingCaptureStitcher(useConditionalVision: self.useConditionalVision)
+            let newStitcher = ScrollingCaptureStitcher(
+              useConditionalVision: self.useConditionalVision, direction: direction
+            )
             self.stitcher = newStitcher
             update = newStitcher.start(with: image, traceContext: traceContext)
           }
