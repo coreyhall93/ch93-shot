@@ -2042,6 +2042,20 @@ private struct QuickAutoRedactControl: View {
 
   var body: some View {
     QuickPropertiesGroup(title: L10n.AnnotateUI.autoRedact, spacing: groupSpacing) {
+      Button {
+        state.selectedTool = .blur
+        state.maskTextOnNextDrag.toggle()
+      } label: {
+        Label("Mask Text", systemImage: "text.viewfinder")
+          .font(.system(size: 11, weight: .medium))
+          .padding(.horizontal, 6)
+          .frame(height: QuickPropertiesMetrics.chip)
+          .liquidGlassControl(isActive: state.maskTextOnNextDrag)
+      }
+      .buttonStyle(.plain)
+      .help("Drag over text to cover detected lines with solid masks.")
+      .accessibilityValue(state.maskTextOnNextDrag ? "On" : "Off")
+
       redactButton(
         icon: state.isSensitiveRedactionScanning ? "hourglass" : "shield.lefthalf.filled",
         tint: state.isSensitiveRedactionScanning ? .accentColor : .secondary,

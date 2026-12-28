@@ -351,8 +351,10 @@ final class AnnotateState: ObservableObject {
 
   // MARK: - Tool State
 
+  @Published var maskTextOnNextDrag = false
   @Published var selectedTool: AnnotationToolType = .selection {
     didSet {
+      if selectedTool != .blur { maskTextOnNextDrag = false }
       // If user leaves crop by switching tool, restore sidebar if crop had auto-collapsed it.
       if oldValue == .crop, selectedTool != .crop {
         restoreSidebarAfterCropInteractionIfNeeded()
@@ -2578,6 +2580,41 @@ final class AnnotateState: ObservableObject {
     if let ocrToast {
       AppToastManager.shared.dismiss(ocrToast)
       self.ocrToast = nil
+    }
+  }
+
+  /// Cover everything while Vision runs. If it fails, leave the opaque mask in place.
+  func maskText(in bounds: CGRect) {
+    maskTextOnNextDrag = false
+    let area = bounds.standardized.intersection(sourceImageBounds)
+    guard !area.isEmpty, let image = effectiveSourceImage else { return }
+    let cover = TextAreaMasks.mask(area)
+    saveState()
+    annotations.append(cover)
+    selectedTool = .selection
+    selectedAnnotationId = cover.id
+    guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+    let size = image.size
+    let operation = UUID()
+    activeSensitiveRedactionOperationID = operation
+    isSensitiveRedactionScanning = true
+    Task {
+      let boxes = await Task.detached(priority: .userInitiated) {
+        TextAreaMasks.detect(cg, size: size, area: area)
+      }.value
+      guard activeSensitiveRedactionOperationID == operation else { return }
+      isSensitiveRedactionScanning = false
+      activeSensitiveRedactionOperationID = nil
+      guard effectiveSourceImage === image, annotations.last == cover,
+            selectedAnnotationId == cover.id else { return }
+      guard !boxes.isEmpty else {
+        showSensitiveRedactionToast(message: "No text detected. The entire area is covered.", style: .warning)
+        return
+      }
+      let masks = boxes.map { TextAreaMasks.mask($0) }
+      annotations.replaceSubrange((annotations.count - 1)..., with: masks)
+      setSelectedAnnotationIds(Set(masks.map(\.id)))
+      showSensitiveRedactionToast(message: "Check the text masks before sharing.", style: .info)
     }
   }
 

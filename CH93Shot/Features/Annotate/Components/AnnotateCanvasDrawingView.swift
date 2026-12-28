@@ -2700,6 +2700,10 @@ final class DrawingCanvasNSView: NSView, NSMenuItemValidation {
       counterArrowMinimumDragDistance: counterArrowMinimumDragDistance
     )
     if let item {
+      if tool == .blur, state.maskTextOnNextDrag {
+        state.maskText(in: item.bounds)
+        return
+      }
       state.saveState()
       state.annotations.append(item)
       state.noteStampPlaced(item)
