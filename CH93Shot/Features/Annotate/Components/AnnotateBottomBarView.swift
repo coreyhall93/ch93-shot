@@ -395,6 +395,11 @@ struct AnnotateBottomBarView: View {
         share()
       }
 
+      WordPressMenu(movie: false) { target in
+        WordPressSharing.shared.shareImage(state, to: target)
+      }
+      .disabled(state.isSensitiveRedactionScanning || !state.hasImage)
+
       // Cloud upload button
       if showCloudButton {
         // needsReUpload: true when output changed in current session OR was changed since last upload

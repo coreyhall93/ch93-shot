@@ -1461,6 +1461,7 @@ final class CloudManager: ObservableObject {
       return "imgbbAPIKey"
     case .cloudupToken:
       return "cloudupToken"
+    case .wordPress: return "wordPress"
     case .cloudupFingerprint:
       return "cloudupFingerprint"
     }

@@ -65,6 +65,13 @@ struct HistoryContextMenu: View {
       }
     }
 
+    if !hasLinkedVideoProject {
+      WordPressMenu(movie: WordPressMenu.isMovie(record.fileURL), compact: false) { target in
+        WordPressSharing.shared.sendFile(record.fileURL, to: target)
+      }
+      .disabled(!record.fileExists)
+    }
+
     if CloudManager.shared.isConfigured {
       Button {
         manager.uploadToCloud(record)

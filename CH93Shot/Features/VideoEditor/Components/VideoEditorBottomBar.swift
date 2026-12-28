@@ -22,6 +22,7 @@ struct VideoEditorBottomBar: View {
 
   @ObservedObject private var cloudManager = CloudManager.shared
 
+  @State private var uploadedEdit: VideoEditorSessionData?
   @State private var uploadTask: Task<Void, Never>?
   @State private var cloudUploadError: String?
   @State private var showCloudNotConfiguredAlert = false
@@ -41,7 +42,9 @@ struct VideoEditorBottomBar: View {
   }
 
   private var alreadyUploadedToCloud: Bool {
-    state.cloudURL != nil
+    guard state.cloudURL != nil else { return false }
+    guard let uploadedEdit else { return !state.hasUnsavedChanges }
+    return uploadedEdit == .snapshot(from: state, sourceSnapshotURL: state.editingSourceURL)
   }
 
   var body: some View {
@@ -94,6 +97,9 @@ struct VideoEditorBottomBar: View {
 
           if !state.isGIF {
             RecordingNotesButton(state: state)
+          }
+          WordPressMenu(movie: !state.isGIF) { target in
+            WordPressSharing.shared.shareMovie(state, to: target)
           }
 
           if shouldShowCloudButton {
@@ -181,10 +187,12 @@ struct VideoEditorBottomBar: View {
         uploadTask = nil
       }
       do {
+        let edit = VideoEditorSessionData.snapshot(from: state, sourceSnapshotURL: state.editingSourceURL)
         let result = try await VideoShareExport.withRenderedFile(state: state) { file in
           try await cloudManager.upload(fileURL: file, existingKey: uploadKey)
         }
         try Task.checkCancellation()
+        uploadedEdit = edit
         state.cloudURL = result.publicURL
         state.cloudKey = result.key
         ClipboardHelper.copyText(result.publicURL.absoluteString)

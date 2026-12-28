@@ -19,9 +19,12 @@ enum CloudKeychainItem {
   case imgbbAPIKey
   case cloudupToken
   case cloudupFingerprint
+  case wordPress(UUID)
 
   var account: String {
     switch self {
+    case .wordPress(let id):
+      return "com.coreyhall.ch93shot.wordpress.\(id.uuidString)"
     case .accessKey:
       return "com.coreyhall.ch93shot.cloud.accessKey"
     case .secretKey:
@@ -50,7 +53,7 @@ enum CloudKeychainItem {
     case .secretKey:
       return ["com.ch93shot.cloud.secretKey"]
     case .passwordHash, .googleRefreshToken, .googleClientId, .googleClientSecret, .imgbbAPIKey,
-      .cloudupToken, .cloudupFingerprint:
+      .cloudupToken, .cloudupFingerprint, .wordPress:
       return []
     }
   }
@@ -416,6 +419,7 @@ struct CloudKeychainStore {
       return "imgbbAPIKey"
     case .cloudupToken:
       return "cloudupToken"
+    case .wordPress: return "wordPress"
     case .cloudupFingerprint:
       return "cloudupFingerprint"
     }

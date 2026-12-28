@@ -94,6 +94,7 @@ struct CloudSettingsView: View {
         )
       }
 
+      WordPressSettings()
       uploadsWindowSection
     }
     .formStyle(.grouped)

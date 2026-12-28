@@ -20,6 +20,7 @@ struct QuickAccessCardView: View {
   @ObservedObject private var actionShortcuts = QuickAccessActionShortcutStore.shared
   @ObservedObject private var trackpadSwipeModeStore = QuickAccessTrackpadSwipeModeStore.shared
   @ObservedObject private var swipeActionStore = QuickAccessSwipeActionStore.shared
+  @ObservedObject private var wordpress = WordPressSharing.shared
   @ObservedObject private var cloudManager = CloudManager.shared
   @State private var isHovering = false
   @State private var isDragging = false
@@ -749,6 +750,23 @@ struct QuickAccessCardView: View {
     if !contextActions.contains(.uploadToCloud), let automationsEntry = runAutomationContextMenuEntry {
       let destructiveIndex = entries.firstIndex { if case .separator = $0 { return true } else { return false } }
       entries.insert(automationsEntry, at: destructiveIndex ?? entries.endIndex)
+    }
+
+    if !wordpress.shelf.sites.isEmpty {
+      let file = item.url
+      let targets = wordpress.shelf.sites.flatMap {
+        WordPressTarget.choices(for: $0, movie: WordPressMenu.isMovie(file))
+      }
+      let index = entries.firstIndex { if case .separator = $0 { return true } else { return false } }
+      entries.insert(.submenu(
+        title: "Upload to WordPress", systemImage: "globe", isEnabled: !wordpress.busy,
+        makeEntries: {
+          targets.map { target in
+            .action(title: target.title, systemImage: target.register ? "person.2" : "globe",
+                    isEnabled: FileManager.default.fileExists(atPath: file.path),
+                    action: { WordPressSharing.shared.sendFile(file, to: target) })
+          }
+        }), at: index ?? entries.endIndex)
     }
 
     // Rename is always offered (not a configurable slot action), just above Delete.
