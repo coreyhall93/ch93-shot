@@ -77,6 +77,7 @@ struct VideoEditorRailButton: View {
     case .cursor: return "cursorarrow.rays"
     case .camera: return "person.crop.square"
     case .captions: return "captions.bubble"
+    case .redactions: return "eye.slash"
     }
   }
 
@@ -88,6 +89,7 @@ struct VideoEditorRailButton: View {
     case .cursor: return L10n.VideoEditor.cursorSection
     case .camera: return L10n.VideoEditor.cameraSection
     case .captions: return L10n.VideoEditor.captionsSection
+    case .redactions: return "Redactions"
     }
   }
 

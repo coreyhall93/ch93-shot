@@ -56,6 +56,8 @@ nonisolated struct TimelineClip: Identifiable, Equatable, Hashable, Codable {
   /// Optional video transition applied across the seam entering this clip.
   var leadingTransition: TimelineClipTransition? = nil
 
+  var redactions: [VideoRedaction]
+
   /// Shortest a clip may be trimmed. Splitting also refuses to create anything shorter.
   static let minDuration: TimeInterval = 0.1
   static let maxDurationSeconds: TimeInterval = 864_000
@@ -103,13 +105,15 @@ nonisolated struct TimelineClip: Identifiable, Equatable, Hashable, Codable {
     slotEnd: TimeInterval? = nil,
     leadingGap: TimeInterval = 0,
     isAudioDetached: Bool = false,
-    leadingTransition: TimelineClipTransition? = nil
+    leadingTransition: TimelineClipTransition? = nil,
+    redactions: [VideoRedaction] = []
   ) {
     self.id = id
     self.source = source
     self.sourceDuration = sourceDuration.isFinite ? min(max(0, sourceDuration), Self.maxDurationSeconds) : 0
     self.leadingGap = leadingGap.isFinite ? min(max(0, leadingGap), Self.maxLeadingGapSeconds) : 0
     self.isAudioDetached = isAudioDetached
+    self.redactions = redactions
     self.leadingTransition = leadingTransition?.isActive == true ? leadingTransition : nil
     let safeSourceStart = sourceStart.isFinite ? sourceStart : 0
     let safeSourceEnd = sourceEnd?.isFinite == true ? sourceEnd : nil
@@ -159,7 +163,8 @@ nonisolated struct TimelineClip: Identifiable, Equatable, Hashable, Codable {
       slotEnd: slotEnd,
       leadingGap: leadingGap,
       isAudioDetached: isAudioDetached,
-      leadingTransition: leadingTransition
+      leadingTransition: leadingTransition,
+      redactions: redactions
     )
   }
 
@@ -179,6 +184,12 @@ nonisolated struct TimelineClip: Identifiable, Equatable, Hashable, Codable {
     let rawGap = (try? c.decodeIfPresent(TimeInterval.self, forKey: .leadingGap)) ?? 0
     let decodedDetached = (try? c.decodeIfPresent(Bool.self, forKey: .isAudioDetached)) ?? false
     let decodedTransition = try? c.decodeIfPresent(TimelineClipTransition.self, forKey: .leadingTransition)
+    let masks = c.contains(.redactions) ? try c.decode([VideoRedaction].self, forKey: .redactions) : []
+    guard masks.count <= PersistedVideoEditorEditState.maxDecodedItems,
+          masks.allSatisfy({ $0.end <= rawDuration }),
+          Set(masks.map(\.id)).count == masks.count else {
+      throw DecodingError.dataCorruptedError(forKey: .redactions, in: c, debugDescription: "Invalid mask collection")
+    }
     self.init(
       id: decodedId,
       source: decodedSource,
@@ -189,7 +200,8 @@ nonisolated struct TimelineClip: Identifiable, Equatable, Hashable, Codable {
       slotEnd: rawSlotEnd,
       leadingGap: rawGap,
       isAudioDetached: decodedDetached,
-      leadingTransition: decodedTransition
+      leadingTransition: decodedTransition,
+      redactions: masks
     )
   }
 }

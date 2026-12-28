@@ -27,6 +27,7 @@ nonisolated class ZoomCompositor {
   private let studioRecipe: VideoEditorStudioRecipe
   private let motionBlur: VideoEditorMotionBlurSettings
   let textOverlays: [VideoEditorTextOverlay]
+  let redactionExport: VideoRedactionExport?
   private let exportTransitions: [VideoEditorExportTransition]
   private let blackRanges: [Range<TimeInterval>]
   let paddedRenderSize: CGSize
@@ -45,6 +46,7 @@ nonisolated class ZoomCompositor {
     studioRecipe: VideoEditorStudioRecipe = .empty,
     motionBlur: VideoEditorMotionBlurSettings = .disabled,
     textOverlays: [VideoEditorTextOverlay] = [],
+    redactionExport: VideoRedactionExport? = nil,
     exportTransitions: [VideoEditorExportTransition] = [],
     blackRanges: [Range<TimeInterval>] = []
   ) {
@@ -66,6 +68,7 @@ nonisolated class ZoomCompositor {
         }
         return lhs.startTime < rhs.startTime
       }
+    self.redactionExport = redactionExport
     self.exportTransitions = exportTransitions
     self.blackRanges = blackRanges
 
@@ -135,6 +138,7 @@ nonisolated class ZoomCompositor {
       motionBlur: motionBlur,
       frameDurationSeconds: resolvedFrameDuration,
       textOverlays: textOverlays,
+      redactionExport: redactionExport,
       exportTransitions: exportTransitions,
       blackRanges: blackRanges
     )
@@ -220,6 +224,7 @@ nonisolated class ZoomVideoCompositionInstruction: NSObject, AVVideoCompositionI
   let motionBlur: VideoEditorMotionBlurSettings
   let frameDurationSeconds: TimeInterval
   let textOverlays: [VideoEditorTextOverlay]
+  let redactionExport: VideoRedactionExport?
   let exportTransitions: [VideoEditorExportTransition]
   /// Output times without video: gaps between clips and audio past the last frame. A track
   /// holds its last frame there, so these cannot be told from the source frames.
@@ -281,6 +286,7 @@ nonisolated class ZoomVideoCompositionInstruction: NSObject, AVVideoCompositionI
     motionBlur: VideoEditorMotionBlurSettings = .disabled,
     frameDurationSeconds: TimeInterval = 1.0 / 30.0,
     textOverlays: [VideoEditorTextOverlay] = [],
+    redactionExport: VideoRedactionExport? = nil,
     exportTransitions: [VideoEditorExportTransition] = [],
     blackRanges: [Range<TimeInterval>] = []
   ) {
@@ -306,6 +312,7 @@ nonisolated class ZoomVideoCompositionInstruction: NSObject, AVVideoCompositionI
     self.motionBlur = motionBlur
     self.frameDurationSeconds = frameDurationSeconds
     self.textOverlays = textOverlays
+    self.redactionExport = redactionExport
     self.exportTransitions = exportTransitions
     self.blackRanges = blackRanges
     super.init()
@@ -482,7 +489,8 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
     guard let sourceBuffer else {
       let availableTrackIDs = request.sourceTrackIDs.map(\.int32Value)
       let auxiliaryIDs = Set(instruction.auxiliaryTrackIDs.values)
-      if let firstTrackID = availableTrackIDs.first(where: { !auxiliaryIDs.contains($0) }),
+      if instruction.redactionExport == nil,
+         let firstTrackID = availableTrackIDs.first(where: { !auxiliaryIDs.contains($0) }),
          let fallbackBuffer = request.sourceFrame(byTrackID: firstTrackID) {
         print("🔄 [Compositor] Frame \(frameCount): Using fallback trackID \(firstTrackID)")
         finishPassthrough(fallbackBuffer, for: request)
@@ -566,6 +574,7 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
        !needsCanvasFit,
        !instruction.hasStudioLayers,
        !hasActiveTextAtTime,
+       instruction.redactionExport == nil,
        activeTransition == nil {
       finishPassthrough(sourceBuffer, for: request)
       return
@@ -583,6 +592,10 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
       outputTime: currentTime,
       auxiliaryFrames: auxiliaryFrames(for: instruction, request: request)
     ) else {
+      if instruction.redactionExport != nil {
+        request.finish(with: ZoomCompositor.ZoomCompositorError.compositionFailed)
+        return
+      }
       print("❌ [Compositor] Frame \(frameCount): applyEffects returned nil, passing through")
       if frameCount == 1 || frameCount % 30 == 0 {
         DiagnosticLogger.shared.log(
@@ -610,8 +623,19 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
     outputTime: TimeInterval,
     auxiliaryFrames: [VideoEditorStudioAuxiliaryTrack: CVPixelBuffer]
   ) -> CVPixelBuffer? {
-    // Create CIImage from source buffer
-    var processedImage = CIImage(cvPixelBuffer: sourceBuffer)
+    func sourceImage(_ buffer: CVPixelBuffer, at time: TimeInterval) -> CIImage {
+      let image = CIImage(cvPixelBuffer: buffer)
+      guard let plan = instruction.redactionExport else { return image }
+      let t = plan.transform(at: time)
+      if t.isIdentity, image.extent.size == plan.size { return image }
+      // Flip the two off-diagonal terms from track coordinates to bottom-left CI space.
+      let oriented = image.transformed(by: CGAffineTransform(a: t.a, b: -t.b, c: -t.c, d: t.d, tx: 0, ty: 0))
+      let fit = VideoEditorExportLayout.aspectFitRect(sourceSize: oriented.extent.size, in: plan.size)
+      return placeImageOnCanvas(oriented, canvasSize: plan.size, fittedRect: fit)
+    }
+
+    let seam = crossfadeIncomingBuffer == nil ? nil : activeTransition?.cutTime
+    var processedImage = sourceImage(sourceBuffer, at: seam?.nextDown ?? outputTime)
     let sourceExtent = processedImage.extent
 
     // Blend dual-track Crossfade transition or apply Dip-to-Black curve on video frames.
@@ -620,7 +644,7 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
       case .crossfade:
         if let incomingBuffer = crossfadeIncomingBuffer {
           let progress = activeTransition.progress(at: outputTime)
-          var incomingImage = CIImage(cvPixelBuffer: incomingBuffer)
+          var incomingImage = sourceImage(incomingBuffer, at: activeTransition.cutTime)
           if incomingImage.extent.size != sourceExtent.size,
              incomingImage.extent.width > 0,
              incomingImage.extent.height > 0 {
@@ -661,6 +685,18 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
       instruction: instruction,
       auxiliaryFrames: auxiliaryFrames
     )
+
+    let masks = instruction.redactionExport?.masks.filter {
+      $0.covers(outputTime, frameDuration: instruction.frameDurationSeconds)
+    } ?? []
+    // Eliminate source detail before resampling, then cover every shutter sample again
+    // on the final canvas so the rectangle stays opaque even during motion blur.
+    if !masks.isEmpty {
+      processedImage = cover(
+        masks, on: processedImage, videoRect: sourceExtent,
+        transform: VideoRedactionTransform(zoom: 1, center: .zero)
+      )
+    }
 
     // True physical shutter-angle motion blur renders zoom + temporal sub-frame accumulation in one GPU pass.
     if shutterPlan.isActive {
@@ -745,6 +781,13 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
       )
     }
 
+    if !masks.isEmpty {
+      processedImage = cover(
+        masks, on: processedImage, videoRect: fittedRect.offsetBy(dx: padding, dy: padding),
+        transform: VideoRedactionTransform(zoom: zoomLevel, center: center, shutter: shutterPlan)
+      )
+    }
+
     // Create output buffer
     guard let renderContext else { return nil }
     guard let outputBuffer = renderContext.newPixelBuffer() else { return nil }
@@ -753,6 +796,22 @@ nonisolated class ZoomVideoCompositorClass: NSObject, AVVideoCompositing {
     ciContext.render(processedImage, to: outputBuffer)
 
     return outputBuffer
+  }
+
+  private func cover(
+    _ masks: [VideoRedaction], on image: CIImage, videoRect: CGRect, transform: VideoRedactionTransform
+  ) -> CIImage {
+    var result = image
+    for mask in masks {
+      let rect = transform.displayRect(for: mask.rect, in: videoRect.size)
+      guard !rect.isNull, !rect.isEmpty else { continue }
+      let ciRect = CGRect(
+        x: videoRect.minX + rect.minX, y: videoRect.maxY - rect.maxY,
+        width: rect.width, height: rect.height
+      ).integral
+      result = CIImage(color: .black).cropped(to: ciRect).composited(over: result)
+    }
+    return result
   }
 
   // MARK: - Studio Layer Hooks

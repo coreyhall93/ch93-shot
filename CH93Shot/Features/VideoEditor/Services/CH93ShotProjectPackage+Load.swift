@@ -84,8 +84,12 @@ nonisolated extension CH93ShotProjectPackage {
     guard manifest.schemaVersion >= 1 else {
       throw CH93ShotProjectPackageError.manifestCorrupted("Invalid schemaVersion \(manifest.schemaVersion)")
     }
-    guard manifest.schemaVersion <= CH93ShotProjectManifest.currentSchemaVersion else {
+    guard manifest.schemaVersion <= PersistedVideoEditorEditState.maskSchemaVersion else {
       throw CH93ShotProjectPackageError.unsupportedSchemaVersion(manifest.schemaVersion)
+    }
+
+    guard manifest.schemaVersion == manifest.editState.requiredSchemaVersion else {
+      throw CH93ShotProjectPackageError.manifestCorrupted("Missing or inconsistent video masks")
     }
 
     let fm = FileManager.default

@@ -38,6 +38,10 @@ struct VideoEditorLeftSidebar: View {
       VideoEditorCameraSettingsPanel(state: state)
         .frame(width: 240)
         .frame(maxHeight: .infinity)
+    case .redactions:
+      VideoRedactionPanel(state: state, playback: state.playbackState)
+        .frame(width: 250)
+        .frame(maxHeight: .infinity)
     case .captions:
       VideoEditorCaptionsPanel(state: state)
         .frame(width: 240)

@@ -78,6 +78,19 @@ struct ZoomableVideoPlayerSection: View {
         if !state.textOverlays.isEmpty {
           VideoEditorTextOverlayHost(state: state, canvasSize: compositeSize)
         }
+
+        if state.isDrawingRedactions || state.clips.contains(where: { !$0.redactions.isEmpty }) {
+          VideoRedactionPreview(
+            state: state,
+            playback: playbackState,
+            masks: state.previewRedactions,
+            transform: VideoRedactionTransform(
+              zoom: currentZoomLevel, center: currentZoomCenter, shutter: currentShutterPlan
+            ),
+            size: displayedVideoRect.size
+          )
+          .transition(.identity)
+        }
       }
       .frame(width: compositeSize.width, height: compositeSize.height)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignmentValue)
@@ -202,6 +215,8 @@ struct ZoomableVideoPlayerSection: View {
             .frame(width: displayedVideoRect.width, height: displayedVideoRect.height)
             .allowsHitTesting(false)
         } else if transition.style == .crossfade,
+                  // Thumbnails can contain pixels outside the protected time range.
+                  !state.clips.contains(where: { !$0.redactions.isEmpty }),
                   let blendImage = transitionCrossfadeImage(for: transition) {
           let dissolveOpacity = transition.progress < 0.5
             ? transition.progress * 0.5

@@ -21,6 +21,7 @@ enum VideoEditorLeftSidebarPanel: Hashable, CaseIterable {
   case cursor
   case camera
   case captions
+  case redactions
 }
 
 /// AVPlayer callbacks and schedule access are serialized on `queue`. Observer
@@ -2732,7 +2733,10 @@ final class VideoEditorState: ObservableObject {
       gifTrimEnd = duration
       return
     }
-    clips = [TimelineClip(source: .primary, sourceDuration: CMTimeGetSeconds(duration))]
+    let masks = clips.filter(\.isPrimary).flatMap(\.redactions).compactMap {
+      VideoRedaction(rect: $0.rect, start: $0.start, end: $0.end)
+    }
+    clips = [TimelineClip(source: .primary, sourceDuration: CMTimeGetSeconds(duration), redactions: masks)]
     selectedClipId = clips.first?.id
   }
 
@@ -3969,7 +3973,8 @@ final class VideoEditorState: ObservableObject {
       slotStart: original.sourceStart,
       slotEnd: original.sourceEnd,
       leadingGap: 0,
-      isAudioDetached: original.isAudioDetached
+      isAudioDetached: original.isAudioDetached,
+      redactions: original.redactions
     )
     var updated = clips
     // Compact trailing unused slot on the original so the copy lands flush after its visible edge.
@@ -3984,7 +3989,8 @@ final class VideoEditorState: ObservableObject {
         slotEnd: original.sourceEnd,
         leadingGap: original.leadingGap,
         isAudioDetached: original.isAudioDetached,
-        leadingTransition: original.leadingTransition
+        leadingTransition: original.leadingTransition,
+        redactions: original.redactions
       )
     }
     updated.insert(copy, at: idx + 1)
@@ -4022,7 +4028,8 @@ final class VideoEditorState: ObservableObject {
       slotEnd: cutPoint,
       leadingGap: original.leadingGap,
       isAudioDetached: original.isAudioDetached,
-      leadingTransition: original.leadingTransition
+      leadingTransition: original.leadingTransition,
+      redactions: original.redactions.compactMap { $0.clipped(to: original.slotStart ... cutPoint) }
     )
     let second = TimelineClip(
       source: original.source,
@@ -4033,7 +4040,8 @@ final class VideoEditorState: ObservableObject {
       slotEnd: original.slotEnd,
       leadingGap: 0,
       isAudioDetached: original.isAudioDetached,
-      leadingTransition: nil
+      leadingTransition: nil,
+      redactions: original.redactions.compactMap { $0.clipped(to: cutPoint ... original.slotEnd) }
     )
 
     DiagnosticLogger.shared.log(.debug, .editor, "Split clip", context: [
@@ -4199,7 +4207,8 @@ final class VideoEditorState: ObservableObject {
           slotEnd: prevClip.sourceEnd,
           leadingGap: prevClip.leadingGap,
           isAudioDetached: prevClip.isAudioDetached,
-          leadingTransition: prevClip.leadingTransition
+          leadingTransition: prevClip.leadingTransition,
+          redactions: prevClip.redactions
         )
         prevStructuralEnd = prevActiveEnd
       } else {
@@ -4218,7 +4227,8 @@ final class VideoEditorState: ObservableObject {
       slotEnd: clip.sourceEnd,
       leadingGap: newLeadingGap,
       isAudioDetached: clip.isAudioDetached,
-      leadingTransition: newLeadingGap > 0.05 ? nil : clip.leadingTransition
+      leadingTransition: newLeadingGap > 0.05 ? nil : clip.leadingTransition,
+      redactions: clip.redactions
     )
 
     if let nextActiveStart, idx + 1 < updated.count {
@@ -4237,7 +4247,8 @@ final class VideoEditorState: ObservableObject {
           slotEnd: nextClip.slotEnd,
           leadingGap: nextGap,
           isAudioDetached: nextClip.isAudioDetached,
-          leadingTransition: nextGap > 0.05 ? nil : nextClip.leadingTransition
+          leadingTransition: nextGap > 0.05 ? nil : nextClip.leadingTransition,
+          redactions: nextClip.redactions
         )
       } else {
         var adjustedNext = nextClip
@@ -4316,7 +4327,8 @@ final class VideoEditorState: ObservableObject {
       slotEnd: newSlotEnd,
       leadingGap: newLeadingGap,
       isAudioDetached: old.isAudioDetached,
-      leadingTransition: old.leadingTransition
+      leadingTransition: old.leadingTransition,
+      redactions: old.redactions
     )
     updated[index] = new
     guard updated != oldClips else { return }

@@ -91,6 +91,13 @@ nonisolated struct VideoEditorSessionData: Equatable {
 /// using the same durable representation as Annotate sessions.
 nonisolated struct PersistedVideoEditorEditState: Codable, Equatable {
   static let maxDecodedItems: Int = 2_000
+  // Older editors would ignore an unknown clip property and render private footage.
+  // Keep ordinary sessions at v1, but require a mask-aware reader for protected edits.
+  static let maskSchemaVersion = 2
+  private var redactionCount: Int?
+  var requiredSchemaVersion: Int {
+    redactionCount == nil ? PersistedVideoEditorSession.currentSchemaVersion : Self.maskSchemaVersion
+  }
 
   var clips: [TimelineClip]
   var zoomSegments: [ZoomSegment]
@@ -115,7 +122,7 @@ nonisolated struct PersistedVideoEditorEditState: Codable, Equatable {
   var textOverlays: [VideoEditorTextOverlay]?
 
   private enum CodingKeys: String, CodingKey {
-    case clips, zoomSegments, speedSegments, backgroundStyle
+    case clips, zoomSegments, speedSegments, backgroundStyle, redactionCount
     case backgroundPadding, backgroundShadowIntensity, backgroundCornerRadius
     case backgroundAlignment, backgroundAspectRatio, exportSettings, isMuted
     case cursorSettings, cameraSettings, captions, motionBlurSettings
@@ -126,6 +133,13 @@ nonisolated struct PersistedVideoEditorEditState: Codable, Equatable {
     let c = try decoder.container(keyedBy: CodingKeys.self)
     let rawClips = try c.decode([TimelineClip].self, forKey: .clips)
     clips = Self.deduplicateClips(Array(rawClips.prefix(Self.maxDecodedItems)))
+    redactionCount = try c.decodeIfPresent(Int.self, forKey: .redactionCount)
+    let actual = clips.reduce(0) { $0 + $1.redactions.count }
+    guard (redactionCount ?? 0) == actual, redactionCount != 0 else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .redactionCount, in: c, debugDescription: "Missing or inconsistent video masks"
+      )
+    }
     let rawZooms = try c.decode([ZoomSegment].self, forKey: .zoomSegments)
     zoomSegments = Self.deduplicateZooms(Array(rawZooms.prefix(Self.maxDecodedItems)))
     let rawSpeeds = try c.decode([SpeedSegment].self, forKey: .speedSegments)
@@ -187,7 +201,8 @@ nonisolated struct PersistedVideoEditorEditState: Codable, Equatable {
           slotEnd: item.slotEnd,
           leadingGap: item.leadingGap,
           isAudioDetached: item.isAudioDetached,
-          leadingTransition: item.leadingTransition
+          leadingTransition: item.leadingTransition,
+          redactions: item.redactions
         )
       }
       seen.insert(item.id)
@@ -263,6 +278,8 @@ nonisolated struct PersistedVideoEditorEditState: Codable, Equatable {
 
   init(sessionData: VideoEditorSessionData) {
     clips = sessionData.clips
+    let maskCount = clips.reduce(0) { $0 + $1.redactions.count }
+    redactionCount = maskCount == 0 ? nil : maskCount
     zoomSegments = sessionData.zoomSegments
     speedSegments = sessionData.speedSegments
     backgroundStyle = CodableBackgroundStyle(from: sessionData.backgroundStyle)
@@ -337,13 +354,14 @@ nonisolated struct PersistedVideoEditorSession: Codable {
     createdAt: Date,
     updatedAt: Date = Date()
   ) {
-    schemaVersion = Self.currentSchemaVersion
+    let editState = PersistedVideoEditorEditState(sessionData: sessionData)
+    schemaVersion = editState.requiredSchemaVersion
     self.sourceFilePath = sourceFilePath
     self.sourceFilePathHash = sourceFilePathHash
     self.sourceSignature = sourceSignature
     self.sourceSnapshotFileName = sourceSnapshotFileName
     recordingMetadata = sessionData.recordingMetadata
-    editState = PersistedVideoEditorEditState(sessionData: sessionData)
+    self.editState = editState
     self.createdAt = createdAt
     self.updatedAt = updatedAt
   }

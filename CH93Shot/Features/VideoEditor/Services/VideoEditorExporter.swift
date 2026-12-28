@@ -15,6 +15,7 @@ enum VideoEditorExporter {
 
   /// Capture before suspending so an edit during path generation cannot mix recipes.
   static func prepareSnapshot(for state: VideoEditorState) async throws -> VideoEditorExportSnapshot {
+    guard !state.sessionRestoreFailed else { throw ExportError.exportFailed }
     var snapshot = VideoEditorExportSnapshot(state: state)
     snapshot.autoFocusPaths = await state.awaitExactAutoFocusPaths(
       for: snapshot.zoomSegments,
@@ -102,6 +103,7 @@ enum VideoEditorExporter {
     let hasStudioLayers = state.studioRecipe.hasActiveLayers
       || !state.clickSoundTimes.isEmpty
       || state.hasTextOverlays
+      || state.clips.contains { !$0.redactions.isEmpty }
       || state.hasActiveTransitions
     return hasCameraEffects || hasBackground || hasCustomAudio || hasSpeed || hasSequenceEdits || hasStudioLayers
   }
@@ -350,7 +352,10 @@ enum VideoEditorExporter {
     print("🔍 [ZoomExport] Composition video track ID: \(compositionVideoTrack.trackID)")
 
     let transform = try await sourceVideoTrack.load(.preferredTransform)
-    compositionVideoTrack.preferredTransform = transform
+    let hasMasks = clips.contains { !$0.redactions.isEmpty }
+    // A custom compositor receives native samples. In masked exports we orient them
+    // ourselves, before applying the same normalized crop as the player.
+    compositionVideoTrack.preferredTransform = hasMasks ? .identity : transform
     print("🔍 [ZoomExport] Applied video transform: \(transform)")
 
     let usesDualTrackCrossfade = state.placements.indices.dropFirst().contains { idx in
@@ -376,7 +381,7 @@ enum VideoEditorExporter {
       ) else {
         throw ExportError.exportFailed
       }
-      trackB.preferredTransform = transform
+      trackB.preferredTransform = compositionVideoTrack.preferredTransform
       secondaryVideoTrack = trackB
     }
 
@@ -505,7 +510,9 @@ enum VideoEditorExporter {
                 let half = eff / 2.0
                 if transition.style == .crossfade {
                   desiredLeadIn = min(half, span.startSeconds)
-                  leadInHandle = min(desiredLeadIn, clip.sourceStart)
+                  // A cut may have removed the only mask. Never sample across the cut.
+                  // In a masked project, also keep trimmed footage out of the dissolve.
+                  if !hasMasks { leadInHandle = min(desiredLeadIn, max(0, clip.sourceStart - clip.slotStart)) }
                 }
                 let cutSeq = span.startSeconds
                 exportTransitions.append(
@@ -536,7 +543,7 @@ enum VideoEditorExporter {
               )
               if eff > 0.01 {
                 desiredLeadOut = eff / 2.0
-                leadOutHandle = min(desiredLeadOut, max(0, clip.sourceDuration - clip.sourceEnd))
+                if !hasMasks { leadOutHandle = min(desiredLeadOut, max(0, clip.slotEnd - clip.sourceEnd)) }
               }
             }
           }
@@ -729,6 +736,28 @@ enum VideoEditorExporter {
       blackRanges.append(videoCursor ..< .infinity)
     }
 
+    var redactionExport: VideoRedactionExport?
+    if hasMasks {
+      var sources: [VideoRedactionExport.Source] = []
+      for placement in placements {
+        let trackTransform: CGAffineTransform
+        if placement.clip.isPrimary {
+          trackTransform = transform
+        } else {
+          let asset = state.clipAsset(for: placement.clip)
+          guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw ExportError.exportFailed }
+          trackTransform = try await track.load(.preferredTransform)
+        }
+        sources.append(.init(start: sequenceMap.toOutput(placement.start), transform: trackTransform))
+      }
+      let masks = VideoRedaction.projected(
+        onto: placements,
+        mapTime: sequenceMap.toOutput,
+        crossfades: exportTransitions.filter { $0.style == .crossfade }.map { $0.startTime ... $0.endTime }
+      )
+      redactionExport = VideoRedactionExport(masks: masks, sources: sources, size: state.naturalSize)
+    }
+
     // Create zoom compositor with correct render size from the start
     print("🔍 [ZoomExport] Creating ZoomCompositor with renderSize: \(baseRenderSize)")
     let zoomCompositor = ZoomCompositor(
@@ -743,6 +772,7 @@ enum VideoEditorExporter {
       studioRecipe: state.studioRecipe,
       motionBlur: state.motionBlurSettings,
       textOverlays: adjustedTextOverlays,
+      redactionExport: redactionExport,
       exportTransitions: exportTransitions,
       blackRanges: blackRanges
     )

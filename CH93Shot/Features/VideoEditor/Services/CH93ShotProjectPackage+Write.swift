@@ -260,7 +260,7 @@ nonisolated extension CH93ShotProjectPackage {
 
     let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
     let manifest = CH93ShotProjectManifest(
-      schemaVersion: CH93ShotProjectManifest.currentSchemaVersion,
+      schemaVersion: persistedEditState.requiredSchemaVersion,
       createdAt: previousCreatedAt,
       updatedAt: now,
       appVersion: appVersion,
@@ -289,7 +289,7 @@ nonisolated extension CH93ShotProjectPackage {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let verifiedManifest = try decoder.decode(CH93ShotProjectManifest.self, from: verifiedData)
-    guard verifiedManifest.schemaVersion == CH93ShotProjectManifest.currentSchemaVersion,
+    guard verifiedManifest.schemaVersion == manifest.schemaVersion,
           fm.fileExists(atPath: stagingPrimaryURL.path)
     else {
       throw CH93ShotProjectPackageError.manifestCorrupted("Post-write staging verification failed")

@@ -70,7 +70,8 @@ nonisolated enum VideoEditorTimelineCut {
           slotEnd: piece.slot.upperBound,
           leadingGap: keptOriginalID ? 0 : clip.leadingGap,
           isAudioDetached: clip.isAudioDetached,
-          leadingTransition: keptOriginalID ? nil : clip.leadingTransition
+          leadingTransition: keptOriginalID ? nil : clip.leadingTransition,
+          redactions: clip.redactions.compactMap { $0.clipped(to: piece.slot) }
         ))
         keptOriginalID = true
       }

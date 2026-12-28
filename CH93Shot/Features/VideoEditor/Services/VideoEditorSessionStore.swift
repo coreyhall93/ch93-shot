@@ -112,7 +112,7 @@ final class VideoEditorSessionStore {
       return nil
     }
 
-    guard manifest.schemaVersion == PersistedVideoEditorSession.currentSchemaVersion,
+    guard manifest.schemaVersion == manifest.editState.requiredSchemaVersion,
           manifest.sourceFilePath == normalizedPath,
           manifest.sourceFilePathHash == pathHash,
           let currentSignature = fileSignature(for: sourceURL),
@@ -925,7 +925,7 @@ final class VideoEditorSessionStore {
     }
 
     if let probe = try? JSONDecoder().decode(ManifestSchemaProbe.self, from: data),
-       probe.schemaVersion > PersistedVideoEditorSession.currentSchemaVersion {
+       probe.schemaVersion > PersistedVideoEditorEditState.maskSchemaVersion {
       return .newerSchema(probe.schemaVersion)
     }
 
@@ -933,6 +933,9 @@ final class VideoEditorSessionStore {
     decoder.dateDecodingStrategy = .iso8601
     do {
       let decoded = try decoder.decode(PersistedVideoEditorSession.self, from: data)
+      guard decoded.schemaVersion == decoded.editState.requiredSchemaVersion else {
+        return .corruptOrOversized("inconsistent-mask-version")
+      }
       return .valid(decoded)
     } catch {
       return .corruptOrOversized("decode-failed")

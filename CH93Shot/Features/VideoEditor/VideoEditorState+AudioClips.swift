@@ -870,7 +870,8 @@ extension VideoEditorState {
       slotEnd: clip.slotEnd,
       leadingGap: 0,
       isAudioDetached: clip.isAudioDetached,
-      leadingTransition: clip.leadingTransition
+      leadingTransition: clip.leadingTransition,
+      redactions: clip.redactions
     )
     if clipIndex > 0 {
       let prev = updated[clipIndex - 1]
@@ -884,7 +885,8 @@ extension VideoEditorState {
         slotEnd: prev.sourceEnd,
         leadingGap: prev.leadingGap,
         isAudioDetached: prev.isAudioDetached,
-        leadingTransition: prev.leadingTransition
+        leadingTransition: prev.leadingTransition,
+        redactions: prev.redactions
       )
     }
     applyClipsReplacing(updated, recordUndo: true)
@@ -904,7 +906,8 @@ extension VideoEditorState {
         slotEnd: clip.sourceEnd,
         leadingGap: 0,
         isAudioDetached: clip.isAudioDetached,
-        leadingTransition: clip.leadingTransition
+        leadingTransition: clip.leadingTransition,
+        redactions: clip.redactions
       )
     }
     applyClipsReplacing(updated, recordUndo: true)
