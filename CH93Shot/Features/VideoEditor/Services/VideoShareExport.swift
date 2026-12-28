@@ -5,7 +5,7 @@ import Foundation
 @MainActor
 enum VideoShareExport {
   static func withRenderedFile<T>(
-    state: VideoEditorState, send: (URL) async throws -> T
+    state: VideoEditorState, reportsProgress: Bool = true, send: (URL) async throws -> T
   ) async throws -> T {
     try Task.checkCancellation()
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -15,10 +15,13 @@ enum VideoShareExport {
     let access = SandboxFileAccessManager.shared.beginAccessingURL(state.editingSourceURL)
     defer { access.stop() }
     let muted = state.isMuted || state.exportSettings.audioMode == .mute
-    state.progressOperation = state.isGIF ? .exportGIF : .exportVideo
-    state.exportStatusMessage = state.progressOperation.initialStatusMessage
-    state.exportProgress = 0
+    if reportsProgress {
+      state.progressOperation = state.isGIF ? .exportGIF : .exportVideo
+      state.exportStatusMessage = state.progressOperation.initialStatusMessage
+      state.exportProgress = 0
+    }
     let progress: (Float) -> Void = { fraction in
+      guard reportsProgress else { return }
       Task { @MainActor in
         if state.progressOperation != .uploadToCloud { state.exportProgress = fraction }
       }
@@ -38,9 +41,11 @@ enum VideoShareExport {
       }
     }
     try Task.checkCancellation()
-    state.progressOperation = .uploadToCloud
-    state.exportStatusMessage = state.progressOperation.initialStatusMessage
-    state.exportProgress = 0
+    if reportsProgress {
+      state.progressOperation = .uploadToCloud
+      state.exportStatusMessage = state.progressOperation.initialStatusMessage
+      state.exportProgress = 0
+    }
     return try await send(file)
   }
 }

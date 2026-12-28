@@ -92,6 +92,10 @@ struct VideoEditorBottomBar: View {
 
           Spacer()
 
+          if !state.isGIF {
+            RecordingNotesButton(state: state)
+          }
+
           if shouldShowCloudButton {
             let tooltip = alreadyUploadedToCloud
               ? L10n.AnnotateUI.uploadedToCloud
