@@ -31,6 +31,19 @@ Choose **Share Page** to send a link right away. **Direct File** is useful for e
 
 **Automatic uploads send the original before you can redact it.** This is an opt-in setting for each capture type. Saving a new cloud configuration turns it off. Editing a local copy cannot recall a previously shared link. For providers with web-only deletion, use the provider’s site to delete the upload before clearing its local history entry.
 
+## Share with WordPress
+
+Use **Settings → Cloud → WordPress** to connect a site. Pick the globe in an editor or choose **Upload to WordPress** from Quick Access or History. Each choice applies to one capture. Cloudup and your other cloud settings stay in place. See the [WordPress setup guide](docs/WORDPRESS.md) for PressShot folders, tags, expiring links, and VideoPress uploads.
+
+## Capture, redact, and document
+
+- In **Scrolling Capture**, select **←**, **↓**, or **→** before you start. Scroll manually or use **Auto Scroll**.
+- In **Annotate**, select **Blur → Mask Text** and drag over text. The whole area stays covered until Apple Vision finds lines to mask. Review the result at full size. Text recognition can miss a line.
+- In the video editor, pause on the first sensitive frame, choose **Redactions** in the left rail, and drag over the footage. Adjust when the mask ends, or cover the whole clip. Check each cut, zoom, and transition. **Share the rendered video.** Editable projects include the original footage. A mask hides pixels and leaves speech intact. Mute the video to remove audio.
+- Press **⇧⌘N** in the video editor for **Recording notes**. Generate a local transcript, review recorded click steps, and search text from sampled frames or timeline bookmarks. Select the text and frames to include, then save Markdown. Notes use the edited video. The Mac may need a speech model. Some Markdown readers hide embedded pictures.
+
+In a regular video editor window, the cloud button and **⌘U** render the current edit before uploading. Project windows use **Export**. Quick Access and History use the saved file. Review the output before sharing anything sensitive.
+
 ## Features
 
 - **Capture**
@@ -99,4 +112,4 @@ Forked from [Snapzy](https://github.com/duongductrong/Snapzy) (BSD 3-Clause) and
 
 ## License
 
-BSD 3-Clause License. See [LICENSE](LICENSE).
+CH93 Shot uses the [BSD 3-Clause License](LICENSE). The separate, optional [WordPress helper](integrations/wordpress/ch93-shot-source.php) is GPL-2.0-or-later.

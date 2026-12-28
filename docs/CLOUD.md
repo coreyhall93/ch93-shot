@@ -2,16 +2,16 @@
 
 Bring-your-own-storage cloud uploads for captures: AWS S3, Cloudflare R2, Google Drive, Cloudup, the imgbb image host, and user-defined HTTP uploaders (ShareX `.sxcu` compatible). No CH93Shot servers, no telemetry — files go straight from the Mac to the user's bucket, drive, Cloudup account, imgbb account, or server.
 
-Verified against `CH93Shot/Services/Cloud/`, `CH93Shot/Features/Preferences/Components/PreferencesCloud*.swift`, and upload call sites at HEAD (`v2.3.2`).
+The [WordPress integration](WORDPRESS.md) is a separate, manual destination. It keeps per-site credentials and upload history independent of the default cloud configuration.
 
 ## Sharing a capture
 
-- **Quick Access**, **History**, and **Video Editor** can upload the current file. Annotate (⌘U) prepares a rendered copy of the current edit. If rendering fails, the editor stays open and the original is never substituted. An older public link may remain accessible.
+- **Quick Access** and **History** share the saved file. **Annotate** and the **Video Editor** render the current edit for the cloud button and ⌘U. Saved video projects use Export for default cloud sharing. If rendering fails, the editor stays open and the original is never substituted. An older public link may remain accessible.
 - **Settings → Capture → General** and **Settings → Cloud** expose the same opt-in upload and copy-link steps. Confirm the destination separately for screenshots and recordings. The original is sent before editing or redaction. Saving the cloud configuration turns off automatic sharing. Manage custom steps in Automations.
 
 - **Automations** — the `upload` step ([AUTOMATIONS.md](AUTOMATIONS.md)) uploads the current file (the capture, or its transformed working copy) and a following `copyLink` step copies it as URL, Markdown, HTML, BBCode or a custom template. Failures fall back to copying the file and showing a Quick Access card; the failure notification has a Retry button. (Milestone 1's combined `uploadAndCopyLink` step migrates to the pair.)
 - `CloudShareService` (`CH93Shot/Services/Cloud/CloudShareService.swift`) is the shared upload-and-share path for the Quick Access card and automations: scoped file access, `CloudManager.upload`, background delete of a replaced key, link text, pasteboard write.
-- Editor/card entry points are gated on `CloudManager.shared.isConfigured` **and** `QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud)` (Quick Access action customization can hide the action).
+- Default cloud entry points are gated on `CloudManager.shared.isConfigured` **and** `QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud)` (Quick Access action customization can hide the action).
 
 ## Provider architecture
 
