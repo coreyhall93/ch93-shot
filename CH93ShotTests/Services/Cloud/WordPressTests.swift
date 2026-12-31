@@ -111,6 +111,32 @@ final class WordPressTests: XCTestCase {
     }
   }
 
+  func testVideoPressForbiddenTicketDoesNotMisreportBadCredentials() async throws {
+    let forbidden = #"{"code":"rest_forbidden","data":{"status":403}}"#
+    let fake = WordPressFixture([
+      .init(403, forbidden), .init(401, #"{"code":"incorrect_password"}"#), .init(403, forbidden)
+    ])
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+    try Data([1]).write(to: file)
+    defer { try? FileManager.default.removeItem(at: file) }
+
+    do {
+      _ = try await fake.client.uploadVideo(file, to: login) { _ in }
+      XCTFail("A disconnected site cannot issue a VideoPress ticket")
+    } catch WordPressError.noVideoPress {}
+    do {
+      _ = try await fake.client.uploadVideo(file, to: login) { _ in }
+      XCTFail("Invalid credentials must still fail authentication")
+    } catch WordPressError.credentials {}
+    do {
+      _ = try await fake.client.upload(file, to: login)
+      XCTFail("Ordinary media permissions are independent of VideoPress")
+    } catch WordPressError.credentials {}
+    let requests = await fake.requests
+    XCTAssertEqual(requests.count, 3)
+    XCTAssertTrue(requests.allSatisfy { $0.url?.host == root.host })
+  }
+
   func testVideoPressResumesAtServerOffsetWithoutForwardingPassword() async throws {
     let endpoint = "https://public-api.wordpress.com/upload"
     let fake = WordPressFixture([

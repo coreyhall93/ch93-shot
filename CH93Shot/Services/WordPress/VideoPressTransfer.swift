@@ -13,7 +13,7 @@ extension WordPressClient {
     guard length > 0 else { throw WordPressError.fileChanged }
     let ticket: [String: Any]
     do {
-      ticket = try await object(login.request("wpcom/v2/videopress/upload-jwt", method: "POST"))
+      ticket = try await object(login.request("wpcom/v2/videopress/upload-jwt", method: "POST"), forbidden: .noVideoPress)
     } catch WordPressError.http(404) { throw WordPressError.noVideoPress }
     guard let token = ticket["upload_token"] as? String, let address = ticket["upload_url"] as? String,
           let endpoint = try? Self.checkedURL(address) else { throw WordPressError.noVideoPress }

@@ -14,7 +14,7 @@ nonisolated enum WordPressError: LocalizedError {
     case .unsupported: return "Select a screenshot, GIF, or video in a supported format."
     case .sourceDenied: return "This Library must allow ch93-shot through the pressshot_shot_sources filter."
     case .missingLibrary: return "The PressShot registration endpoint is unavailable on this site."
-    case .noVideoPress: return "VideoPress is unavailable. Check the site’s Jetpack connection and video plan."
+    case .noVideoPress: return "VideoPress is unavailable. Check the site’s Jetpack connection, video plan, and your VideoPress permissions."
     case .interrupted: return "VideoPress couldn’t confirm the recording. Check the site before uploading again."
     case .busy: return "Wait for the current WordPress upload to finish."
     case .fileChanged: return "The file is unavailable or has changed. Reopen the capture."
@@ -140,7 +140,7 @@ nonisolated struct WordPressClient: Sendable {
     }
   }
 
-  func object(_ request: URLRequest, file: URL? = nil) async throws -> [String: Any] {
+  func object(_ request: URLRequest, file: URL? = nil, forbidden: WordPressError = .credentials) async throws -> [String: Any] {
     try Task.checkCancellation()
     let (data, http) = try await send(request, file)
     let fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
@@ -148,6 +148,7 @@ nonisolated struct WordPressClient: Sendable {
     case 200...299:
       guard let fields else { throw WordPressError.insecureReply }
       return fields
+    case 403 where fields?["code"] as? String == "rest_forbidden": throw forbidden
     case 401, 403: throw WordPressError.credentials
     case 400 where fields?["code"] as? String == "pressshot_unknown_source": throw WordPressError.sourceDenied
     default: throw WordPressError.http(http.statusCode)
