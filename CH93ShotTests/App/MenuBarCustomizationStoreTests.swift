@@ -17,14 +17,29 @@ final class MenuBarCustomizationStoreTests: XCTestCase {
   func testDefaultMenuAndIcon() {
     let store = makeStore(defaults: makeIsolatedDefaults())
     XCTAssertEqual(store.itemOrder, MenuBarItemKind.allCases)
-    XCTAssertEqual(store.hiddenItems, MenuBarItemKind.optionalCommands)
+    XCTAssertEqual(store.hiddenItems, MenuBarItemKind.defaultHidden)
     XCTAssertEqual(store.iconStyle, .default)
     XCTAssertTrue(store.showItemIcons)
     let groups = store.sections(hasAutomations: true)
     XCTAssertEqual(groups, MenuBarItemGroup.allCases.map { group in
-      MenuBarItemKind.defaultOrder(for: group).filter { !MenuBarItemKind.optionalCommands.contains($0) }
-    })
+      MenuBarItemKind.defaultOrder(for: group).filter { !MenuBarItemKind.defaultHidden.contains($0) }
+    }.filter { !$0.isEmpty })
     XCTAssertFalse(store.sections(hasAutomations: false).joined().contains(.automations))
+  }
+
+  func testSpecialtyCommandsCanBeAddedAndSurviveRelaunch() {
+    let defaults = makeIsolatedDefaults()
+    let store = makeStore(defaults: defaults)
+    let initial = store.sections(hasAutomations: false)
+    XCTAssertTrue(store.visibleItems.contains(.captureArea))
+    XCTAssertTrue(store.visibleItems.contains(.recordScreen))
+    XCTAssertFalse(store.visibleItems.contains(.restartOnboarding))
+    XCTAssertFalse(store.visibleItems.contains(.captureApplication))
+    store.insert(.captureApplication, after: .captureArea)
+    let restored = makeStore(defaults: defaults)
+    XCTAssertTrue(restored.visibleItems.contains(.captureApplication))
+    restored.resetLayout()
+    XCTAssertEqual(restored.sections(hasAutomations: false), initial)
   }
 
   func testLegacyOrderKeepsPreviouslyDisplayedGroupsAndIgnoresUnknownAndRepeatedIDs() {
@@ -111,7 +126,7 @@ final class MenuBarCustomizationStoreTests: XCTestCase {
     XCTAssertEqual(names, names.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
     sorted.resetLayout()
     XCTAssertEqual(sorted.itemOrder, MenuBarItemKind.allCases)
-    XCTAssertEqual(sorted.hiddenItems, MenuBarItemKind.optionalCommands)
+    XCTAssertEqual(sorted.hiddenItems, MenuBarItemKind.defaultHidden)
     XCTAssertTrue(sorted.titles.isEmpty)
     XCTAssertEqual(sorted.iconStyle, .scissors)
     XCTAssertFalse(sorted.showItemIcons)

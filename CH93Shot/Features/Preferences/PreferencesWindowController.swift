@@ -55,7 +55,6 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
       window.center()
     }
     window.makeKeyAndOrderFront(nil)
-    configureNonCollapsibleSidebar()
   }
 
   /// Closes the Preferences window.
@@ -63,29 +62,10 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     window?.performClose(nil)
   }
 
-  /// Ensures the underlying AppKit split view item for the sidebar cannot be collapsed.
-  private func configureNonCollapsibleSidebar() {
-    DispatchQueue.main.async { [weak self] in
-      guard let window = self?.window,
-            let splitView = window.contentView?.firstDescendant(ofType: NSSplitView.self),
-            let splitViewController = splitView.delegate as? NSSplitViewController,
-            let sidebarItem = splitViewController.splitViewItems.first else {
-        return
-      }
-
-      if sidebarItem.canCollapse {
-        sidebarItem.canCollapse = false
-      }
-      if sidebarItem.isCollapsed {
-        sidebarItem.isCollapsed = false
-      }
-    }
-  }
-
   private func makeWindow() -> NSWindow {
     let created = NSWindow(
       contentRect: NSRect(origin: .zero, size: Self.defaultContentSize),
-      styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
       backing: .buffered,
       defer: false
     )
@@ -96,15 +76,15 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     created.collectionBehavior = [.managed, .participatesInCycle, .fullScreenAuxiliary]
     created.contentMinSize = Self.minimumContentSize
 
-    // Let the sidebar material run the full height under the titlebar behind the traffic lights
-    created.titlebarAppearsTransparent = true
+    created.titlebarSeparatorStyle = .line
 
     // Sync appearance and background with current theme
     created.appearance = ThemeManager.shared.nsAppearance
     created.backgroundColor = WindowSurfacePalette.backgroundColor(for: ThemeManager.shared.preferredAppearance)
 
-    let rootView = PreferencesView()
-    created.contentView = NSHostingView(rootView: rootView)
+    let host = NSHostingView(rootView: PreferencesView())
+    host.sizingOptions = []
+    created.contentView = host
 
     setupThemeObserver(for: created)
 

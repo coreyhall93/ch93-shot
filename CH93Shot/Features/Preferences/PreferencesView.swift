@@ -2,7 +2,7 @@
 //  PreferencesView.swift
 //  CH93Shot
 //
-//  Root preferences window: NavigationSplitView with the tiled sidebar and grouped-form detail.
+//  Root preferences window: fixed sidebar and independent detail pane.
 //
 
 import SwiftUI
@@ -11,42 +11,26 @@ struct PreferencesView: View {
   @ObservedObject private var themeManager = ThemeManager.shared
   @ObservedObject private var navigationState = PreferencesNavigationState.shared
 
-  /// Fixed sidebar width prevents divider dragging and accidental collapsing.
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
   private static let fixedSidebarWidth: CGFloat = 220
 
   var body: some View {
-    NavigationSplitView(columnVisibility: columnVisibilityBinding) {
-      sidebar
-    } detail: {
+    HStack(spacing: 0) {
+      PreferencesSidebarView(navigationState: navigationState)
+        .frame(width: Self.fixedSidebarWidth)
+        .background(.regularMaterial)
+        .clipped()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L10n.PreferencesGeneral.sidebarAccessibilityLabel)
+      Divider()
       detail
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
-    .navigationSplitViewStyle(.balanced)
     .preferredColorScheme(themeManager.systemAppearance)
     .frame(minWidth: PreferencesWindowController.minimumContentSize.width,
            minHeight: PreferencesWindowController.minimumContentSize.height)
-    .background(NonCollapsibleSplitViewModifier())
-  }
-
-  /// Lock column visibility to .all so the sidebar cannot be collapsed.
-  private var columnVisibilityBinding: Binding<NavigationSplitViewVisibility> {
-    Binding(
-      get: { .all },
-      set: { _ in }
-    )
-  }
-
-  // MARK: - Sidebar
-
-  private var sidebar: some View {
-    PreferencesSidebarView(navigationState: navigationState)
-      .modifier(SidebarToggleRemovalModifier())
-      .navigationSplitViewColumnWidth(
-        min: Self.fixedSidebarWidth,
-        ideal: Self.fixedSidebarWidth,
-        max: Self.fixedSidebarWidth
-      )
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel(L10n.PreferencesGeneral.sidebarAccessibilityLabel)
   }
 
   // MARK: - Detail
@@ -59,8 +43,9 @@ struct PreferencesView: View {
           guard let request else { return }
           // Let the newly selected page lay out before scrolling into it.
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard navigationState.revealRequest == request else { return }
             if request.scrolls {
-              withAnimation(.easeInOut(duration: 0.25)) {
+              withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                 proxy.scrollTo(request.title, anchor: .center)
               }
             }
@@ -69,7 +54,6 @@ struct PreferencesView: View {
         }
     }
     .navigationTitle(navigationState.title)
-    .navigationSplitViewColumnWidth(min: 480, ideal: 580)
     .toolbar {
       ToolbarItemGroup(placement: .navigation) {
         Button {
@@ -131,57 +115,6 @@ struct PreferencesView: View {
       }
     }
     .id(navigationState.selectedTab)
-    .transition(.opacity)
-    .animation(.easeOut(duration: 0.12), value: navigationState.selectedTab)
-  }
-}
-
-// MARK: - Sidebar Toggle Modifier
-
-private struct SidebarToggleRemovalModifier: ViewModifier {
-  func body(content: Content) -> some View {
-    if #available(macOS 14.0, *) {
-      content.toolbar(removing: .sidebarToggle)
-    } else {
-      content
-    }
-  }
-}
-
-// MARK: - Non-Collapsible Split View Modifier
-
-/// Enforces non-collapsible behavior on the underlying AppKit `NSSplitViewItem`
-/// for the sidebar column, preventing collapsing via shortcuts (⌘⌥S),
-/// divider dragging, or divider double-clicking.
-private struct NonCollapsibleSplitViewModifier: NSViewRepresentable {
-  func makeNSView(context: Context) -> NSView {
-    let view = NSView()
-    DispatchQueue.main.async {
-      configure(from: view)
-    }
-    return view
-  }
-
-  func updateNSView(_ nsView: NSView, context: Context) {
-    DispatchQueue.main.async {
-      configure(from: nsView)
-    }
-  }
-
-  private func configure(from view: NSView) {
-    guard let window = view.window else { return }
-    guard let splitView = window.contentView?.firstDescendant(ofType: NSSplitView.self),
-          let splitViewController = splitView.delegate as? NSSplitViewController,
-          let sidebarItem = splitViewController.splitViewItems.first else {
-      return
-    }
-
-    if sidebarItem.canCollapse {
-      sidebarItem.canCollapse = false
-    }
-    if sidebarItem.isCollapsed {
-      sidebarItem.isCollapsed = false
-    }
   }
 }
 

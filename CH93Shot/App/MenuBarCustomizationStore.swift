@@ -20,14 +20,17 @@ final class MenuBarCustomizationStore: ObservableObject {
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
-    let order = Self.items(defaults.stringArray(forKey: PreferencesKeys.menuBarItemOrder))
+    let savedOrder = defaults.stringArray(forKey: PreferencesKeys.menuBarItemOrder)
+    let savedHidden = defaults.stringArray(forKey: PreferencesKeys.menuBarHiddenItems)
+    let order = Self.items(savedOrder)
     let breaks = defaults.stringArray(forKey: PreferencesKeys.menuBarDividers)
     // Older builds rendered categories separately, even when an update appended
     // a new capture command to the end of the saved array.
     let normalized = Self.normalizedOrder(order, legacy: breaks == nil)
     itemOrder = normalized
-    let hidden = Set(Self.items(defaults.stringArray(forKey: PreferencesKeys.menuBarHiddenItems)))
-      .union(Item.optionalCommands.subtracting(order))
+    let hidden = savedOrder == nil && savedHidden == nil && breaks == nil
+      ? Item.defaultHidden
+      : Set(Self.items(savedHidden)).union(Item.optionalCommands.subtracting(order))
     hiddenItems = hidden
     dividers = breaks.map { Set(Self.items($0)) } ?? Self.defaultDividers(normalized, excluding: hidden)
     titles = Self.validTitles(defaults.dictionary(forKey: PreferencesKeys.menuBarTitles) as? [String: String] ?? [:])
@@ -117,9 +120,9 @@ final class MenuBarCustomizationStore: ObservableObject {
   func resetLayout() {
     layoutID = UUID()
     itemOrder = Item.allCases
-    dividers = Self.defaultDividers(itemOrder)
+    hiddenItems = Item.defaultHidden
+    dividers = Self.defaultDividers(itemOrder, excluding: hiddenItems)
     titles = [:]
-    hiddenItems = Item.optionalCommands
     save()
   }
 

@@ -19,7 +19,7 @@ struct CommandLineSettingsView: View {
     Form {
       Section {
       } header: {
-        PreferencesPageHero(tab: .commandLine, subtitle: L10n.CommandLine.heroSubtitle)
+        PreferencesPageHero(subtitle: L10n.CommandLine.heroSubtitle)
       }
 
       Section {

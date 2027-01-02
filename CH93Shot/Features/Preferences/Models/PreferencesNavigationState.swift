@@ -75,8 +75,6 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
     }
   }
 
-  /// Layered glyph drawn duotone (silver body, `iconTint` accent) on the tab's dark squircle;
-  /// each symbol needs a second layer for the accent to land on.
   var symbol: String {
     switch self {
     case .general:
@@ -114,12 +112,6 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
     }
   }
 
-  /// Pages that open with their own icon hero, which already names the page, so the window
-  /// header stays untitled.
-  var showsHero: Bool {
-    self == .shortcuts || self == .automations
-  }
-
   /// Extra non-displayed terms the sidebar search matches besides the localized title;
   /// `PreferencesSearchEngine` weighs them below the title.
   var searchKeywords: [String] {
@@ -147,7 +139,7 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
     case .automations:
       return ["automation", "workflow", "share", "upload", "copy link", "markdown", "one shortcut"]
     case .permissions:
-      return ["accessibility", "screen recording", "privacy", "microphone"]
+      return ["accessibility", "screen recording", "privacy", "microphone", "camera", "webcam"]
     case .commandLine:
       return ["cli", "terminal", "agent"]
     case .cloud:
@@ -160,12 +152,11 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
   }
 
   /// The sidebar list, in unlabelled groups separated by whitespace.
-  /// The profile header at the top of the sidebar also opens About.
   static let groups: [[PreferencesTab]] = [
-    [.general, .capture, .quickAccess, .screenMemory, .shortcuts, .automations],
-    [.annotate, .ai, .translate, .history, .menuBar, .cloud],
-    [.permissions, .commandLine, .advanced],
-    [.about],
+    [.general, .menuBar, .shortcuts, .permissions],
+    [.capture, .quickAccess, .annotate, .history, .cloud],
+    [.translate, .screenMemory, .automations, .ai],
+    [.commandLine, .advanced, .about],
   ]
 
   /// Every page in sidebar reading order.
@@ -202,10 +193,7 @@ final class PreferencesNavigationState: ObservableObject {
   var canGoBack: Bool { !backStack.isEmpty }
   var canGoForward: Bool { !forwardStack.isEmpty }
 
-  /// Header title; empty on pages whose hero already names them.
-  var title: String {
-    selectedTab.showsHero ? "" : selectedTab.title
-  }
+  var title: String { selectedTab.title }
 
   init(initialTab: PreferencesTab? = nil) {
     self.selectedTab = initialTab ?? PreferencesTab.lastSelected

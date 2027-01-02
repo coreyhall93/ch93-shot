@@ -1,18 +1,14 @@
-# Preferences
+# Settings
 
-Reference for the Settings window: tab structure, every section, and how preferences are stored. Verified against `CH93Shot/Features/Preferences/` at HEAD (`v2.3.2`).
+## Window and search
 
-## Root
+The Settings window starts at 800 × 620 points and can shrink to 700 × 520. The native title bar contains the current page name and Back and Forward buttons. The sidebar and detail pane scroll independently below it. The sidebar uses SF Symbols that follow the app’s appearance.
 
-- `PreferencesView` (`CH93Shot/Features/Preferences/PreferencesView.swift`) — SwiftUI `NavigationSplitView` sidebar layout, resizable (default 800×620, min 700×520), 12 categories.
-- `PreferencesSidebarView` (`Components/PreferencesSidebarView.swift`) — custom sidebar (not a `List`), top to bottom:
-  - capsule search field (⌘F focuses, Esc clears, Return opens first hit; matches localized title + `PreferencesTab.searchKeywords`);
-  - `PreferencesSidebarProfileHeader` displays the app icon, name, and version. Click it to open About.
-  - `PreferencesTab.groups` as rows (General, Capture, Quick Access, Shortcuts first). ↑/↓ moves through `PreferencesTab.sidebarOrder`.
-- Sidebar icons (`PreferencesSidebarIcon`) — one fixed look for every page: graphite squircle (white 0.29→0.21, 0.5pt hairline, 1pt drop shadow) with a bold rounded white SF Symbol glyph. Deliberately ignores the macOS 26 icon style (Default/Dark/Clear/Tinted) so the sidebar stays uniform. About/profile use `NSApp.applicationIconImage`.
-- `SettingRow` (`Components/PreferencesSettingRow.swift`) — compact single-line row: title + ⓘ hint carrying the description (`descriptionStyle: .hint`, default). Rows whose description is live state (save location, storage size, sync status, cloud config values, CLI tool state, auto-close, language relaunch hint) pass `.subtitle` to keep it visible.
-- `PreferencesWindowController` (`CH93Shot/Features/Preferences/PreferencesWindowController.swift`) — Dedicated `NSWindowController` directly managing window lifecycle, activation policy transitions (`.regular` ↔ `.accessory`), fullSizeContentView, and titlebar transparency.
-- Selection driven by `PreferencesNavigationState.shared.selectedTab` (`Models/PreferencesNavigationState.swift`, `PreferencesTab` enum) — supports back/forward history stacks (`⌘[` and `⌘]`), last-visited tab persistence, and programmatical routing from menu bar, deep links (`ch93shot://settings?tab=`, see [SHORTCUTS.md](SHORTCUTS.md)), and the shortcut overlay.
+- Press ⌘F to search. Use ↑ and ↓ to move through results, Return to open one, and Esc to clear the search. Search for WordPress, PressShot, or VideoPress to jump to the WordPress section of Cloud.
+- Press ⌘[ or ⌘] to go back or forward. The last page is saved. Existing settings links still use the same identifiers.
+- `PreferencesTab.groups` controls the reading order of the 16 pages. General, Menu Bar, Shortcuts, and Permissions come first. Open About for the app version.
+- `PreferencesWindowController` owns the window size and activation policy. The hosting view uses the available content area. Keep scrollable lists inside those bounds when adding new panes.
+- `SettingRow` can show a hint or a visible subtitle. Use a visible subtitle for live status, privacy consequences, and required steps.
 
 ## Memory rules for settings views
 
@@ -41,6 +37,7 @@ Reference for the Settings window: tab structure, every section, and how prefere
 ### Menu Bar (`PreferencesMenuBarSettingsView.swift`)
 
 - **Menu Bar Icon**: label-less tile picker for the status item icon — bundled default, built-in SF Symbol alternates (`camera.viewfinder`, `camera.fill`, `scissors`, `photo.on.rectangle`), or a custom PNG. The custom slot is a dashed "+" add tile: click opens an `NSOpenPanel`, or drop a PNG onto it; the file is validated, copied to `Application Support/CH93Shot/MenuBarIcon/custom.png`, alpha-bounds normalized, and rendered as a monochrome template. Replace/Remove controls appear while custom is selected. Backed by `MenuBarIconStyle` + `MenuBarIconRenderer` (`menuBar.iconStyle`).
+- A new or reset layout leaves specialty commands under **Add Item**. Saved layouts retain their visibility choices.
 - **Menu Items** opens directly from **Customize Menu…**. Drag commands across sections, use the arrow buttons or ⌥↑ and ⌥↓, and toggle **Divider Above** on a selected row. **Sort by Name** puts the current names in one alphabetical list and clears dividers.
 - Double-click a row or press ⌘E to rename a command. A blank name or Reset restores its localized title. Delete or **Remove** hides a command without changing its shortcut. **Add Item** restores hidden commands after the selection and also offers **Manage Automations** and **Report a Problem**. The Automations submenu appears when at least one automation is assigned to the menu bar.
 - **Reset to Defaults** on Menu Items restores names, order, dividers, and visibility. The separate icon reset restores the standard status icon and enables menu SF Symbols. On macOS 27 and later, **Menu Bar Icon → Show icons in menus** can hide the symbols.
@@ -92,11 +89,11 @@ Segmented into four panes (`CaptureSettingsPane`): General / Screenshot / Record
 
 ### Translate
 
-Sidebar tab after AI (`PreferencesTab.translate`, `TranslateSettingsView` in `PreferencesTranslateSettingsView.swift`; deep link `ch93shot://settings/translate`, aliases `translation`, `translations`). Hero, then Language and Translation engine sections, then the Auto Translate note. Translation errors' Open Settings (Snip to Translate card, Annotate Auto Translate) land here. Translate to (`translate.targetLanguage`, empty = "Ask on first use") and Translation engine (`translate.selectedEngine`: `builtin` = Apple Translation, `cli:<kind>` = an agent CLI from Settings › AI, or `custom:<uuid>` = a custom endpoint from the OCR Model list), shown as a gallery of Liquid Glass tiles grouped On this Mac / Agent CLIs / Custom endpoints (CLI tiles show version · model, dimmed when not installed). On macOS 13/14 the Apple tile reads "Needs macOS 15" and a hint explains how to translate with a custom endpoint; choosing an endpoint shows that text is sent to it. A CLI tile's gear opens a glass detail card under the CLI row: path/version, **AI Settings…**, Translation model (`translate.cli.<kind>.model`; "Same as AI settings (…)" = empty, catalog models, Custom…) with a "Translation only" badge when overridden, privacy note, and **Try It** (translates a sample sentence into the target language and shows the reply time). Exported/imported under `[capture.translate]` (`target_language`, `selected_engine`). Tiles: resting = faint glass + hairline; selected = denser glass (`liquidGlassChrome` active), top-left specular rim with a faint accent hairline and a small accent check seal (no accent fill, no shadow). CLI settings open from the tile's gear, under the CLI row. Custom endpoints group links to Capture › OCR (**Manage Endpoints…**, dashed Add tile when empty).
+Translate (`PreferencesTab.translate`, `TranslateSettingsView` in `PreferencesTranslateSettingsView.swift`; deep link `ch93shot://settings/translate`, aliases `translation`, `translations`). Hero, then Language and Translation engine sections, then the Auto Translate note. Translation errors' Open Settings (Snip to Translate card, Annotate Auto Translate) land here. Translate to (`translate.targetLanguage`, empty = "Ask on first use") and Translation engine (`translate.selectedEngine`: `builtin` = Apple Translation, `cli:<kind>` = an agent CLI from Settings › AI, or `custom:<uuid>` = a custom endpoint from the OCR Model list), shown as a gallery of Liquid Glass tiles grouped On this Mac / Agent CLIs / Custom endpoints (CLI tiles show version · model, dimmed when not installed). On macOS 13/14 the Apple tile reads "Needs macOS 15" and a hint explains how to translate with a custom endpoint; choosing an endpoint shows that text is sent to it. A CLI tile's gear opens a glass detail card under the CLI row: path/version, **AI Settings…**, Translation model (`translate.cli.<kind>.model`; "Same as AI settings (…)" = empty, catalog models, Custom…) with a "Translation only" badge when overridden, privacy note, and **Try It** (translates a sample sentence into the target language and shows the reply time). Exported/imported under `[capture.translate]` (`target_language`, `selected_engine`). Tiles: resting = faint glass + hairline; selected = denser glass (`liquidGlassChrome` active), top-left specular rim with a faint accent hairline and a small accent check seal (no accent fill, no shadow). CLI settings open from the tile's gear, under the CLI row. Custom endpoints group links to Capture › OCR (**Manage Endpoints…**, dashed Add tile when empty).
 
-### AI (`PreferencesAISettingsView.swift`)
+### Ask AI (`PreferencesAISettingsView.swift`)
 
-Sidebar tab after Annotate (deep link `ch93shot://settings/ai`, aliases `ask`, `ask-ai`). Settings for Annotate's AI prompt (Ask): provider picker (`annotateAgent.provider`: Automatic / Apple Intelligence / custom endpoints / Claude Code, Codex, OpenCode) with a warning when the pick can't run; Apple Intelligence status + Open System Settings; custom endpoints (shared OCR/Translate list) with Tools/Vision badges and **Test** (`AnnotateAgentEndpointProbe`), Manage Endpoints… → Capture › OCR; agent CLIs with version/path, **Refresh**, per-CLI model (`annotateAgent.cli.<kind>.model`) and location (`annotateAgent.cli.<kind>.path`); Privacy: Send screenshot image (`annotateAgent.sendImage`, default on), Agent CLI time limit (`annotateAgent.cliTimeout`, default 180 s), Sending permissions (`annotateAgent.consentedProviders`) Reset. See [AI.md](AI.md).
+Ask AI is optional. The provider setting applies to Annotate and Video Editor. Automatic uses Apple Intelligence when available and has no external fallback. For another provider, review what the app will send before you allow it. Disabling images still allows text and layout information. Search for a command-line tool to open its settings. See [AI and consent](AI.md) for provider details. The deep link remains `ch93shot://settings/ai`.
 
 ### Quick Access (`PreferencesQuickAccessSettingsView.swift`)
 
@@ -135,7 +132,9 @@ Sidebar tab after Annotate (deep link `ch93shot://settings/ai`, aliases `ask`, `
   - Screen Recording → `Privacy_ScreenCapture`
   - Save Folder → `Privacy_FilesAndFolders`
   - Microphone → `Privacy_Microphone`
+  - Camera → `Privacy_Camera`
   - Accessibility → `Privacy_Accessibility`
+- Choose **Grant Access** to request microphone or camera access for the first time. Once macOS has a decision, **Open Settings** takes you to the corresponding privacy pane.
 - Shows `grantedButUnavailableDueToAppIdentity` when `AppIdentityManager` reports issues (see [APP_LIFECYCLE.md](APP_LIFECYCLE.md)).
 
 ### Cloud (`PreferencesCloudSettingsView.swift`)
@@ -144,7 +143,7 @@ Provider configuration, credentials, expiration, usage stats, and the Cloud Uplo
 
 ### Command Line (`PreferencesCommandLineSettingsView.swift`)
 
-Sidebar tab between Permissions and Advanced (deep link `ch93shot://settings/command-line`, alias `cli`). Command line access toggle (`cliEnabled`, default on — `CLIServer` starts/stops as it changes); `ch93shot` command install/uninstall at `/usr/local/bin/ch93shot` (Debug builds: `/usr/local/bin/ch93shot-debug`) via `CLIToolInstaller` (shows Homebrew-managed and other-copy links, refuses DMG/AppTranslocation launches); Allowed apps list from `CLIAuthorizationStore` (`cliApprovedCallers`, JSON in UserDefaults, never exported) with per-app Remove and Remove All — see [CLI.md](CLI.md).
+Command Line (deep link `ch93shot://settings/command-line`, alias `cli`). Command line access toggle (`cliEnabled`, default on — `CLIServer` starts/stops as it changes); `ch93shot` command install/uninstall at `/usr/local/bin/ch93shot` (Debug builds: `/usr/local/bin/ch93shot-debug`) via `CLIToolInstaller` (shows Homebrew-managed and other-copy links, refuses DMG/AppTranslocation launches); Allowed apps list from `CLIAuthorizationStore` (`cliApprovedCallers`, JSON in UserDefaults, never exported) with per-app Remove and Remove All — see [CLI.md](CLI.md).
 
 ### Advanced (`PreferencesAdvancedSettingsView.swift`)
 

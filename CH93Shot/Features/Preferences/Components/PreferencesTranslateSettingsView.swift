@@ -23,7 +23,7 @@ struct TranslateSettingsView: View {
     Form {
       Section {
       } header: {
-        PreferencesPageHero(tab: .translate, subtitle: L10n.Translate.settingsHeroSubtitle)
+        PreferencesPageHero(subtitle: L10n.Translate.settingsHeroSubtitle)
       }
 
       Section(L10n.Translate.settingsLanguageSection) {

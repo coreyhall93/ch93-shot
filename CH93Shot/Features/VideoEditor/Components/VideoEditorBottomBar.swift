@@ -38,7 +38,6 @@ struct VideoEditorBottomBar: View {
     // the package; cloud upload happens on the rendered export via Export… (⌘E) instead.
     !projectContext.hasProjectPackage
       && cloudManager.isConfigured
-      && QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud)
   }
 
   private var alreadyUploadedToCloud: Bool {

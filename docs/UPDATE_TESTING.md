@@ -17,3 +17,12 @@ spctl --assess --type execute --verbose=2 "$app"
 ```
 
 A signed candidate without a stapled ticket is still in testing. Stop before distribution if any check fails.
+
+## Settings regression checks
+
+1. In Light appearance, open **Customize Menu…** directly from the menu bar. Resize Settings to its smallest size, then make it tall. Scroll the sidebar and the command list to both ends. The search field, segmented control, list actions, and title bar should stay visible. Repeat in Dark appearance.
+2. Select a command. Use ⌥↓, then ⌥↑. Confirm the same command stays selected and returns to its original position. Reopen Settings to check persistence. Use a disposable profile to test Reset to Defaults.
+3. Press ⌘F, type VideoPress, and press Return. The WordPress section should appear in Cloud. Search for a command-line AI provider and check that its disclosure opens. Test ⌘[ and ⌘] between pages.
+4. On a clean profile, inspect Cloudup at the smallest window width. The email example belongs inside the field. Switch sign-in methods. The token field must start empty, and previously revealed passwords must be masked. Use test credentials only.
+5. Check Permissions before granting microphone or camera access. The first action should be Grant Access. Reopening the page must never request either permission on its own.
+6. With test cloud storage configured, hide Upload on Quick Access. Open a disposable image and an ordinary video in their editors. Both should keep the upload action. A video project must still require a rendered export.

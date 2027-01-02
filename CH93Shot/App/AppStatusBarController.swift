@@ -1218,40 +1218,21 @@ final class AppStatusBarController: ObservableObject {
     parentKind: GlobalShortcutKind,
     using manager: KeyboardShortcutManager
   ) {
-    guard let shortcut else {
-      item.title = base
-      item.keyEquivalent = ""
-      item.keyEquivalentModifierMask = []
-      return
-    }
-
+    item.title = base
+    item.keyEquivalent = ""
+    item.keyEquivalentModifierMask = []
+    item.toolTip = nil
+    guard let shortcut else { return }
     if shortcut.isIndependent {
-      item.title = base
       guard let config = shortcut.independentShortcutConfig,
-            let keyEquivalent = config.menuKeyEquivalent else {
-        item.keyEquivalent = ""
-        item.keyEquivalentModifierMask = []
-        return
-      }
-
-      item.keyEquivalent = keyEquivalent
+            let key = config.menuKeyEquivalent else { return }
+      item.keyEquivalent = key
       item.keyEquivalentModifierMask = config.menuModifierFlags
-      return
+    } else if manager.isShortcutEnabled(for: parentKind), let parent = manager.shortcut(for: parentKind) {
+      let first = CaptureOverlayShortcut.inlineDisplay(parts: parent.displayParts)
+      let second = CaptureOverlayShortcut.inlineDisplay(parts: shortcut.displayParts)
+      item.toolTip = "\(first) → \(second)"
     }
-
-    let childDisplay = CaptureOverlayShortcut.inlineDisplay(parts: shortcut.displayParts)
-    guard manager.isShortcutEnabled(for: parentKind),
-          let parentConfig = manager.shortcut(for: parentKind),
-          let parentKeyEquivalent = parentConfig.menuKeyEquivalent else {
-      item.title = base
-      item.keyEquivalent = ""
-      item.keyEquivalentModifierMask = []
-      return
-    }
-
-    item.title = "\(base) \(childDisplay)"
-    item.keyEquivalent = parentKeyEquivalent
-    item.keyEquivalentModifierMask = parentConfig.menuModifierFlags
   }
 
   private func schedulePreferencesWindowTracking(excludingWindowNumbers existingWindowNumbers: Set<Int>) {

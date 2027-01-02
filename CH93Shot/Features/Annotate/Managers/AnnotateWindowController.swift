@@ -1231,8 +1231,7 @@ final class AnnotateWindowController: NSWindowController, NSWindowDelegate {
 
   private func requestCloudUpload() {
     guard !state.isCloudUploading,
-          CloudManager.shared.isConfigured,
-          QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud) else { return }
+          CloudManager.shared.isConfigured else { return }
     if requiresCloudUploadConfirmation {
       confirmCloudUpload()
     } else if state.cloudURL == nil {

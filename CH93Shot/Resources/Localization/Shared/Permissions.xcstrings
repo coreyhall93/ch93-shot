@@ -640,8 +640,30 @@
         }
       }
     },
+    "preferences-permissions.camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional for adding camera video to a recording"
+          }
+        }
+      }
+    },
+    "preferences-permissions.not-requested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not requested"
+          }
+        }
+      }
+    },
     "preferences-permissions.intro": {
-      "extractionState": "stale",
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -652,7 +674,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CH93 Shot requires certain permissions to capture your screen and audio."
+            "value": "Screen capture needs Screen Recording access. Microphone and camera access are optional."
           }
         },
         "es": {

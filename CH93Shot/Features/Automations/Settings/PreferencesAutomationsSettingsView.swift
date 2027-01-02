@@ -30,7 +30,7 @@ struct AutomationsSettingsView: View {
       Section {
       } header: {
         VStack(spacing: 4) {
-          PreferencesPageHero(tab: .automations, subtitle: L10n.Automations.heroSubtitle)
+          PreferencesPageHero(subtitle: L10n.Automations.heroSubtitle)
           LiquidGlassSegmentedControl(
             items: AutomationSettingsNavigation.Page.allCases,
             selection: $navigation.page

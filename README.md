@@ -23,6 +23,14 @@ Grant screen recording access when macOS asks. Enable the microphone or camera o
 
 Choose **Customize Menu…** from the CH93 Shot menu or open **Settings → Menu Bar → Menu Items**. Drag a command anywhere, double-click to rename it, or select it and press **⌥↑** or **⌥↓** to move it. **Remove** hides a command and leaves its shortcut working. **Add Item** inserts a command after the selected row. Use **Divider Above** to group commands, or **Sort by Name** for one alphabetical list.
 
+New menus start with common capture and editing actions. **Add Item** also offers application capture and recording, subject capture, smart element capture, delayed fullscreen, Screen Memory, and Restart Onboarding. Existing custom layouts stay in place. **Reset to Defaults** replaces the current layout with the shorter menu.
+
+## Optional editing with Ask AI
+
+In Annotate, try asking to highlight a word in a screenshot. In the Video Editor, try asking to trim the first five seconds. You can capture, edit, and share without setting up AI.
+
+In **Settings → Ask AI**, Automatic uses Apple Intelligence on this Mac when available. External providers require a separate choice. Review the sharing prompt before using one. Turning off images still allows prompts, recognized text, timelines, and transcripts to reach the provider.
+
 ## Share with Cloudup
 
 Select **Settings → Cloud → Cloudup**, connect your account, and choose your preferred link style. Test with a nonsensitive image. To hide private information, leave automatic uploads off, redact the image in Annotate, and press **⌘U** to upload the edited copy.

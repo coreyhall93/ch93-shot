@@ -65,7 +65,7 @@ struct CloudSettingsView: View {
     Form {
       Section {
       } header: {
-        PreferencesPageHero(tab: .cloud, subtitle: L10n.CloudSettings.heroSubtitle)
+        PreferencesPageHero(subtitle: L10n.CloudSettings.heroSubtitle)
       }
 
       if showPasswordInit {
@@ -94,7 +94,7 @@ struct CloudSettingsView: View {
         )
       }
 
-      WordPressSettings()
+      WordPressSettings().id("WordPress")
       uploadsWindowSection
     }
     .formStyle(.grouped)
@@ -899,15 +899,13 @@ private struct CloudPasswordInitView: View {
         // Password fields
         VStack(alignment: .leading, spacing: 8) {
           SettingRow(title: L10n.CloudSettings.protectionPassword, description: nil) {
-            SecureField("", text: $password)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            SecureField(L10n.CloudSettings.protectionPassword, text: $password)
+              .cloudCredentialInput()
           }
 
           SettingRow(title: L10n.CloudSettings.confirmPassword, description: nil) {
-            SecureField("", text: $confirmPassword)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            SecureField(L10n.CloudSettings.confirmPassword, text: $confirmPassword)
+              .cloudCredentialInput()
           }
         }
 
@@ -981,6 +979,48 @@ private struct CloudPasswordInitView: View {
 
 // MARK: - Credential Form
 
+private extension View {
+  func cloudCredentialInput() -> some View {
+    labelsHidden()
+      .textFieldStyle(.roundedBorder)
+      .frame(maxWidth: 270, alignment: .trailing)
+  }
+}
+
+struct CloudupCredentialDraft {
+  enum Mode { case account, oauthToken }
+
+  var mode: Mode
+  var login: String { didSet { if login != oldValue { invalidateAccount() } } }
+  var password = "" { didSet { if password != oldValue { invalidateAccount() } } }
+  var oauthToken: String
+  private var accountToken: String
+  private(set) var fingerprint: String
+  private var account: String
+
+  init(token: String = "", fingerprint: String = "", account: String = "") {
+    let oauth = !token.isEmpty && fingerprint.isEmpty
+    mode = oauth ? .oauthToken : .account
+    login = oauth ? "" : account
+    self.account = login
+    self.fingerprint = fingerprint
+    oauthToken = oauth ? token : ""
+    accountToken = oauth ? "" : token
+  }
+
+  var token: String {
+    (mode == .account ? accountToken : oauthToken).trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  var signedIn: Bool { mode == .account && !token.isEmpty }
+  var displayName: String { signedIn ? account : "" }
+
+  private mutating func invalidateAccount() {
+    accountToken = ""
+    account = ""
+  }
+}
+
 /// Reusable form for creating or editing cloud credentials
 private struct CloudCredentialFormView: View {
   let isEditing: Bool
@@ -992,7 +1032,7 @@ private struct CloudCredentialFormView: View {
 
   @ObservedObject private var cloudManager = CloudManager.shared
 
-  @State private var providerType: CloudProviderType = .awsS3
+  @State private var providerType: CloudProviderType = .cloudup
   @State private var accessKey = ""
   @State private var secretKey = ""
   @State private var bucket = ""
@@ -1014,23 +1054,9 @@ private struct CloudCredentialFormView: View {
   // imgbb
   @State private var imgbbAPIKey = ""
 
-  // Cloudup
-  private enum CloudupAuthInputMode: String, CaseIterable, Identifiable {
-    case account
-    case oauthToken
-
-    var id: String { rawValue }
-  }
-
-  @State private var cloudupAuthMode: CloudupAuthInputMode = .account
-  @State private var cloudupLogin = ""
-  @State private var cloudupPassword = ""
-  @State private var cloudupToken = ""
-  @State private var cloudupFingerprint = ""
-  @State private var cloudupAccountDisplay = ""
+  @State private var cloudup = CloudupCredentialDraft()
   @State private var cloudupLinkStyle: CloudupLinkStyle = CloudupLinkStyle.stored()
   @State private var isSigningInCloudup = false
-  @State private var cloudupSignInSuccess = false
 
   // Custom uploader
   @State private var customUploaderID: UUID?
@@ -1065,26 +1091,13 @@ private struct CloudCredentialFormView: View {
         }
       }
 
-      if !isEditing, let onImport {
-        Section(L10n.CloudSettings.transferSection) {
-          Button(action: onImport) {
-            Label(L10n.CloudSettings.importEncryptedArchive, systemImage: "square.and.arrow.down")
-          }
-          .controlSize(.regular)
-
-          Text(L10n.CloudSettings.importEncryptedArchiveDescription)
-            .font(.system(size: 11))
-            .foregroundColor(.secondary)
-        }
-      }
-
       Section(L10n.CloudSettings.providerSection) {
         SettingRow(
           title: L10n.CloudSettings.provider,
           description: nil,
           tooltip: L10n.CloudSettings.providerTooltip
         ) {
-          Picker("", selection: $providerType) {
+          Picker(L10n.CloudSettings.provider, selection: $providerType) {
             ForEach(CloudProviderType.allCases, id: \.self) { type in
               Text(type.displayName).tag(type)
             }
@@ -1101,9 +1114,8 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: nil
           ) {
-            TextField("", text: $googleClientId)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            TextField(L10n.CloudSettings.googleClientId, text: $googleClientId)
+              .cloudCredentialInput()
           }
 
           SettingRow(
@@ -1111,23 +1123,7 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: nil
           ) {
-            HStack(spacing: 6) {
-              if showSecretKey {
-                TextField("", text: $googleClientSecret)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              } else {
-                SecureField("", text: $googleClientSecret)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              }
-              Button(action: { showSecretKey.toggle() }) {
-                Image(systemName: showSecretKey ? "eye.slash" : "eye")
-                  .font(.system(size: 12))
-                  .foregroundColor(.secondary)
-              }
-              .buttonStyle(.plain)
-            }
+            secretField(L10n.CloudSettings.googleClientSecret, text: $googleClientSecret)
           }
 
           Text(L10n.CloudSettings.googleSetupGuide)
@@ -1165,9 +1161,12 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: nil
           ) {
-            TextField("CH93Shot", text: $googleFolderName)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            TextField(
+              L10n.CloudSettings.googleFolderName,
+              text: $googleFolderName,
+              prompt: Text(verbatim: "CH93Shot")
+            )
+            .cloudCredentialInput()
           }
 
           Text(L10n.CloudSettings.googleFolderDescription)
@@ -1184,23 +1183,7 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.imgbbAPIKeyTooltip
           ) {
-            HStack(spacing: 6) {
-              if showSecretKey {
-                TextField("", text: $imgbbAPIKey)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              } else {
-                SecureField("", text: $imgbbAPIKey)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              }
-              Button(action: { showSecretKey.toggle() }) {
-                Image(systemName: showSecretKey ? "eye.slash" : "eye")
-                  .font(.system(size: 12))
-                  .foregroundColor(.secondary)
-              }
-              .buttonStyle(.plain)
-            }
+            secretField(L10n.CloudSettings.imgbbAPIKey, text: $imgbbAPIKey)
           }
 
           Link(L10n.CloudSettings.imgbbGetAPIKey, destination: URL(string: "https://api.imgbb.com/")!)
@@ -1235,24 +1218,26 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: nil
           ) {
-            Picker("", selection: $cloudupAuthMode) {
-              Text(L10n.CloudSettings.cloudupAuthModeAccount).tag(CloudupAuthInputMode.account)
-              Text(L10n.CloudSettings.cloudupAuthModeToken).tag(CloudupAuthInputMode.oauthToken)
+            Picker(L10n.CloudSettings.cloudupAuthMode, selection: $cloudup.mode) {
+              Text(L10n.CloudSettings.cloudupAuthModeAccount).tag(CloudupCredentialDraft.Mode.account)
+              Text(L10n.CloudSettings.cloudupAuthModeToken).tag(CloudupCredentialDraft.Mode.oauthToken)
             }
             .labelsHidden()
-            .pickerStyle(.segmented)
-            .frame(width: 260)
+            .pickerStyle(.menu)
           }
 
-          if cloudupAuthMode == .account {
+          if cloudup.mode == .account {
             SettingRow(
               title: L10n.CloudSettings.cloudupUsernameOrEmail,
               description: nil,
               tooltip: nil
             ) {
-              TextField("you@example.com", text: $cloudupLogin)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
+              TextField(
+                L10n.CloudSettings.cloudupUsernameOrEmail,
+                text: $cloudup.login,
+                prompt: Text(verbatim: "you@example.com")
+              )
+              .cloudCredentialInput()
             }
 
             SettingRow(
@@ -1260,23 +1245,7 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: nil
             ) {
-              HStack(spacing: 6) {
-                if showSecretKey {
-                  TextField("", text: $cloudupPassword)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 210)
-                } else {
-                  SecureField("", text: $cloudupPassword)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 210)
-                }
-                Button(action: { showSecretKey.toggle() }) {
-                  Image(systemName: showSecretKey ? "eye.slash" : "eye")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-              }
+              secretField(L10n.CloudSettings.cloudupPassword, text: $cloudup.password)
             }
 
             HStack(spacing: 12) {
@@ -1284,13 +1253,13 @@ private struct CloudCredentialFormView: View {
                 HStack(spacing: 6) {
                   if isSigningInCloudup {
                     ProgressView().controlSize(.small)
-                  } else if cloudupSignInSuccess {
+                  } else if cloudup.signedIn {
                     Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
                   }
                   Text(
                     isSigningInCloudup
                       ? L10n.CloudSettings.cloudupSigningIn
-                      : (cloudupSignInSuccess
+                      : (cloudup.signedIn
                         ? L10n.CloudSettings.cloudupSignedIn
                         : L10n.CloudSettings.cloudupSignIn)
                   )
@@ -1298,13 +1267,13 @@ private struct CloudCredentialFormView: View {
               }
               .controlSize(.regular)
               .disabled(
-                cloudupLogin.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                  || cloudupPassword.isEmpty
+                cloudup.login.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                  || cloudup.password.isEmpty
                   || isSigningInCloudup
               )
 
-              if !cloudupAccountDisplay.isEmpty {
-                Text(L10n.CloudSettings.googleConnectedAs(cloudupAccountDisplay))
+              if !cloudup.displayName.isEmpty {
+                Text(L10n.CloudSettings.googleConnectedAs(cloudup.displayName))
                   .font(.system(size: 11))
                   .foregroundColor(.secondary)
               }
@@ -1321,23 +1290,7 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: nil
             ) {
-              HStack(spacing: 6) {
-                if showSecretKey {
-                  TextField("", text: $cloudupToken)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 210)
-                } else {
-                  SecureField("", text: $cloudupToken)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 210)
-                }
-                Button(action: { showSecretKey.toggle() }) {
-                  Image(systemName: showSecretKey ? "eye.slash" : "eye")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-              }
+              secretField(L10n.CloudSettings.cloudupBearerToken, text: $cloudup.oauthToken)
             }
           }
 
@@ -1366,9 +1319,8 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.accessKeyTooltip
           ) {
-            TextField("", text: $accessKey)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            TextField(L10n.CloudSettings.accessKeyID, text: $accessKey)
+              .cloudCredentialInput()
           }
 
           SettingRow(
@@ -1376,23 +1328,7 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.secretKeyTooltip
           ) {
-            HStack(spacing: 6) {
-              if showSecretKey {
-                TextField("", text: $secretKey)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              } else {
-                SecureField("", text: $secretKey)
-                  .textFieldStyle(.roundedBorder)
-                  .frame(width: 210)
-              }
-              Button(action: { showSecretKey.toggle() }) {
-                Image(systemName: showSecretKey ? "eye.slash" : "eye")
-                  .font(.system(size: 12))
-                  .foregroundColor(.secondary)
-              }
-              .buttonStyle(.plain)
-            }
+            secretField(L10n.CloudSettings.secretAccessKey, text: $secretKey)
           }
         }
 
@@ -1402,9 +1338,8 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.bucketTooltip
           ) {
-            TextField("", text: $bucket)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            TextField(L10n.CloudSettings.bucketName, text: $bucket)
+              .cloudCredentialInput()
           }
 
           if providerType == .awsS3 {
@@ -1413,9 +1348,8 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: L10n.CloudSettings.regionTooltip
             ) {
-              TextField("", text: $region)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
+              TextField(L10n.CloudSettings.region, text: $region)
+                .cloudCredentialInput()
             }
 
             SettingRow(
@@ -1423,9 +1357,8 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: L10n.CloudSettings.endpointTooltipS3
             ) {
-              TextField("", text: $endpoint)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
+              TextField(L10n.CloudSettings.endpoint, text: $endpoint)
+                .cloudCredentialInput()
             }
           }
 
@@ -1435,9 +1368,8 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: L10n.CloudSettings.endpointTooltipR2
             ) {
-              TextField("", text: $endpoint)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
+              TextField(L10n.CloudSettings.endpoint, text: $endpoint)
+                .cloudCredentialInput()
             }
           }
 
@@ -1446,9 +1378,8 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.customDomainTooltip
           ) {
-            TextField("", text: $customDomain)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            TextField(L10n.CloudSettings.customDomain, text: $customDomain)
+              .cloudCredentialInput()
           }
         }
 
@@ -1495,9 +1426,12 @@ private struct CloudCredentialFormView: View {
             description: nil,
             tooltip: L10n.CloudSettings.passwordTooltip
           ) {
-            SecureField(L10n.CloudSettings.optional, text: $protectionPassword)
-              .textFieldStyle(.roundedBorder)
-              .frame(width: 240)
+            SecureField(
+              L10n.CloudSettings.password,
+              text: $protectionPassword,
+              prompt: Text(L10n.CloudSettings.optional)
+            )
+            .cloudCredentialInput()
           }
 
           if !protectionPassword.isEmpty {
@@ -1506,9 +1440,8 @@ private struct CloudCredentialFormView: View {
               description: nil,
               tooltip: L10n.CloudSettings.confirmPasswordTooltip
             ) {
-              SecureField("", text: $confirmProtectionPassword)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
+              SecureField(L10n.CloudSettings.confirmPassword, text: $confirmProtectionPassword)
+                .cloudCredentialInput()
             }
           }
 
@@ -1586,16 +1519,35 @@ private struct CloudCredentialFormView: View {
         .controlSize(.regular)
         .padding(.top, 4)
       }
+
+      if !isEditing, let onImport {
+        Section(L10n.CloudSettings.transferSection) {
+          Button(action: onImport) {
+            Label(L10n.CloudSettings.importEncryptedArchive, systemImage: "square.and.arrow.down")
+          }
+          .controlSize(.regular)
+
+          Text(L10n.CloudSettings.importEncryptedArchiveDescription)
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+        }
+      }
     }
+    .disabled(isSigningInCloudup || isValidating)
     .onAppear {
       refreshPasswordState()
       applyInitialFormState()
     }
     .onChange(of: importedPayload) { newValue in
       guard let newValue else { return }
+      showSecretKey = false
       applyImportedPayload(newValue)
     }
+    .onChange(of: cloudup.mode) { _ in
+      showSecretKey = false
+    }
     .onChange(of: providerType) { newValue in
+      showSecretKey = false
       if newValue == .customHTTP, customUploaderID.flatMap(customUploaderStore.uploader(id:)) == nil {
         customUploaderID = CustomHTTPCloudProvider.storedUploaderID()
           .flatMap(customUploaderStore.uploader(id:))?.id ?? customUploaderStore.uploaders.first?.id
@@ -1612,6 +1564,23 @@ private struct CloudCredentialFormView: View {
     }
   }
 
+  private func secretField(_ title: String, text: Binding<String>) -> some View {
+    HStack(spacing: 6) {
+      if showSecretKey {
+        TextField(title, text: text)
+      } else {
+        SecureField(title, text: text)
+      }
+      Button(action: { showSecretKey.toggle() }) {
+        Image(systemName: showSecretKey ? "eye.slash" : "eye")
+          .frame(width: 20, height: 20)
+          .foregroundColor(.secondary)
+      }
+      .buttonStyle(.plain)
+    }
+    .cloudCredentialInput()
+  }
+
   // MARK: - Validation
 
   private var isFormValid: Bool {
@@ -1624,7 +1593,7 @@ private struct CloudCredentialFormView: View {
       return !imgbbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     if providerType == .cloudup {
-      return !cloudupToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      return !cloudup.token.isEmpty
     }
     if providerType == .customHTTP {
       return customUploaderID.flatMap(customUploaderStore.uploader(id:)) != nil
@@ -1668,11 +1637,10 @@ private struct CloudCredentialFormView: View {
   private func startCloudupSignIn() {
     validationError = nil
     isSigningInCloudup = true
-    cloudupSignInSuccess = false
 
-    let login = cloudupLogin.trimmingCharacters(in: .whitespacesAndNewlines)
-    let password = cloudupPassword
-    let existingFingerprint = cloudupFingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
+    let login = cloudup.login.trimmingCharacters(in: .whitespacesAndNewlines)
+    let password = cloudup.password
+    let existingFingerprint = cloudup.fingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
     let fingerprint = existingFingerprint.isEmpty ? UUID().uuidString.lowercased() : existingFingerprint
 
     Task {
@@ -1682,11 +1650,9 @@ private struct CloudCredentialFormView: View {
           password: password,
           fingerprint: fingerprint
         )
-        cloudupToken = result.appToken
-        cloudupFingerprint = result.fingerprint
-        cloudupAccountDisplay = result.accountDisplay
-        cloudupPassword = ""
-        cloudupSignInSuccess = true
+        cloudup = CloudupCredentialDraft(
+          token: result.appToken, fingerprint: result.fingerprint, account: result.accountDisplay
+        )
       } catch {
         validationError = error.localizedDescription
       }
@@ -1776,9 +1742,9 @@ private struct CloudCredentialFormView: View {
         trimmedAccessKey = imgbbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
         trimmedSecretKey = ""
       case .cloudup:
-        trimmedAccessKey = cloudupToken.trimmingCharacters(in: .whitespacesAndNewlines)
-        trimmedSecretKey = cloudupAuthMode == .account
-          ? cloudupFingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
+        trimmedAccessKey = cloudup.token
+        trimmedSecretKey = cloudup.mode == .account
+          ? cloudup.fingerprint.trimmingCharacters(in: .whitespacesAndNewlines)
           : ""
       case .awsS3, .cloudflareR2:
         trimmedAccessKey = accessKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1801,7 +1767,7 @@ private struct CloudCredentialFormView: View {
         )
         let resolvedGoogleEmail = isGoogle ? (validatedAccount ?? initialGoogleEmail) : nil
         let resolvedCloudupAccount = isCloudup
-          ? (validatedAccount ?? (cloudupAccountDisplay.isEmpty ? nil : cloudupAccountDisplay))
+          ? (validatedAccount ?? (cloudup.displayName.isEmpty ? nil : cloudup.displayName))
           : nil
 
         if usesObjectStorage {
@@ -1883,13 +1849,12 @@ private struct CloudCredentialFormView: View {
     }
 
     if config.providerType == .cloudup {
-      cloudupToken = cloudManager.loadCloudupToken()
-      cloudupFingerprint = cloudManager.loadCloudupFingerprint()
-      cloudupAccountDisplay = cloudManager.loadCloudupAccount() ?? ""
-      cloudupLogin = cloudupAccountDisplay
+      cloudup = CloudupCredentialDraft(
+        token: cloudManager.loadCloudupToken(),
+        fingerprint: cloudManager.loadCloudupFingerprint(),
+        account: cloudManager.loadCloudupAccount() ?? ""
+      )
       cloudupLinkStyle = CloudupLinkStyle.stored()
-      cloudupAuthMode = cloudupFingerprint.isEmpty ? .oauthToken : .account
-      cloudupSignInSuccess = !cloudupToken.isEmpty && !cloudupFingerprint.isEmpty
       return
     }
 
@@ -1942,10 +1907,7 @@ private struct CloudCredentialFormView: View {
     }
 
     if payload.configuration.providerType == .cloudup {
-      cloudupToken = payload.accessKey
-      cloudupFingerprint = payload.secretKey
-      cloudupAuthMode = payload.secretKey.isEmpty ? .oauthToken : .account
-      cloudupSignInSuccess = !payload.accessKey.isEmpty && !payload.secretKey.isEmpty
+      cloudup = CloudupCredentialDraft(token: payload.accessKey, fingerprint: payload.secretKey)
       accessKey = ""
       secretKey = ""
     }

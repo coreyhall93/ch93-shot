@@ -240,12 +240,12 @@ final class PreferencesCoreTests: XCTestCase {
     XCTAssertEqual(navigation.backStack, [.general, .capture])
   }
 
-  func testPreferencesNavigationState_heroPagesLeaveHeaderUntitled() {
+  func testPreferencesNavigationState_headerTracksSelectedPage() {
     let navigation = makeNavigationState(initialTab: .general)
     XCTAssertEqual(navigation.title, PreferencesTab.general.title)
 
     navigation.select(.shortcuts)
-    XCTAssertEqual(navigation.title, "", "The hero already names the page")
+    XCTAssertEqual(navigation.title, PreferencesTab.shortcuts.title)
   }
 
   func testAboutContributor_propertiesAndCollections() {

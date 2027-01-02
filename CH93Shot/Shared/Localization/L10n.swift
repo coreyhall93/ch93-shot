@@ -199,7 +199,7 @@ nonisolated enum L10n {
     )
     static let aiTab = string(
       "preferences.tab.ai",
-      defaultValue: "AI",
+      defaultValue: "Ask AI",
       comment: "Preferences tab title for the Annotate AI prompt (Ask) settings"
     )
     static let automationsTab = string(
@@ -3080,9 +3080,19 @@ nonisolated enum L10n {
   }
 
   enum PreferencesPermissions {
+    static let camera = string(
+      "preferences-permissions.camera",
+      defaultValue: "Optional for adding camera video to a recording",
+      comment: "Reason for asking for camera access"
+    )
+    static let notRequested = string(
+      "preferences-permissions.not-requested",
+      defaultValue: "Not requested",
+      comment: "Permission has not yet been requested"
+    )
     static let intro = string(
       "preferences-permissions.intro",
-      defaultValue: "CH93 Shot requires certain permissions to capture your screen and audio.",
+      defaultValue: "Screen capture needs Screen Recording access. Microphone and camera access are optional.",
       comment: "Introductory text for the permissions preferences tab"
     )
   }
@@ -11943,7 +11953,7 @@ extension L10n {
       format("annotate.ai.consent-message-cli", defaultValue: "%@ gets the screenshot and the text recognized in it, and sends them to its model provider. It may also load your own MCP servers, hooks and instructions. CH93 Shot asks once for each provider.", comment: "Alert message before the first AI prompt goes to an agent CLI. %@ is the CLI name (Claude Code, Codex, OpenCode)", name)
     }
     static var settingsHeroSubtitle: String {
-      string("annotate.ai.settings-hero-subtitle", defaultValue: "Choose who answers Ask in Annotate: Apple Intelligence on this Mac, your own endpoint, or an agent CLI.", comment: "Settings › AI page subtitle")
+      string("annotate.ai.settings-hero-subtitle", defaultValue: "AI is optional. Ask Annotate to highlight a word in a screenshot, or ask the Video Editor to trim a clip.", comment: "Settings › AI page subtitle")
     }
     static var settingsProviderSection: String {
       string("annotate.ai.settings-provider-section", defaultValue: "Provider", comment: "Settings › AI section title")
@@ -11952,7 +11962,7 @@ extension L10n {
       string("annotate.ai.settings-provider-title", defaultValue: "Ask AI with", comment: "Settings › AI row title: which provider answers the Annotate AI prompt")
     }
     static var settingsProviderDescription: String {
-      string("annotate.ai.settings-provider-description", defaultValue: "Automatic uses Apple Intelligence when it’s ready. Endpoints and agent CLIs are never picked for you, since they send the screenshot off this Mac.", comment: "Settings › AI provider row description")
+      string("annotate.ai.settings-provider-description", defaultValue: "Automatic uses only Apple Intelligence on this Mac. If it’s unavailable, choose another provider to use AI.", comment: "Settings › AI provider row description")
     }
     static var settingsAppleSection: String {
       string("annotate.ai.settings-apple-section", defaultValue: "Apple Intelligence", comment: "Settings › AI section title (product name)")
@@ -12015,7 +12025,7 @@ extension L10n {
       string("annotate.ai.settings-cli-section", defaultValue: "Agent CLIs", comment: "Settings › AI section title: Claude Code, Codex, OpenCode on this Mac")
     }
     static var settingsCLIFooter: String {
-      string("annotate.ai.settings-cli-footer", defaultValue: "CH93 Shot runs the CLI in the background and gives it only CH93Shot’s annotation tools. Sign-in, model and usage belong to the CLI.", comment: "Settings › AI agent CLI section footer")
+      string("annotate.ai.settings-cli-footer", defaultValue: "Each command-line tool uses its own account and model settings.", comment: "Settings › AI agent CLI section footer")
     }
     static var settingsCLIWarning: String {
       string("annotate.ai.settings-cli-warning", defaultValue: "Agent CLIs may still load your own MCP servers, hooks and instructions. Text in a screenshot could steer the model toward them, so only use a CLI you trust with your screenshots.", comment: "Settings › AI warning about agent CLIs")
@@ -12095,10 +12105,10 @@ extension L10n {
       string("annotate.ai.settings-privacy-section", defaultValue: "Privacy", comment: "Settings › AI section title")
     }
     static var settingsSendImageTitle: String {
-      string("annotate.ai.settings-send-image-title", defaultValue: "Send screenshot image", comment: "Settings › AI toggle title")
+      string("annotate.ai.settings-send-image-title", defaultValue: "Include screenshots and video frames", comment: "Settings › AI toggle title")
     }
     static var settingsSendImageDescription: String {
-      string("annotate.ai.settings-send-image-description", defaultValue: "Endpoints and agent CLIs get the screenshot along with the recognized text. When off, only the text and its layout are sent.", comment: "Settings › AI send image description")
+      string("annotate.ai.settings-send-image-description", defaultValue: "Even with images off, other providers can receive your prompts, recognized text, video timeline, and transcript.", comment: "Settings › AI send image description")
     }
     static var settingsTimeoutTitle: String {
       string("annotate.ai.settings-timeout-title", defaultValue: "Agent CLI time limit", comment: "Settings › AI row title")
@@ -12110,7 +12120,7 @@ extension L10n {
       string("annotate.ai.settings-consent-title", defaultValue: "Sending permissions", comment: "Settings › AI row title: providers allowed to receive screenshots")
     }
     static var settingsConsentDescription: String {
-      string("annotate.ai.settings-consent-description", defaultValue: "CH93 Shot asks once before the first screenshot goes to each endpoint or agent CLI. Reset to be asked again.", comment: "Settings › AI sending permissions description")
+      string("annotate.ai.settings-consent-description", defaultValue: "CH93 Shot asks before sharing with each provider, separately for Annotate, Video Editor, and AI Describe automations. Reset to be asked again.", comment: "Settings › AI sending permissions description")
     }
     static var settingsConsentReset: String {
       string("annotate.ai.settings-consent-reset", defaultValue: "Reset", comment: "Button that forgets which AI providers may receive screenshots")

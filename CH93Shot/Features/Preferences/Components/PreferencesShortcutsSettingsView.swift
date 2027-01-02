@@ -221,7 +221,7 @@ struct ShortcutsSettingsView: View {
   private var overview: some View {
     Section {
     } header: {
-      PreferencesPageHero(tab: .shortcuts, subtitle: L10n.PreferencesShortcuts.heroSubtitle)
+      PreferencesPageHero(subtitle: L10n.PreferencesShortcuts.heroSubtitle)
     }
 
     if shortcutsEnabled {

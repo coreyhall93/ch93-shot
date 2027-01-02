@@ -12,7 +12,8 @@ import SwiftUI
 struct PermissionsSettingsView: View {
   @ObservedObject private var screenCaptureManager = ScreenCaptureManager.shared
   @ObservedObject private var identityManager = AppIdentityManager.shared
-  @State private var microphoneGranted = false
+  @State private var microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+  @State private var cameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
   @State private var accessibilityGranted = false
   @State private var saveFolderGranted = false
   @State private var isChecking = false
@@ -25,6 +26,8 @@ struct PermissionsSettingsView: View {
     "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
   private let microphoneURL =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+  private let cameraURL =
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"
   private let accessibilityURL =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
   private let filesAndFoldersURL =
@@ -59,16 +62,8 @@ struct PermissionsSettingsView: View {
           settingsURL: filesAndFoldersURL
         )
 
-        permissionRow(
-          icon: "mic.fill",
-          name: L10n.Onboarding.microphone,
-          description: L10n.Onboarding.optionalForVoiceRecording,
-          statusLabel: microphoneGranted ? L10n.PermissionRow.granted : L10n.Common.notGranted,
-          statusIcon: microphoneGranted ? "checkmark.circle.fill" : "xmark.circle.fill",
-          statusColor: microphoneGranted ? .green : .orange,
-          isRequired: false,
-          settingsURL: microphoneURL
-        )
+        mediaPermissionRow(.audio, status: microphoneStatus)
+        mediaPermissionRow(.video, status: cameraStatus)
 
         permissionRow(
           icon: "hand.raised.fill",
@@ -134,7 +129,24 @@ struct PermissionsSettingsView: View {
 
   // MARK: - Permission Row Component
 
-  @ViewBuilder
+  private func mediaPermissionRow(_ type: AVMediaType, status: AVAuthorizationStatus) -> some View {
+    let audio = type == .audio
+    let granted = status == .authorized
+    let pending = status == .notDetermined
+    return permissionRow(
+      icon: audio ? "mic.fill" : "video.fill",
+      name: audio ? L10n.Onboarding.microphone : L10n.RecordingToolbar.tileCamera,
+      description: audio ? L10n.Onboarding.optionalForVoiceRecording : L10n.PreferencesPermissions.camera,
+      statusLabel: pending ? L10n.PreferencesPermissions.notRequested
+        : (granted ? L10n.PermissionRow.granted : L10n.Common.notGranted),
+      statusIcon: pending ? "minus.circle" : (granted ? "checkmark.circle.fill" : "xmark.circle.fill"),
+      statusColor: pending ? .secondary : (granted ? .green : .orange),
+      isRequired: false,
+      settingsURL: audio ? microphoneURL : cameraURL,
+      requestAccess: pending ? type : nil
+    )
+  }
+
   private func permissionRow(
     icon: String,
     name: String,
@@ -143,7 +155,8 @@ struct PermissionsSettingsView: View {
     statusIcon: String,
     statusColor: Color,
     isRequired: Bool,
-    settingsURL: String
+    settingsURL: String,
+    requestAccess: AVMediaType? = nil
   ) -> some View {
     HStack(spacing: 12) {
       Image(systemName: icon)
@@ -166,7 +179,7 @@ struct PermissionsSettingsView: View {
           .foregroundColor(.secondary)
       }
 
-      Spacer()
+      Spacer(minLength: 0)
 
       // Quiet tinted pill: status stays scannable without outweighing the row title.
       HStack(spacing: 4) {
@@ -176,15 +189,23 @@ struct PermissionsSettingsView: View {
           .font(.system(size: 11, weight: .medium))
       }
       .foregroundStyle(statusColor)
-      .lineLimit(1)
+      .fixedSize()
       .padding(.horizontal, 8)
       .padding(.vertical, 3)
       .background(Capsule(style: .continuous).fill(statusColor.opacity(0.14)))
 
-      Button(L10n.Common.openSettings) {
-        openSystemSettings(settingsURL)
+      Button(requestAccess == nil ? L10n.Common.openSettings : L10n.Onboarding.grantAccess) {
+        if let requestAccess {
+          Task {
+            _ = await AVCaptureDevice.requestAccess(for: requestAccess)
+            refreshMediaPermissions()
+          }
+        } else {
+          openSystemSettings(settingsURL)
+        }
       }
       .controlSize(.small)
+      .fixedSize()
     }
   }
 
@@ -193,7 +214,7 @@ struct PermissionsSettingsView: View {
   private func checkAllPermissions() {
     isChecking = true
 
-    checkMicrophonePermission()
+    refreshMediaPermissions()
     checkAccessibilityPermission()
     checkSaveFolderPermission()
 
@@ -210,9 +231,9 @@ struct PermissionsSettingsView: View {
     await screenCaptureManager.checkPermission()
   }
 
-  private func checkMicrophonePermission() {
-    let status = AVCaptureDevice.authorizationStatus(for: .audio)
-    microphoneGranted = (status == .authorized)
+  private func refreshMediaPermissions() {
+    microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+    cameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
   }
 
   private func checkAccessibilityPermission() {

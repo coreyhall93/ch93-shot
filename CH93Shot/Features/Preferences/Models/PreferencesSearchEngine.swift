@@ -83,6 +83,12 @@ struct PreferencesSearchGroup: Identifiable {
   let settings: [PreferencesSearchResult]
 
   var id: PreferencesTab { tab }
+
+  var bestMatch: PreferencesSearchEntry? {
+    guard let setting = settings.first else { return pageResult?.entry }
+    guard let pageResult else { return setting.entry }
+    return pageResult.score >= setting.score ? pageResult.entry : setting.entry
+  }
 }
 
 // MARK: - Engine

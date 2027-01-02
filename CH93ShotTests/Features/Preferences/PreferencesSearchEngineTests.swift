@@ -26,6 +26,20 @@ final class PreferencesSearchEngineTests: XCTestCase {
     engine.search(query).map(\.entry.title)
   }
 
+  func testSharingAndProviderSearchTargets() {
+    let catalog = PreferencesSearchEngine.standard()
+    for query in ["WordPress", "PressShot", "VideoPress"] {
+      let target = catalog.groupedSearch(query).first?.bestMatch
+      XCTAssertEqual(target?.tab, .cloud)
+      XCTAssertEqual(target?.title, "WordPress")
+      XCTAssertEqual(target?.anchored, true)
+    }
+    for query in ["Codex", "OpenAI"] {
+      XCTAssertTrue(catalog.search(query).contains { $0.entry.tab == .ai && $0.entry.anchored })
+    }
+    XCTAssertTrue(catalog.search("camera").contains { $0.entry.tab == .permissions })
+  }
+
   func testBlankQuery_returnsNothing() {
     XCTAssertTrue(engine.search("   ").isEmpty)
   }
@@ -85,6 +99,7 @@ final class PreferencesSearchEngineTests: XCTestCase {
     let groups = engine.groupedSearch("screenshot")
     XCTAssertEqual(groups.first?.tab, .capture)
     XCTAssertNil(groups.first?.pageResult)
+    XCTAssertEqual(groups.first?.bestMatch?.title, "Screenshot format")
   }
 
   func testEditDistance_handlesTranspositionAndLimit() {

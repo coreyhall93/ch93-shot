@@ -28,6 +28,36 @@ final class CloudupCloudProviderTests: XCTestCase {
     try? FileManager.default.removeItem(at: tempDirectory)
   }
 
+  @MainActor
+  func testSignInMethodsKeepSeparateTokens() {
+    var draft = CloudupCredentialDraft(token: "account", fingerprint: "device", account: "user")
+    XCTAssertTrue(draft.signedIn)
+    draft.mode = .oauthToken
+    XCTAssertEqual(draft.token, "")
+    XCTAssertEqual(draft.displayName, "")
+    draft.oauthToken = "  bearer  "
+    XCTAssertEqual(draft.token, "bearer")
+    draft.mode = .account
+    XCTAssertEqual(draft.token, "account")
+    draft.login = "other"
+    XCTAssertFalse(draft.signedIn)
+    XCTAssertEqual(draft.token, "")
+    XCTAssertEqual(draft.displayName, "")
+    draft.mode = .oauthToken
+    XCTAssertEqual(draft.token, "bearer")
+  }
+
+  @MainActor
+  func testEditedPasswordRequiresSignInAndImportedBearerCannotSignIn() {
+    var draft = CloudupCredentialDraft(token: "account", fingerprint: "device", account: "user")
+    draft.password = "replacement"
+    XCTAssertEqual(draft.token, "")
+    var imported = CloudupCredentialDraft(token: "bearer")
+    XCTAssertEqual(imported.mode, .oauthToken)
+    imported.mode = .account
+    XCTAssertEqual(imported.token, "")
+  }
+
   // MARK: - Login
 
   func testLogin_exchangesCredentialsForAppTokenAndFingerprint() async throws {

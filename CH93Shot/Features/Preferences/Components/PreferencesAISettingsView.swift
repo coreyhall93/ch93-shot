@@ -2,11 +2,11 @@
 //  PreferencesAISettingsView.swift
 //  CH93Shot
 //
-//  Settings › AI: who answers Ask in Annotate (Apple Intelligence, a custom
-//  endpoint, an agent CLI), what each provider can do, and what leaves the Mac.
+//  AI settings shared by Annotate and Video Editor.
 //
 
 import AppKit
+import Combine
 import SwiftUI
 
 struct AISettingsView: View {
@@ -20,6 +20,7 @@ struct AISettingsView: View {
 
   @ObservedObject private var endpointStore = CustomOCRModelStore.shared
   @ObservedObject private var detector = AnnotateAgentCLIDetector.shared
+  @State private var showsCLISettings = false
   @State private var appleStatus = AnnotateAgentAppleIntelligence.status
   @State private var consentCount = AnnotateAgentAISettings.consentedProviderCount()
 
@@ -27,21 +28,38 @@ struct AISettingsView: View {
     Form {
       Section {
       } header: {
-        PreferencesPageHero(tab: .ai, subtitle: L10n.AnnotateAI.settingsHeroSubtitle)
+        PreferencesPageHero(subtitle: L10n.AnnotateAI.settingsHeroSubtitle)
       }
 
       providerSection
-      appleSection
+      privacySection
+      videoEditorSection
       endpointSection
       cliSection
-      videoEditorSection
-      privacySection
     }
     .formStyle(.grouped)
     .onAppear {
       appleStatus = AnnotateAgentAppleIntelligence.status
       consentCount = AnnotateAgentAISettings.consentedProviderCount()
-      detector.refresh(includeVersions: true)
+      if selectedCLI != nil || hasCustomCLISettings {
+        showsCLISettings = true
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+      .receive(on: RunLoop.main)) { _ in
+      consentCount = AnnotateAgentAISettings.consentedProviderCount()
+    }
+    .task(id: showsCLISettings) {
+      if showsCLISettings { detector.refresh(includeVersions: true) }
+    }
+    .onChange(of: selectedCLI) { kind in
+      if kind != nil { showsCLISettings = true }
+    }
+    .onReceive(PreferencesNavigationState.shared.$revealRequest) { request in
+      guard let request else { return }
+      if request.title == L10n.AnnotateAI.settingsCLISection || request.title == L10n.AnnotateAI.settingsTimeoutTitle {
+        showsCLISettings = true
+      }
     }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       // The user may have just turned Apple Intelligence on in System Settings.
@@ -55,9 +73,10 @@ struct AISettingsView: View {
     Section(L10n.AnnotateAI.settingsProviderSection) {
       SettingRow(
         title: L10n.AnnotateAI.settingsProviderTitle,
-        description: L10n.AnnotateAI.settingsProviderDescription
+        description: L10n.AnnotateAI.settingsProviderDescription,
+        descriptionStyle: .subtitle
       ) {
-        Picker("", selection: providerBinding) {
+        Picker(L10n.AnnotateAI.settingsProviderTitle, selection: providerBinding) {
           Text(L10n.AnnotateAI.automatic)
             .tag(AgentProviderSelection.automatic.persistedValue)
           Text(verbatim: "Apple Intelligence")
@@ -77,18 +96,23 @@ struct AISettingsView: View {
         }
         .labelsHidden()
         .pickerStyle(.menu)
-        .fixedSize()
+        .frame(maxWidth: 200, alignment: .trailing)
       }
 
-      if let warning = selectionWarning {
-        Label {
-          Text(warning)
-            .font(.callout)
-            .foregroundColor(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-          Image(systemName: "exclamationmark.triangle.fill")
-            .foregroundColor(.orange)
+      appleStatusRow
+
+      if let kind = selectedCLI {
+        cliWarning
+        if detector.hasScanned, detector.installed[kind] == nil {
+          Label {
+            Text(L10n.AnnotateAI.cliNotInstalled(kind.displayName))
+              .font(.callout)
+              .foregroundColor(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+              .foregroundColor(.orange)
+          }
         }
       }
     }
@@ -108,34 +132,24 @@ struct AISettingsView: View {
     )
   }
 
-  /// Why the picked provider won't answer yet.
-  private var selectionWarning: String? {
-    switch AgentProviderSelection(persistedValue: providerBinding.wrappedValue) {
-    case .automatic, .appleIntelligence:
-      return appleStatus == .available ? nil : appleStatusText
-    case .cli(let kind):
-      guard detector.hasScanned, detector.installed[kind] == nil else { return nil }
-      return L10n.AnnotateAI.cliNotInstalled(kind.displayName)
-    case .endpoint:
-      return nil
-    }
+  private var selectedCLI: AnnotateAgentCLIKind? {
+    guard case let .cli(kind) = AgentProviderSelection(persistedValue: providerValue) else { return nil }
+    return kind
   }
 
   // MARK: - Apple Intelligence
 
-  private var appleSection: some View {
-    Section(L10n.AnnotateAI.settingsAppleSection) {
-      SettingRow(
-        title: L10n.AnnotateAI.settingsAppleStatusTitle,
-        description: appleStatusText,
-        descriptionStyle: .subtitle
-      ) {
-        HStack(spacing: 8) {
-          AISettingsStatusDot(isOn: appleStatus == .available)
-          if appleStatus == .notEnabled || appleStatus == .modelNotReady {
-            Button(L10n.AnnotateAI.settingsOpenSystemSettings) {
-              AnnotateAgentAppleIntelligence.openSystemSettings()
-            }
+  private var appleStatusRow: some View {
+    SettingRow(
+      title: L10n.AnnotateAI.settingsAppleStatusTitle,
+      description: appleStatusText,
+      descriptionStyle: .subtitle
+    ) {
+      HStack(spacing: 8) {
+        AISettingsStatusDot(isOn: appleStatus == .available)
+        if appleStatus == .notEnabled || appleStatus == .modelNotReady {
+          Button(L10n.AnnotateAI.settingsOpenSystemSettings) {
+            AnnotateAgentAppleIntelligence.openSystemSettings()
           }
         }
       }
@@ -156,24 +170,19 @@ struct AISettingsView: View {
 
   private var endpointSection: some View {
     Section {
-      if endpointStore.models.isEmpty {
-        Text(L10n.AnnotateAI.settingsEndpointsEmpty)
-          .font(.callout)
-          .foregroundColor(.secondary)
-          .frame(maxWidth: .infinity, alignment: .center)
-          .padding(.vertical, 6)
+      SettingRow(
+        title: L10n.AnnotateAI.settingsEndpointsSection,
+        description: endpointStore.models.isEmpty ? L10n.AnnotateAI.settingsEndpointsFooter : nil
+      ) {
+        Button(L10n.AnnotateAI.settingsManageEndpoints) { Self.openEndpointList() }
       }
       ForEach(endpointStore.models) { model in
         AISettingsEndpointRow(model: model)
       }
-    } header: {
-      AISettingsSectionHeader(title: L10n.AnnotateAI.settingsEndpointsSection) {
-        Button(L10n.AnnotateAI.settingsManageEndpoints) { Self.openEndpointList() }
-          .buttonStyle(.borderless)
-          .font(.caption)
-      }
     } footer: {
-      AISettingsFooter(text: L10n.AnnotateAI.settingsEndpointsFooter)
+      if !endpointStore.models.isEmpty {
+        AISettingsFooter(text: L10n.AnnotateAI.settingsEndpointsFooter)
+      }
     }
   }
 
@@ -191,44 +200,73 @@ struct AISettingsView: View {
 
   // MARK: - Agent CLIs
 
+  private var hasCustomCLISettings: Bool {
+    cliTimeout != AnnotateAgentAISettings.defaultCLITimeout || AnnotateAgentCLIKind.allCases.contains { kind in
+      [kind.pathDefaultsKey, kind.modelDefaultsKey, kind.effortDefaultsKey].contains { key in
+        !(UserDefaults.standard.string(forKey: key) ?? "").isEmpty
+      }
+    }
+  }
+
   private var cliSection: some View {
     Section {
-      ForEach(AnnotateAgentCLIKind.allCases) { kind in
-        AISettingsCLIRow(
-          kind: kind,
-          path: detector.installed[kind],
-          version: detector.versions[kind],
-          hasScanned: detector.hasScanned,
-          onChange: { detector.refresh(force: true, includeVersions: true) }
-        )
-      }
+      DisclosureGroup(L10n.AnnotateAI.settingsCLISection, isExpanded: $showsCLISettings) {
+        if selectedCLI == nil { cliWarning }
+        cliRefreshRow
+        ForEach(AnnotateAgentCLIKind.allCases) { kind in
+          AISettingsCLIRow(
+            kind: kind,
+            path: detector.installed[kind],
+            version: detector.versions[kind],
+            hasScanned: detector.hasScanned,
+            onChange: { detector.refresh(force: true, includeVersions: true) }
+          )
+        }
 
-      Label {
-        Text(L10n.AnnotateAI.settingsCLIWarning)
-          .font(.callout)
-          .foregroundColor(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      } icon: {
-        Image(systemName: "exclamationmark.shield")
-          .foregroundColor(.secondary)
-      }
-    } header: {
-      AISettingsSectionHeader(title: L10n.AnnotateAI.settingsCLISection) {
-        if detector.isScanning {
-          ProgressView().controlSize(.small)
-        }
-        Button(L10n.AnnotateAI.settingsRefresh) {
-          detector.refresh(force: true, includeVersions: true, reloadShellPath: true)
-          for kind in AnnotateAgentCLIKind.allCases {
-            AnnotateAgentCLIModelCatalogStore.shared.refresh(kind, executable: detector.installed[kind], force: true)
+        SettingRow(
+          title: L10n.AnnotateAI.settingsTimeoutTitle,
+          description: L10n.AnnotateAI.settingsTimeoutDescription
+        ) {
+          Picker(L10n.AnnotateAI.settingsTimeoutTitle, selection: timeoutBinding) {
+            ForEach(timeoutChoices, id: \.self) { seconds in
+              Text(Self.durationText(seconds)).tag(seconds)
+            }
           }
+          .labelsHidden()
+          .pickerStyle(.menu)
+          .fixedSize()
         }
-          .buttonStyle(.borderless)
-          .font(.caption)
-          .disabled(detector.isScanning)
       }
-    } footer: {
+      .id(L10n.AnnotateAI.settingsCLISection)
+    }
+  }
+
+  private var cliRefreshRow: some View {
+    HStack(spacing: 8) {
       AISettingsFooter(text: L10n.AnnotateAI.settingsCLIFooter)
+      Spacer()
+      if detector.isScanning {
+        ProgressView().controlSize(.small)
+      }
+      Button(L10n.AnnotateAI.settingsRefresh) {
+        detector.refresh(force: true, includeVersions: true, reloadShellPath: true)
+        for kind in AnnotateAgentCLIKind.allCases {
+          AnnotateAgentCLIModelCatalogStore.shared.refresh(kind, executable: detector.installed[kind], force: true)
+        }
+      }
+      .disabled(detector.isScanning)
+    }
+  }
+
+  private var cliWarning: some View {
+    Label {
+      Text(L10n.AnnotateAI.settingsCLIWarning)
+        .font(.callout)
+        .foregroundColor(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      Image(systemName: "exclamationmark.shield")
+        .foregroundColor(.secondary)
     }
   }
 
@@ -238,9 +276,10 @@ struct AISettingsView: View {
     Section(L10n.VideoEditorAI.settingsSection) {
       SettingRow(
         title: L10n.VideoEditorAI.layoutTitle,
-        description: L10n.VideoEditorAI.layoutDescription
+        description: L10n.VideoEditorAI.layoutDescription,
+        descriptionStyle: .subtitle
       ) {
-        Picker("", selection: $videoEditorLayout) {
+        Picker(L10n.VideoEditorAI.layoutTitle, selection: $videoEditorLayout) {
           ForEach(VideoEditorAILayout.allCases) { layout in
             Text(layout.title).tag(layout)
           }
@@ -258,31 +297,19 @@ struct AISettingsView: View {
     Section(L10n.AnnotateAI.settingsPrivacySection) {
       SettingRow(
         title: L10n.AnnotateAI.settingsSendImageTitle,
-        description: L10n.AnnotateAI.settingsSendImageDescription
+        description: L10n.AnnotateAI.settingsSendImageDescription,
+        descriptionStyle: .subtitle
       ) {
-        Toggle("", isOn: $sendImage)
+        Toggle(L10n.AnnotateAI.settingsSendImageTitle, isOn: $sendImage)
           .labelsHidden()
           .toggleStyle(.switch)
           .controlSize(.small)
       }
 
       SettingRow(
-        title: L10n.AnnotateAI.settingsTimeoutTitle,
-        description: L10n.AnnotateAI.settingsTimeoutDescription
-      ) {
-        Picker("", selection: timeoutBinding) {
-          ForEach(timeoutChoices, id: \.self) { seconds in
-            Text(Self.durationText(seconds)).tag(seconds)
-          }
-        }
-        .labelsHidden()
-        .pickerStyle(.menu)
-        .fixedSize()
-      }
-
-      SettingRow(
         title: L10n.AnnotateAI.settingsConsentTitle,
-        description: L10n.AnnotateAI.settingsConsentDescription
+        description: L10n.AnnotateAI.settingsConsentDescription,
+        descriptionStyle: .subtitle
       ) {
         HStack(spacing: 10) {
           Text(L10n.AnnotateAI.settingsConsentCount("\(consentCount)"))
@@ -803,19 +830,6 @@ private struct AISettingsStatusDot: View {
       .fill(isOn ? Color.green : Color.secondary.opacity(0.45))
       .frame(width: 8, height: 8)
       .accessibilityHidden(true)
-  }
-}
-
-private struct AISettingsSectionHeader<Accessory: View>: View {
-  let title: String
-  @ViewBuilder let accessory: () -> Accessory
-
-  var body: some View {
-    HStack(alignment: .center, spacing: 8) {
-      Text(title)
-      Spacer()
-      accessory()
-    }
   }
 }
 

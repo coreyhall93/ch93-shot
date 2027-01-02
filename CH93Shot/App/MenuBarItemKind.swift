@@ -58,6 +58,11 @@ enum MenuBarItemKind: String, CaseIterable {
 
   static let optionalCommands: Set<Self> = [.manageAutomations, .reportProblem]
 
+  static let defaultHidden: Set<Self> = optionalCommands.union([
+    .captureApplication, .captureSmartElement, .captureObjectCutout, .captureDelayedFullscreen,
+    .screenMemory, .recordApplication, .restartOnboarding,
+  ])
+
   var group: MenuBarItemGroup {
     switch self {
     case .allInOne, .captureArea, .captureAreaAnnotate, .captureApplication, .captureFullscreen,
