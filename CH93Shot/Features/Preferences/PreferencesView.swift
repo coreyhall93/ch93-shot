@@ -11,8 +11,6 @@ struct PreferencesView: View {
   @ObservedObject private var themeManager = ThemeManager.shared
   @ObservedObject private var navigationState = PreferencesNavigationState.shared
 
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   private static let fixedSidebarWidth: CGFloat = 220
 
   var body: some View {
@@ -28,6 +26,9 @@ struct PreferencesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
     }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+      navigationState.saveSelection()
+    }
     .preferredColorScheme(themeManager.systemAppearance)
     .frame(minWidth: PreferencesWindowController.minimumContentSize.width,
            minHeight: PreferencesWindowController.minimumContentSize.height)
@@ -36,50 +37,101 @@ struct PreferencesView: View {
   // MARK: - Detail
 
   private var detail: some View {
+    PreferencesPageContainer(tab: navigationState.selectedTab)
+      .navigationTitle(navigationState.title)
+      .toolbar {
+        ToolbarItemGroup(placement: .navigation) {
+          Button {
+            navigationState.goBack()
+          } label: {
+            Image(systemName: "chevron.left")
+          }
+          .disabled(!navigationState.canGoBack)
+          .help(L10n.PreferencesGeneral.navigationBack)
+          .keyboardShortcut("[", modifiers: .command)
+
+          Button {
+            navigationState.goForward()
+          } label: {
+            Image(systemName: "chevron.right")
+          }
+          .disabled(!navigationState.canGoForward)
+          .help(L10n.PreferencesGeneral.navigationForward)
+          .keyboardShortcut("]", modifiers: .command)
+        }
+      }
+  }
+}
+
+// Each visited pane keeps its own SwiftUI graph until Settings closes. Detach
+// inactive hosts so previews, event monitors and other appearance work stop.
+private struct PreferencesPageContainer: NSViewRepresentable {
+  let tab: PreferencesTab
+
+  func makeNSView(context: Context) -> PreferencesPageHost { PreferencesPageHost() }
+
+  func updateNSView(_ host: PreferencesPageHost, context: Context) {
+    host.show(tab)
+  }
+}
+
+final class PreferencesPageHost: NSView {
+  private var pages: [PreferencesTab: NSHostingView<PreferencesPage>] = [:]
+  private var current: PreferencesTab?
+
+  func show(_ tab: PreferencesTab) {
+    guard current != tab else { return }
+    subviews.first?.removeFromSuperview()
+    current = tab
+
+    let page: NSHostingView<PreferencesPage>
+    if let existing = pages[tab] {
+      page = existing
+    } else {
+      page = NSHostingView(rootView: PreferencesPage(tab: tab))
+      page.sizingOptions = []
+      page.autoresizingMask = [.width, .height]
+      // Do not retain credentials or an unlocked Cloud form across visits.
+      if tab != .cloud { pages[tab] = page }
+    }
+
+    page.frame = bounds
+    addSubview(page)
+  }
+}
+
+private struct PreferencesPage: View {
+  let tab: PreferencesTab
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var highlight: String?
+
+  var body: some View {
+    let navigation = PreferencesNavigationState.shared
     ScrollViewReader { proxy in
       page
-        .environment(\.preferencesHighlightedSetting, navigationState.highlightedSetting)
-        .onChange(of: navigationState.revealRequest) { request in
-          guard let request else { return }
-          // Let the newly selected page lay out before scrolling into it.
+        .environment(\.preferencesHighlightedSetting, highlight)
+        .onReceive(navigation.$highlightedSetting) { title in
+          highlight = navigation.selectedTab == tab ? title : nil
+        }
+        .onReceive(navigation.$revealRequest) { request in
+          guard let request, navigation.selectedTab == tab else { return }
+          // Search can select a subpane. Wait for that layout before scrolling.
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            guard navigationState.revealRequest == request else { return }
+            guard navigation.selectedTab == tab, navigation.revealRequest == request else { return }
             if request.scrolls {
               withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                 proxy.scrollTo(request.title, anchor: .center)
               }
             }
-            navigationState.didReveal(request)
+            navigation.didReveal(request)
           }
         }
-    }
-    .navigationTitle(navigationState.title)
-    .toolbar {
-      ToolbarItemGroup(placement: .navigation) {
-        Button {
-          navigationState.goBack()
-        } label: {
-          Image(systemName: "chevron.left")
-        }
-        .disabled(!navigationState.canGoBack)
-        .help(L10n.PreferencesGeneral.navigationBack)
-        .keyboardShortcut("[", modifiers: .command)
-
-        Button {
-          navigationState.goForward()
-        } label: {
-          Image(systemName: "chevron.right")
-        }
-        .disabled(!navigationState.canGoForward)
-        .help(L10n.PreferencesGeneral.navigationForward)
-        .keyboardShortcut("]", modifiers: .command)
-      }
     }
   }
 
   private var page: some View {
     Group {
-      switch navigationState.selectedTab {
+      switch tab {
       case .general:
         LazyView(GeneralSettingsView())
       case .menuBar:
@@ -114,7 +166,6 @@ struct PreferencesView: View {
         LazyView(AboutSettingsView())
       }
     }
-    .id(navigationState.selectedTab)
   }
 }
 

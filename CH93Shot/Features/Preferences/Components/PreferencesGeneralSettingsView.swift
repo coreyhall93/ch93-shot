@@ -106,7 +106,7 @@ struct GeneralSettingsView: View {
     }
     .onAppear {
       startAtLogin = LoginItemManager.isEnabled
-      initializeExportLocation()
+      fileAccessManager.ensureExportLocationInitialized()
     }
   }
 
@@ -123,11 +123,6 @@ struct GeneralSettingsView: View {
     }
 
     return L10n.PreferencesGeneral.accessNotGranted(folderName)
-  }
-
-  private func initializeExportLocation() {
-    fileAccessManager.ensureExportLocationInitialized()
-    exportLocation = fileAccessManager.exportLocationPath
   }
 
   private func chooseExportLocation() {

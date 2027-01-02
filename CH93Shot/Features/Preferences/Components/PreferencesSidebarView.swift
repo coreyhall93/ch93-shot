@@ -176,7 +176,7 @@ struct PreferencesSidebarView: View {
   }
 
   private func row(for tab: PreferencesTab) -> some View {
-    PreferencesSidebarRow(tab: tab, isSelected: navigationState.selectedTab == tab) {
+    PreferencesSidebarRow(tab: tab, isSelected: navigationState.selectedTab == tab, selectsOnPress: true) {
       navigationState.select(tab)
     }
   }
@@ -271,6 +271,7 @@ private struct PreferencesSidebarSearchResultRow: View {
 private struct PreferencesSidebarRow: View {
   let tab: PreferencesTab
   let isSelected: Bool
+  var selectsOnPress = false
   let action: () -> Void
 
   @State private var isHovering = false
@@ -299,9 +300,22 @@ private struct PreferencesSidebarRow: View {
       }
       .contentShape(Radius.controlRect(forHeight: Self.height))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(SidebarSelectionStyle(onPress: selectsOnPress && !isSelected ? action : nil))
     .onHover { isHovering = $0 }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}
+
+/// Start a mouse selection on press. The normal button action handles keyboard
+/// and accessibility activation. Re-selecting the current page is a no-op.
+private struct SidebarSelectionStyle: ButtonStyle {
+  let onPress: (() -> Void)?
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .onChange(of: configuration.isPressed) { pressed in
+        if pressed { onPress?() }
+      }
   }
 }
 

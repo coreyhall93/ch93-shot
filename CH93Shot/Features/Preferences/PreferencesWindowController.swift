@@ -124,6 +124,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     // CaptureSettingsPreview kept rendering off-screen (~20–35% CPU while idle).
     // Tear the hierarchy down; `show()` rebuilds it on demand.
     guard let closingWindow = notification.object as? NSWindow, closingWindow === window else { return }
+    PreferencesNavigationState.shared.saveSelection()
     DispatchQueue.main.async { [weak self] in
       guard let self, self.window === closingWindow, !closingWindow.isVisible else { return }
       closingWindow.contentView = nil

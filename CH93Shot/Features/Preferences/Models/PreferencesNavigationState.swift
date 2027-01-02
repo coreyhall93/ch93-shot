@@ -178,8 +178,15 @@ final class PreferencesNavigationState: ObservableObject {
 
   @Published var selectedTab: PreferencesTab {
     didSet {
-      UserDefaults.standard.set(selectedTab.rawValue, forKey: PreferencesTab.storageKey)
+      if revealRequest != nil { revealRequest = nil }
+      if highlightedSetting != nil { highlightedSetting = nil }
     }
+  }
+
+  // Writing a default invalidates AppStorage throughout the Settings window.
+  // Remember the last page once the window is closing, away from the click path.
+  func saveSelection(to defaults: UserDefaults = .standard) {
+    defaults.set(selectedTab.rawValue, forKey: PreferencesTab.storageKey)
   }
 
   /// Setting row the detail page should scroll to, set by a search jump.

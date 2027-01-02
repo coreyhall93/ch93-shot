@@ -882,13 +882,13 @@ struct CaptureSettingsView: View {
         }
       }
     }
-    .onAppear(perform: refreshMicrophoneDevices)
-    .task {
-      await refreshNotificationAuthorization()
+    .task(id: selectedPane) {
+      if selectedPane == .recording { refreshMicrophoneDevices() }
+      if selectedPane == .ocr { await refreshNotificationAuthorization() }
     }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       // Picks up the change after the user flips the switch in System Settings.
-      Task { await refreshNotificationAuthorization() }
+      if selectedPane == .ocr { Task { await refreshNotificationAuthorization() } }
     }
   }
 

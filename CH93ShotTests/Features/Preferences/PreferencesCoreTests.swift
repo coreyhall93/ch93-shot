@@ -6,6 +6,7 @@
 //
 
 @testable import CH93Shot
+import AppKit
 import XCTest
 
 @MainActor
@@ -238,6 +239,38 @@ final class PreferencesCoreTests: XCTestCase {
     XCTAssertEqual(navigation.selectedTab, .shortcuts)
     XCTAssertFalse(navigation.canGoForward)
     XCTAssertEqual(navigation.backStack, [.general, .capture])
+  }
+
+  func testPageHostReusesVisitedPagesAndOnlyAttachesOne() throws {
+    let host = PreferencesPageHost(frame: NSRect(x: 0, y: 0, width: 480, height: 520))
+    host.show(.about)
+    let about = try XCTUnwrap(host.subviews.first)
+    host.show(.about)
+    XCTAssertTrue(host.subviews.first === about)
+    host.show(.cloud)
+    let cloud = try XCTUnwrap(host.subviews.first)
+    XCTAssertNil(about.superview)
+    host.setFrameSize(NSSize(width: 640, height: 720))
+    host.show(.about)
+    XCTAssertEqual(host.subviews.count, 1)
+    XCTAssertTrue(host.subviews.first === about)
+    XCTAssertEqual(about.frame, host.bounds)
+    host.show(.cloud)
+    XCTAssertFalse(host.subviews.first === cloud, "Do not retain a previous sign-in form")
+  }
+
+  func testNavigationSavesFinalSelectionAndCancelsStaleSearch() throws {
+    let defaults = try makeDefaults()
+    let navigation = makeNavigationState(initialTab: .general)
+    navigation.reveal(PreferencesSearchEntry(.capture, section: nil, title: "Test"))
+    let pending = try XCTUnwrap(navigation.revealRequest)
+    navigation.goBack()
+    XCTAssertNil(navigation.revealRequest)
+    navigation.didReveal(pending)
+    XCTAssertNil(navigation.highlightedSetting)
+    navigation.goForward()
+    navigation.saveSelection(to: defaults)
+    XCTAssertEqual(defaults.string(forKey: PreferencesTab.storageKey), "capture")
   }
 
   func testPreferencesNavigationState_headerTracksSelectedPage() {
