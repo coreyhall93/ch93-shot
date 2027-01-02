@@ -144,6 +144,10 @@ final class HistoryFloatingPinTests: XCTestCase {
   }
 
   func testLocalArrowMonitorDoesNotRouteArrowTargetedAtAnotherWindow() throws {
+    let initialPolicy = NSApp.activationPolicy()
+    defer { NSApp.setActivationPolicy(initialPolicy) }
+    NSApp.setActivationPolicy(.regular)
+
     let panel = HistoryFloatingPanel(contentRect: NSRect(x: 0, y: 0, width: 200, height: 200))
     let otherWindow = KeyableHistoryTestPanel(contentRect: NSRect(x: 300, y: 300, width: 100, height: 100))
     let otherWindowTextView = ArrowTrackingHistoryTextView(frame: NSRect(x: 0, y: 0, width: 100, height: 30))
